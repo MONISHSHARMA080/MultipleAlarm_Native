@@ -93,3 +93,4 @@ node_modules/
 # dataconnect generated files
 .dataconnect
 .kotlin/*
+.gplay/
