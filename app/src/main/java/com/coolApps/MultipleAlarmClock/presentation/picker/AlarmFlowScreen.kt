@@ -22,10 +22,6 @@ import com.coolApps.MultipleAlarmClock.presentation.navigation.NavTransitions
 import com.coolApps.MultipleAlarmClock.presentation.picker.listAlarmRingtone.ListAlarmSoundScreen
 import com.coolApps.MultipleAlarmClock.presentation.picker.missions.AlarmMissionListScreen
 
-/**
- * Host for the edit-alarm sub-navigation (AlarmPicker → SoundList).
- * alarmData is non-null — this screen is only reached via Screen.AlarmEditRoute.
- */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun EditAlarmFlowScreen(
@@ -73,8 +69,16 @@ fun EditAlarmFlowScreen(
 					},
 					onAlarmDeleted = onCloseFlow,
 					settingAlarmCancelled = onCloseFlow,
-					onNavigateToSoundList = { flowBackStack.add(AlarmFlowRoute.AlarmSoundListScreen) },
-					onNavigateToMissionList = { flowBackStack.add(AlarmFlowRoute.AlarmMissionListScreen) },
+					onNavigateToSoundList = {
+						if (flowBackStack.lastOrNull() == AlarmFlowRoute.AlarmPicker) {
+							flowBackStack.add(AlarmFlowRoute.AlarmSoundListScreen)
+						}
+					},
+					onNavigateToMissionList = {
+						if (flowBackStack.lastOrNull() == AlarmFlowRoute.AlarmPicker) {
+							flowBackStack.add(AlarmFlowRoute.AlarmMissionListScreen)
+						}
+					},
 					onShowPaywall = onShowPaywall,
 					sharedTransitionScope = sharedTransitionScope,
 					animatedVisibilityScope = animatedVisibilityScope
@@ -113,10 +117,6 @@ fun EditAlarmFlowScreen(
 	)
 }
 
-/**
- * Host for the new-alarm sub-navigation (AlarmPicker → SoundList).
- * No alarmData — reached via Screen.AlarmCreateRoute.
- */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun NewAlarmFlowScreen(
@@ -162,8 +162,16 @@ fun NewAlarmFlowScreen(
 						}
 					},
 					settingAlarmCancelled = onCloseFlow,
-					onNavigateToSoundList = { flowBackStack.add(AlarmFlowRoute.AlarmSoundListScreen) },
-					onNavigateToMissionList = { flowBackStack.add(AlarmFlowRoute.AlarmMissionListScreen) },
+					onNavigateToSoundList = {
+						if (flowBackStack.lastOrNull() == AlarmFlowRoute.AlarmPicker) {
+							flowBackStack.add(AlarmFlowRoute.AlarmSoundListScreen)
+						}
+					},
+					onNavigateToMissionList = {
+						if (flowBackStack.lastOrNull() == AlarmFlowRoute.AlarmPicker) {
+							flowBackStack.add(AlarmFlowRoute.AlarmMissionListScreen)
+						}
+					},
 					onShowPaywall = onShowPaywall
 				)
 			}

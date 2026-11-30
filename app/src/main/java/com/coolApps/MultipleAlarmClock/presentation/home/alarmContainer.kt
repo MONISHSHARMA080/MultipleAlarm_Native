@@ -1,7 +1,6 @@
 package com.coolApps.MultipleAlarmClock.presentation.home
 
 import android.app.Activity
-import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.ReportDrawnWhen
@@ -38,7 +37,6 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -74,11 +72,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -120,16 +116,18 @@ import com.google.android.play.core.ktx.updatePriority
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import java.util.Calendar
 
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable fun AlarmContainer(
-	onNavigateToEdit: (AlarmData) -> Unit, onNavigateToCreate: () -> Unit, onNavigateToSettings:()->Unit,
-	sharedTransitionScope: SharedTransitionScope, animatedVisibilityScope: AnimatedVisibilityScope
-){
-	val alarmContainerViewModel :AlarmContainerViewModel = hiltViewModel()
+	onNavigateToEdit: (AlarmData) -> Unit,
+	onNavigateToCreate: () -> Unit,
+	onNavigateToSettings: () -> Unit,
+	sharedTransitionScope: SharedTransitionScope,
+	animatedVisibilityScope: AnimatedVisibilityScope
+) {
+	val alarmContainerViewModel: AlarmContainerViewModel = hiltViewModel()
 	val snackBarHostState = remember { SnackbarHostState() }
 	val view = LocalView.current
 	ResultEffect<Boolean> { isNewAlarm ->
@@ -141,7 +139,6 @@ import java.util.Calendar
 
 	val uiState by alarmContainerViewModel.alarmControllerUi.collectAsStateWithLifecycle()
 	val items = uiState.items
-	var selectedAlarmId by remember { mutableStateOf<Int?>(null) }
 	ReportDrawnWhen { items != null }
 	val colorScheme = colorScheme
 	val inAppReviewState = uiState.showReviewUi
@@ -149,9 +146,8 @@ import java.util.Calendar
 	val context = LocalContext.current
 	val activity = LocalActivity.current
 	val lifecycleOwner = LocalLifecycleOwner.current
+	val layoutDirection = LocalLayoutDirection.current
 
-	// Computed once per composition — the start of today at midnight (local timezone).
-	// Passed to every AlarmCard so all cards share the same day boundary.
 	val todayStartMs = remember {
 		Calendar.getInstance().apply {
 			set(Calendar.HOUR_OF_DAY, 0)
@@ -262,6 +258,19 @@ import java.util.Calendar
 		}
 	}
 
+	val onToggleAlarm = remember(alarmContainerViewModel) {
+		{ alarmData: AlarmData, isChecked: Boolean ->
+			if (isChecked) {
+				alarmContainerViewModel.resetAlarm(alarmData)
+				alarmContainerViewModel.onPositiveUserAction()
+			} else {
+				alarmContainerViewModel.stopAlarm(alarmData)
+			}
+		}
+	}
+	val itemFadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+	val itemPlacementSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+
 	Scaffold(
 		containerColor = colorScheme.surface,
 		contentWindowInsets = WindowInsets.safeDrawing,
@@ -344,9 +353,9 @@ import java.util.Calendar
 				columns = GridCells.Adaptive(minSize = 360.dp),
 				modifier = Modifier.fillMaxSize(),
 				contentPadding = PaddingValues(
-					start = edgeToEdgePadding.calculateStartPadding(LocalLayoutDirection.current) + 6.dp,
+					start = edgeToEdgePadding.calculateStartPadding(layoutDirection) + 6.dp,
 					top = edgeToEdgePadding.calculateTopPadding() + 8.dp,
-					end = edgeToEdgePadding.calculateEndPadding(LocalLayoutDirection.current) + 6.dp,
+					end = edgeToEdgePadding.calculateEndPadding(layoutDirection) + 6.dp,
 					bottom = edgeToEdgePadding.calculateBottomPadding() + 155.dp
 				),
 				horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -362,31 +371,18 @@ import java.util.Calendar
 						contentType = { it::class }
 					) { item ->
 						val itemModifier = Modifier.animateItem(
-							fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-							fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-							placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec()
+							fadeInSpec = itemFadeSpec,
+							fadeOutSpec = itemFadeSpec,
+							placementSpec = itemPlacementSpec
 						)
 						when (item) {
 							is AlarmListItem.Alarm -> {
 								AlarmCard(
 									alarmData = item.alarmData,
 									todayStartMs = todayStartMs,
-									onEdit = { alarmData -> onNavigateToEdit(alarmData) },
-									onToggle = { alarmData, isChecked ->
-										if (isChecked) {
-											alarmContainerViewModel.resetAlarm(alarmData)
-											alarmContainerViewModel.onPositiveUserAction()
-										} else {
-											alarmContainerViewModel.stopAlarm(alarmData)
-										}
-										if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-											view.performHapticFeedback(HapticFeedbackConstants.TOGGLE_OFF)
-										}
-									},
-									onDelete = { alarmData -> alarmContainerViewModel.deleteAlarm(alarmData) },
-									onLongPress = { alarmData ->
-										selectedAlarmId = if (selectedAlarmId == alarmData.id) null else alarmData.id
-									},
+									onEdit = onNavigateToEdit,
+									onToggle = onToggleAlarm,
+									onDelete = alarmContainerViewModel::deleteAlarm,
 									sharedTransitionScope = sharedTransitionScope,
 									animatedVisibilityScope = animatedVisibilityScope,
 									modifier = itemModifier
@@ -518,7 +514,7 @@ fun EmptyAlarmsView(modifier: Modifier = Modifier) {
 				contentDescription = null,
 				modifier = Modifier
 					.size(120.dp)
-					.offset { IntOffset(x = 0, y = dy.dp.roundToPx()) },
+					.graphicsLayer { translationY = dy.dp.toPx() },
 				tint = colorScheme.primary.copy(alpha = 0.6f)
 			)
 
@@ -547,7 +543,6 @@ fun EmptyAlarmsView(modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AddAlarmButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
-	val coroutineScope = rememberCoroutineScope()
 	val interactionSource = remember { MutableInteractionSource() }
 	val isPressed by interactionSource.collectIsPressedAsState()
 	val scale by animateFloatAsState(
@@ -561,18 +556,20 @@ fun AddAlarmButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
 		label = "fabCornerRadius"
 	)
 	val colorScheme = colorScheme
+	val currentDensity = LocalDensity.current
+	val fixedFontDensity = remember(currentDensity.density) {
+		Density(density = currentDensity.density, fontScale = 1f)
+	}
 
-	// 🔑 Lock font scale so button looks identical on every device
-	CompositionLocalProvider(
-		LocalDensity provides Density(density = LocalDensity.current.density, fontScale = 1f)
-	) {
+	CompositionLocalProvider(LocalDensity provides fixedFontDensity) {
 		ExtendedFloatingActionButton(
-			onClick = {
-				coroutineScope.launch { onClick() }
-			},
+			onClick = onClick,
 			modifier = modifier
 				.padding(bottom = 24.dp, end = 16.dp, start = 16.dp)
-				.scale(scale)
+				.graphicsLayer {
+					scaleX = scale
+					scaleY = scale
+				}
 				.height(74.dp)
 				.widthIn(min = 196.dp)
 				.zIndex(5f),
@@ -609,4 +606,3 @@ fun AddAlarmButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
 private fun AddAlarmButtonFontScalePreview() {
 	MaterialTheme { AddAlarmButton(onClick = {}) }
 }
-

@@ -4,10 +4,12 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -74,7 +76,16 @@ import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDataValidationResult
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
+import com.coolApps.MultipleAlarmClock.presentation.AlarmCardActiveCorner
+import com.coolApps.MultipleAlarmClock.presentation.AlarmCardInactiveCorner
 import com.coolApps.MultipleAlarmClock.presentation.AlarmContainerBoundsTransform
+import com.coolApps.MultipleAlarmClock.presentation.AlarmContainerZIndex
+import com.coolApps.MultipleAlarmClock.presentation.AlarmCornerSpatialSpec
+import com.coolApps.MultipleAlarmClock.presentation.AlarmEditorBodyChromeEnterTransition
+import com.coolApps.MultipleAlarmClock.presentation.AlarmEditorChromeExitTransition
+import com.coolApps.MultipleAlarmClock.presentation.AlarmEditorTopBarEnterTransition
+import com.coolApps.MultipleAlarmClock.presentation.AlarmSharedEnterTransition
+import com.coolApps.MultipleAlarmClock.presentation.AlarmSharedExitTransition
 import com.coolApps.MultipleAlarmClock.presentation.AlarmTimeBoundsTransform
 import com.coolApps.MultipleAlarmClock.presentation.logD
 import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.AlarmPermissionDialog
@@ -104,6 +115,7 @@ fun EditAlarmScreen(
 	val selectedSound by viewModel.selectedAlarmSound.collectAsStateWithLifecycle()
 	val view = LocalView.current
 	val context = LocalContext.current
+	var isDeleted by remember { mutableStateOf(false) }
 
 	LaunchedEffect(uiState, isPremium) {
 		logD("ui state:$uiState")
@@ -116,6 +128,7 @@ fun EditAlarmScreen(
 				alarmSetProceed()
 			}
 			AlarmCompletionAction.Deleted -> {
+				isDeleted = true
 				viewModel.consumeAlarmOperationCompleted()
 				onAlarmDeleted()
 			}
@@ -158,16 +171,49 @@ fun EditAlarmScreen(
 	}
 
 	val horizontalPadding = rememberAdaptiveHorizontalPadding()
+	val activeSharedScope = if (isDeleted) null else sharedTransitionScope
+	val activeVisibilityScope = if (isDeleted) null else animatedVisibilityScope
 
-	// Build the optional sharedBounds scaffold modifier
-	val scaffoldModifier: Modifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-		with(sharedTransitionScope) {
+	val scaffoldModifier: Modifier = if (activeSharedScope != null && activeVisibilityScope != null) {
+		val cardCorner = if (uiState.alarmData.isReadyToUse) AlarmCardActiveCorner else AlarmCardInactiveCorner
+		val transitionCorner by activeVisibilityScope.transition.animateDp(
+			transitionSpec = { AlarmCornerSpatialSpec },
+			label = "editScreenTransitionCorner"
+		) { state ->
+			if (state == EnterExitState.Visible) 0.dp else cardCorner
+		}
+		with(activeSharedScope) {
 			Modifier.sharedBounds(
 				sharedContentState = rememberSharedContentState(key = "alarm_card_${alarmData.id}"),
-				animatedVisibilityScope = animatedVisibilityScope,
-				clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(0.dp)),
+				animatedVisibilityScope = activeVisibilityScope,
+				enter = AlarmSharedEnterTransition,
+				exit = AlarmSharedExitTransition,
 				boundsTransform = AlarmContainerBoundsTransform,
-				resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds
+				resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+				zIndexInOverlay = AlarmContainerZIndex,
+				clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(transitionCorner.coerceAtLeast(0.dp)))
+			)
+		}
+	} else {
+		Modifier
+	}
+
+	val topBarModifier: Modifier = if (activeVisibilityScope != null) {
+		with(activeVisibilityScope) {
+			Modifier.animateEnterExit(
+				enter = AlarmEditorTopBarEnterTransition,
+				exit = AlarmEditorChromeExitTransition
+			)
+		}
+	} else {
+		Modifier
+	}
+
+	val bodyChromeModifier: Modifier = if (activeVisibilityScope != null) {
+		with(activeVisibilityScope) {
+			Modifier.animateEnterExit(
+				enter = AlarmEditorBodyChromeEnterTransition,
+				exit = AlarmEditorChromeExitTransition
 			)
 		}
 	} else {
@@ -176,17 +222,20 @@ fun EditAlarmScreen(
 
 	Scaffold(
 		modifier = scaffoldModifier,
+		containerColor = colorScheme.surface,
 		contentWindowInsets = WindowInsets.safeDrawing,
 		topBar = {
 			ExpressiveAlarmTopBar(
-				onBackClick = { settingAlarmCancelled() }
+				onBackClick = { settingAlarmCancelled() },
+				modifier = topBarModifier
 			)
 		},
 		bottomBar = {
 			Box(
 				modifier = Modifier
 					.fillMaxWidth()
-					.background(colorScheme.background)
+					.then(bodyChromeModifier)
+					.background(colorScheme.surface)
 					.navigationBarsPadding()
 					.padding(16.dp)
 					.padding(bottom = 20.dp),
@@ -217,9 +266,15 @@ fun EditAlarmScreen(
 			}
 		}
 	) { screenPadding ->
+		val lookaheadModifier = if (activeSharedScope != null) {
+			with(activeSharedScope) { Modifier.skipToLookaheadSize() }
+		} else {
+			Modifier
+		}
 		AlarmEditorBody(
 			modifier = Modifier
 				.fillMaxSize()
+				.then(lookaheadModifier)
 				.padding(screenPadding)
 				.consumeWindowInsets(screenPadding)
 				.padding(horizontal = horizontalPadding),
@@ -239,8 +294,9 @@ fun EditAlarmScreen(
 				onNavigateToMissionList()
 			},
 			alarmId = alarmData.id,
-			sharedTransitionScope = sharedTransitionScope,
-			animatedVisibilityScope = animatedVisibilityScope,
+			sharedTransitionScope = activeSharedScope,
+			animatedVisibilityScope = activeVisibilityScope,
+			settingsModifier = bodyChromeModifier,
 			animateScroll = false
 		)
 	}
@@ -319,6 +375,7 @@ fun NewAlarmScreen(
 	val horizontalPadding = rememberAdaptiveHorizontalPadding()
 
 	Scaffold(
+		containerColor = colorScheme.surface,
 		contentWindowInsets = if (showTopBar) WindowInsets.safeDrawing else WindowInsets(0),
 		topBar = {
 			if (showTopBar) {
@@ -331,7 +388,7 @@ fun NewAlarmScreen(
 			Box(
 				modifier = Modifier
 					.fillMaxWidth()
-					.background(colorScheme.background)
+					.background(colorScheme.surface)
 					.then(if (showTopBar) Modifier.navigationBarsPadding() else Modifier)
 					.padding(16.dp)
 					.padding(bottom = 20.dp),
@@ -396,12 +453,13 @@ fun NewAlarmScreen(
 @Composable
 private fun ExpressiveAlarmTopBar(
 	onBackClick: () -> Unit,
+	modifier: Modifier = Modifier,
 	title: String = ""
 ) {
 	val view = LocalView.current
 
 	CenterAlignedTopAppBar(
-		modifier = Modifier
+		modifier = modifier
 			.fillMaxWidth()
 			.padding(horizontal = 8.dp),
 		colors = TopAppBarDefaults.topAppBarColors(
@@ -452,6 +510,7 @@ fun AlarmEditorBody(
 		alarmId: Int? = null,
 		sharedTransitionScope: SharedTransitionScope? = null,
 		animatedVisibilityScope: AnimatedVisibilityScope? = null,
+		settingsModifier: Modifier = Modifier,
 		animateScroll: Boolean = true,
 ) {
 	val view = LocalView.current
@@ -489,7 +548,7 @@ fun AlarmEditorBody(
 				selectMissionButtonClicked = onNavigateToMissionList,
 				repeatDayToggled = onRepeatDayClick,
 				selectedSoundName = selectedSoundTitle ?: stringResource(R.string.alarm_picker_sound_random),
-				modifier = Modifier.weight(1f, fill = false),
+				modifier = Modifier.weight(1f, fill = false).then(settingsModifier),
 				animateScroll = animateScroll
 			)
 			Spacer(modifier = Modifier.weight(0.04f))

@@ -4,14 +4,16 @@ import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -49,13 +51,10 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -69,16 +68,22 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
+import com.coolApps.MultipleAlarmClock.presentation.AlarmCardActiveCorner
+import com.coolApps.MultipleAlarmClock.presentation.AlarmCardInactiveCorner
 import com.coolApps.MultipleAlarmClock.presentation.AlarmContainerBoundsTransform
+import com.coolApps.MultipleAlarmClock.presentation.AlarmContainerZIndex
+import com.coolApps.MultipleAlarmClock.presentation.AlarmCornerSpatialSpec
+import com.coolApps.MultipleAlarmClock.presentation.AlarmSharedEnterTransition
+import com.coolApps.MultipleAlarmClock.presentation.AlarmSharedExitTransition
 import com.coolApps.MultipleAlarmClock.presentation.AlarmTimeBoundsTransform
-import java.text.SimpleDateFormat
+import com.coolApps.MultipleAlarmClock.presentation.AlarmTimeEnterTransition
+import com.coolApps.MultipleAlarmClock.presentation.AlarmTimeExitTransition
+import com.coolApps.MultipleAlarmClock.presentation.AlarmTimeZIndex
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 import kotlin.math.abs
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -89,7 +94,6 @@ import kotlin.math.abs
 	onToggle: (AlarmData, Boolean) -> Unit,
 	onDelete: (AlarmData) -> Unit,
 	modifier: Modifier = Modifier,
-	onLongPress: (AlarmData) -> Unit = {},
 	sharedTransitionScope: SharedTransitionScope,
 	animatedVisibilityScope: AnimatedVisibilityScope
 ) {
@@ -110,35 +114,43 @@ import kotlin.math.abs
 		label = "contentColor"
 	)
 
-	val animatedVerticalPadding by animateDpAsState(
-		targetValue = 3.dp,
-//		targetValue = if (isActive) 6.dp else 2.dp,
-		animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-		label = "verticalPadding"
-	)
-
 	val cardScale by animateFloatAsState(
 		targetValue = if (isPressed) 0.98f else 1f,
 		animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
 		label = "cardScale"
 	)
 
+	val targetCardCorner = if (isActive) AlarmCardActiveCorner else AlarmCardInactiveCorner
 	val cardCorner by animateDpAsState(
-		targetValue = if (isActive) 48.dp else 28.dp,
+		targetValue = targetCardCorner,
 		animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
 		label = "cardCorner"
 	)
-	val cardShape = RoundedCornerShape(cardCorner)
+	val transitionCorner by animatedVisibilityScope.transition.animateDp(
+		transitionSpec = { AlarmCornerSpatialSpec },
+		label = "alarmCardTransitionCorner"
+	) { state ->
+		if (state == EnterExitState.Visible) targetCardCorner else 0.dp
+	}
+	val dismissCardShape = RoundedCornerShape(cardCorner.coerceAtLeast(0.dp))
+	val activeCardShape = RoundedCornerShape(
+		(if (sharedTransitionScope.isTransitionActive) transitionCorner else cardCorner).coerceAtLeast(0.dp)
+	)
 	val view = LocalView.current
 	val dismissState = rememberSwipeToDismissBoxState()
 	val horizontalPadding = 10.dp
+	val verticalPadding = 3.dp
+	val currentDensity = LocalDensity.current
+	val fixedFontDensity = remember(currentDensity.density) {
+		Density(density = currentDensity.density)
+	}
 
 	SwipeToDismissBox(
 		state = dismissState,
 		onDismiss = { _ ->
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
 				view.performHapticFeedback(HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE)
-			}else{
+			} else {
 				view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
 			}
 			onDelete(alarmData)
@@ -146,14 +158,13 @@ import kotlin.math.abs
 		backgroundContent = {
 			val direction = dismissState.dismissDirection
 			val alignment = if (direction == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd
-			val density = LocalDensity.current
 			val rawOffset = runCatching { dismissState.requireOffset() }.getOrDefault(0f)
-			val chipWidth = with(density) { abs(rawOffset).toDp() }
+			val chipWidth = with(currentDensity) { abs(rawOffset).toDp() }
 
 			Box(
 				modifier = Modifier
 					.fillMaxSize()
-					.padding(horizontal = horizontalPadding, vertical = animatedVerticalPadding),
+					.padding(horizontal = horizontalPadding, vertical = verticalPadding),
 				contentAlignment = alignment
 			) {
 				if (direction != SwipeToDismissBoxValue.Settled && chipWidth > 0.dp) {
@@ -162,7 +173,7 @@ import kotlin.math.abs
 							.fillMaxHeight()
 							.width(chipWidth)
 							.padding(end = if (direction == SwipeToDismissBoxValue.EndToStart) 6.dp else 0.dp)
-							.clip(cardShape)
+							.clip(dismissCardShape)
 							.background(colorScheme.errorContainer),
 						contentAlignment = Alignment.Center
 					) {
@@ -182,8 +193,11 @@ import kotlin.math.abs
 							color = colorScheme.error.copy(alpha = 0.14f),
 							modifier = Modifier
 								.size(40.dp)
-								.scale(iconScale)
-								.alpha(iconAlpha)
+								.graphicsLayer {
+									scaleX = iconScale
+									scaleY = iconScale
+									alpha = iconAlpha
+								}
 						) {
 							Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
 								Icon(
@@ -200,38 +214,38 @@ import kotlin.math.abs
 		},
 		modifier = modifier.fillMaxWidth()
 	) {
-		CompositionLocalProvider(
-			LocalDensity provides Density(
-				density = LocalDensity.current.density,
-			)
-		) {
+		CompositionLocalProvider(LocalDensity provides fixedFontDensity) {
 			with(sharedTransitionScope) {
 				Card(
 					modifier = Modifier
 						.fillMaxWidth()
-						.scale(cardScale)
+						.padding(horizontal = horizontalPadding, vertical = verticalPadding)
 						.sharedBounds(
 							sharedContentState = rememberSharedContentState(key = "alarm_card_${alarmData.id}"),
 							animatedVisibilityScope = animatedVisibilityScope,
-							clipInOverlayDuringTransition = OverlayClip(cardShape),
-							boundsTransform = AlarmContainerBoundsTransform
+							enter = AlarmSharedEnterTransition,
+							exit = AlarmSharedExitTransition,
+							boundsTransform = AlarmContainerBoundsTransform,
+							resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+							zIndexInOverlay = AlarmContainerZIndex,
+							clipInOverlayDuringTransition = OverlayClip(activeCardShape)
 						)
-						.padding(horizontal = horizontalPadding, vertical = animatedVerticalPadding)
-						.clip(cardShape)
-						.combinedClickable(
+						.graphicsLayer {
+							val scale = if (isTransitionActive) 1f else cardScale
+							scaleX = scale
+							scaleY = scale
+						}
+						.clickable(
 							interactionSource = interactionSource,
 							indication = null,
-							onClick = { onEdit(alarmData) },
-							onLongClick = { onLongPress(alarmData) }
+							onClick = { onEdit(alarmData) }
 						),
 					colors = CardDefaults.cardColors(
 						containerColor = containerColor,
 						contentColor = contentColor
 					),
-					shape = cardShape,
-					elevation = CardDefaults.cardElevation(
-//						defaultElevation = cardElevation
-					)
+					shape = activeCardShape,
+					elevation = CardDefaults.cardElevation()
 				) {
 					AlarmCardContent(
 						alarmData = alarmData,
@@ -275,6 +289,7 @@ fun AlarmCardContent(
 	with(sharedTransitionScope) {
 		Column(
 			modifier = Modifier
+				.skipToLookaheadSize()
 				.padding(horizontal = 22.dp, vertical = 20.dp)
 				.fillMaxWidth()
 		) {
@@ -290,7 +305,6 @@ fun AlarmCardContent(
 
 			Spacer(modifier = Modifier.height(10.dp))
 
-			// Time and Toggle Row
 			Row(
 				modifier = Modifier.fillMaxWidth(),
 				verticalAlignment = Alignment.CenterVertically,
@@ -305,24 +319,31 @@ fun AlarmCardContent(
 						textStyle = typography.displaySmall,
 						contentColor = contentColor,
 						isActive = isActive,
-						modifier = Modifier.sharedElement(
+						modifier = Modifier.sharedBounds(
 							sharedContentState = rememberSharedContentState(key = "start_time_${alarmData.id}"),
 							animatedVisibilityScope = animatedVisibilityScope,
-							boundsTransform = AlarmTimeBoundsTransform
+							enter = AlarmTimeEnterTransition,
+							exit = AlarmTimeExitTransition,
+							boundsTransform = AlarmTimeBoundsTransform,
+							resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
+							zIndexInOverlay = AlarmTimeZIndex
 						)
 					)
 					Icon(
 						imageVector = Icons.AutoMirrored.Filled.ArrowForward,
 						contentDescription = null,
 						modifier = Modifier
-							.padding(6.dp)
-							.padding(horizontal = 8.dp)
-							.size(18.dp)
-							.sharedElement(
+							.padding(horizontal = 14.dp, vertical = 6.dp)
+							.sharedBounds(
 								sharedContentState = rememberSharedContentState(key = "arrow_${alarmData.id}"),
 								animatedVisibilityScope = animatedVisibilityScope,
-								boundsTransform = AlarmTimeBoundsTransform
-							),
+								enter = AlarmTimeEnterTransition,
+								exit = AlarmTimeExitTransition,
+								boundsTransform = AlarmTimeBoundsTransform,
+								resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
+								zIndexInOverlay = AlarmTimeZIndex
+							)
+							.size(18.dp),
 						tint = secondaryContentColor
 					)
 
@@ -331,10 +352,14 @@ fun AlarmCardContent(
 						textStyle = typography.displaySmall,
 						contentColor = contentColor,
 						isActive = isActive,
-						modifier = Modifier.sharedElement(
+						modifier = Modifier.sharedBounds(
 							sharedContentState = rememberSharedContentState(key = "end_time_${alarmData.id}"),
 							animatedVisibilityScope = animatedVisibilityScope,
-							boundsTransform = AlarmTimeBoundsTransform
+							enter = AlarmTimeEnterTransition,
+							exit = AlarmTimeExitTransition,
+							boundsTransform = AlarmTimeBoundsTransform,
+							resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
+							zIndexInOverlay = AlarmTimeZIndex
 						)
 					)
 				}
@@ -384,8 +409,16 @@ private fun TimeDisplay(
 		label = "amPmAlpha"
 	)
 
-	val timeText by remember(millis) { mutableStateOf(formatTime12h(millis, "h:mm")) }
-	val amPmText by remember(millis) { mutableStateOf(formatTime12h(millis, "a")) }
+	val locale = LocalLocale.current.platformLocale
+	val zoneId = ZoneId.systemDefault()
+	val timeFormatter = remember(locale) { DateTimeFormatter.ofPattern("h:mm", locale) }
+	val amPmFormatter = remember(locale) { DateTimeFormatter.ofPattern("a", locale) }
+	val timeText = remember(millis, timeFormatter, zoneId) {
+		Instant.ofEpochMilli(millis).atZone(zoneId).format(timeFormatter)
+	}
+	val amPmText = remember(millis, amPmFormatter, zoneId) {
+		Instant.ofEpochMilli(millis).atZone(zoneId).format(amPmFormatter)
+	}
 
 	Row(
 		modifier = modifier,
@@ -417,27 +450,14 @@ private fun TimeDisplay(
 	}
 }
 
-
-
-fun formatTime12h(millis: Long, pattern: String ="h:mm" ): String {
-	val formatter = SimpleDateFormat(pattern, Locale.getDefault())
-	return formatter.format(Date(millis))
-}
-
-/**
- * Returns a human-friendly date label:
- *  - "Today" / "Yesterday" / "Tomorrow" when the alarm date matches those days
- *  - Full "EEEE, MMM d" string otherwise
- *
- * [todayStartMs] is the start-of-today in millis (computed once in AlarmContainer,
- * not per-card, to keep all cards in sync).
- */
 @Composable
 fun formatRelativeDate(
 	alarmStartMs: Long,
 	todayStartMs: Long,
 ): String {
 	val zone = ZoneId.systemDefault()
+	val locale = LocalLocale.current.platformLocale
+	val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("EEEE, MMM d", locale) }
 	val alarmDate = Instant.ofEpochMilli(alarmStartMs).atZone(zone).toLocalDate()
 	val todayDate = Instant.ofEpochMilli(todayStartMs).atZone(zone).toLocalDate()
 
@@ -449,9 +469,7 @@ fun formatRelativeDate(
 		0L -> labelToday
 		1L -> labelTomorrow
 		-1L -> labelYesterday
-		else -> alarmDate.format(
-			DateTimeFormatter.ofPattern("EEEE, MMM d", LocalLocale.current.platformLocale)
-		)
+		else -> alarmDate.format(dateFormatter)
 	}
 }
 
@@ -459,8 +477,8 @@ fun formatRelativeDate(
 @PreviewFontScale
 @Composable
 private fun AddAlarmButtonFontScalePreview() {
-	val todayCalendar = Calendar.getInstance().apply {  set(Calendar.HOUR_OF_DAY, 19) }.timeInMillis
-	val tomorrowCalendar = Calendar.getInstance().apply {  set(Calendar.HOUR_OF_DAY, 21) }.timeInMillis
+	val todayCalendar = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 19) }.timeInMillis
+	val tomorrowCalendar = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 21) }.timeInMillis
 	MaterialTheme {
 		SharedTransitionLayout {
 			AnimatedVisibility(visible = true) {
@@ -479,7 +497,6 @@ private fun AddAlarmButtonFontScalePreview() {
 					onEdit = {},
 					onToggle = { _, _ -> },
 					onDelete = {},
-					onLongPress = {},
 					sharedTransitionScope = this@SharedTransitionLayout,
 					animatedVisibilityScope = this@AnimatedVisibility
 				)

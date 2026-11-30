@@ -57,6 +57,9 @@ import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDataValidationResult
 import com.coolApps.MultipleAlarmClock.presentation.AlarmTimeBoundsTransform
+import com.coolApps.MultipleAlarmClock.presentation.AlarmTimeEnterTransition
+import com.coolApps.MultipleAlarmClock.presentation.AlarmTimeExitTransition
+import com.coolApps.MultipleAlarmClock.presentation.AlarmTimeZIndex
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -91,7 +94,7 @@ fun TimeRow(
 
 	val titleSpacing = (screenHeightDp * 0.03f).coerceIn(12.dp, 28.dp)
 	val locale = LocalLocale.current.platformLocale
-	val zoneId = remember { ZoneId.systemDefault() }
+	val zoneId = ZoneId.systemDefault()
 	val fullTimeFormatter = remember(locale) { DateTimeFormatter.ofPattern("h:mm a", locale) }
 	val clockFormatter = remember(locale) { DateTimeFormatter.ofPattern("h:mm ", locale) }
 	val amPmFormatter = remember(locale) { DateTimeFormatter.ofPattern("a", locale) }
@@ -309,7 +312,6 @@ fun TimeRow(
 		}
 	}
 
-	// Helper to conditionally apply sharedElement modifier
 	val canAnimate = sharedTransitionScope != null && animatedVisibilityScope != null && alarmId != null
 
 	val timeColor = if (doWeHaveError) colorScheme.error else colorScheme.onBackground
@@ -331,10 +333,14 @@ fun TimeRow(
 				modifier = Modifier.then(
 					if (canAnimate) {
 						with(sharedTransitionScope) {
-							Modifier.sharedElement(
+							Modifier.sharedBounds(
 								sharedContentState = rememberSharedContentState(key = "start_time_${alarmId}"),
 								animatedVisibilityScope = animatedVisibilityScope,
-								boundsTransform = boundsTransform
+								enter = AlarmTimeEnterTransition,
+								exit = AlarmTimeExitTransition,
+								boundsTransform = boundsTransform,
+								resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
+								zIndexInOverlay = AlarmTimeZIndex
 							)
 						}
 					} else Modifier
@@ -369,18 +375,22 @@ fun TimeRow(
 			contentDescription = null,
 			tint = colorScheme.onBackground,
 			modifier = Modifier
-				.size(32.dp)
 				.then(
 					if (canAnimate) {
 						with(sharedTransitionScope) {
-							Modifier.sharedElement(
+							Modifier.sharedBounds(
 								sharedContentState = rememberSharedContentState(key = "arrow_${alarmId}"),
 								animatedVisibilityScope = animatedVisibilityScope,
-								boundsTransform = boundsTransform
+								enter = AlarmTimeEnterTransition,
+								exit = AlarmTimeExitTransition,
+								boundsTransform = boundsTransform,
+								resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
+								zIndexInOverlay = AlarmTimeZIndex
 							)
 						}
 					} else Modifier
 				)
+				.size(32.dp)
 		)
 		Row(
 			verticalAlignment = Alignment.Bottom,
@@ -394,10 +404,14 @@ fun TimeRow(
 				modifier = Modifier.then(
 					if (canAnimate) {
 						with(sharedTransitionScope) {
-							Modifier.sharedElement(
+							Modifier.sharedBounds(
 								sharedContentState = rememberSharedContentState(key = "end_time_${alarmId}"),
 								animatedVisibilityScope = animatedVisibilityScope,
-								boundsTransform = boundsTransform
+								enter = AlarmTimeEnterTransition,
+								exit = AlarmTimeExitTransition,
+								boundsTransform = boundsTransform,
+								resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(),
+								zIndexInOverlay = AlarmTimeZIndex
 							)
 						}
 					} else Modifier
@@ -430,7 +444,6 @@ fun TimeRow(
 	}
 
 	Column(modifier = Modifier.fillMaxWidth()) {
-		// text in center as I want to draw attention to it and left aligned one looked ugly
 		Spacer(modifier = Modifier.padding(3.dp))
 		AnimatedVisibility(
 			visible = doWeHaveError,
