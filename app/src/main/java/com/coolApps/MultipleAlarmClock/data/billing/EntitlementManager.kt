@@ -19,9 +19,13 @@ import kotlinx.coroutines.flow.asStateFlow
 class EntitlementManager {
 	private val _isPremium = MutableStateFlow(false)
 	val isPremium: StateFlow<Boolean> = _isPremium.asStateFlow()
-	private val purchases by lazy { Purchases.sharedInstance }
 
 	init {
+		if (Purchases.isConfigured) observeCustomerInfo()
+	}
+
+	private fun observeCustomerInfo() {
+		val purchases = Purchases.sharedInstance
 		purchases.updatedCustomerInfoListener =
 			UpdatedCustomerInfoListener { customerInfo ->
 				updateFrom(customerInfo)

@@ -27,13 +27,13 @@ class AlarmApp : Application(), Configuration.Provider, MetroApplication {
 
 	override fun onCreate() {
 		super.onCreate()
+		Purchases.logLevel = if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.WARN
+		Purchases.configure(
+			PurchasesConfiguration.Builder(this, BuildConfig.REVENUECAT_API_KEY)
+				.preferredUILocaleOverride(Locale.getDefault().language)
+				.build()
+		)
 		CoroutineScope(Dispatchers.Main).launch {
-			Purchases.logLevel = if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.WARN
-			Purchases.configure(
-				PurchasesConfiguration.Builder(this@AlarmApp, BuildConfig.REVENUECAT_API_KEY)
-					.preferredUILocaleOverride(Locale.getDefault().language)
-					.build()
-			)
 			MobileAds.initialize(
 				this@AlarmApp,
 				InitializationConfig.Builder(BuildConfig.ADMOB_APP_ID).build(),
