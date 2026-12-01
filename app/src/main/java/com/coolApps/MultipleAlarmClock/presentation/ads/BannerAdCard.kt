@@ -35,6 +35,7 @@ import com.coolApps.MultipleAlarmClock.R
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
 import com.google.android.libraries.ads.mobile.sdk.banner.AdView
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
@@ -47,6 +48,9 @@ fun AlarmListBannerAdCard(
 	adUnitId: String,
 	placement: String,
 	modifier: Modifier = Modifier,
+	onAdLoaded: () -> Unit = {},
+	onAdFailedToLoad: (LoadAdError) -> Unit = {},
+	onAdImpression: () -> Unit = {},
 ) {
 	var loadState by remember(adUnitId, placement) { mutableStateOf(BannerLoadState.Loading) }
 	if (loadState == BannerLoadState.Failed) return
@@ -83,6 +87,9 @@ fun AlarmListBannerAdCard(
 				adUnitId = adUnitId,
 				placement = placement,
 				onLoadStateChanged = { loadState = it },
+				onAdLoaded = onAdLoaded,
+				onAdFailedToLoad = onAdFailedToLoad,
+				onAdImpression = onAdImpression,
 			)
 		}
 	}
@@ -94,6 +101,9 @@ fun AdMobBanner(
 	placement: String,
 	modifier: Modifier = Modifier,
 	onLoadStateChanged: (BannerLoadState) -> Unit = {},
+	onAdLoaded: () -> Unit = {},
+	onAdFailedToLoad: (LoadAdError) -> Unit = {},
+	onAdImpression: () -> Unit = {},
 ) {
 	var loadState by remember(adUnitId, placement) { mutableStateOf(BannerLoadState.Loading) }
 	if (loadState == BannerLoadState.Failed) return
@@ -102,6 +112,9 @@ fun AdMobBanner(
 	val context = LocalContext.current
 	val density = LocalDensity.current
 	val latestOnLoadStateChanged by rememberUpdatedState(onLoadStateChanged)
+	val latestOnAdLoaded by rememberUpdatedState(onAdLoaded)
+	val latestOnAdFailedToLoad by rememberUpdatedState(onAdFailedToLoad)
+	val latestOnAdImpression by rememberUpdatedState(onAdImpression)
 	val bannerHeight = with(density) { loadedHeightPx.toDp() }
 
 	BoxWithConstraints(
@@ -130,12 +143,19 @@ fun AdMobBanner(
 							?: adSize.getHeightInPixels(context)
 						loadState = BannerLoadState.Loaded
 						latestOnLoadStateChanged(BannerLoadState.Loaded)
+						latestOnAdLoaded()
 					}
 
 					override fun onAdFailedToLoad(adError: LoadAdError) {
 						loadedHeightPx = 0
 						loadState = BannerLoadState.Failed
 						latestOnLoadStateChanged(BannerLoadState.Failed)
+						latestOnAdFailedToLoad(adError)
+					}
+				},
+				adEventCallback = object : BannerAdEventCallback {
+					override fun onAdImpression() {
+						latestOnAdImpression()
 					}
 				},
 			)

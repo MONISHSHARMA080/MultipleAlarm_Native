@@ -392,6 +392,29 @@ import java.util.Calendar
 								AlarmListBannerAdCard(
 									adUnitId = BuildConfig.ADMOB_BANNER_HOME_AD_UNIT_ID,
 									placement = AdManager.PLACEMENT_HOME_LIST,
+									onAdLoaded = {
+										alarmContainerViewModel.analytics.captureEvent(
+											"ad_banner_loaded",
+											mapOf("placement" to AdManager.PLACEMENT_HOME_LIST, "ad_format" to "banner"),
+										)
+									},
+									onAdImpression = {
+										alarmContainerViewModel.analytics.captureEvent(
+											"ad_banner_impression",
+											mapOf("placement" to AdManager.PLACEMENT_HOME_LIST, "ad_format" to "banner"),
+										)
+									},
+									onAdFailedToLoad = { error ->
+										alarmContainerViewModel.analytics.captureEvent(
+											"ad_banner_load_failed",
+											mapOf(
+												"placement" to AdManager.PLACEMENT_HOME_LIST,
+												"ad_format" to "banner",
+												"error_code" to error.code.name,
+												"error_message" to error.message,
+											),
+										)
+									},
 									modifier = itemModifier
 								)
 							}

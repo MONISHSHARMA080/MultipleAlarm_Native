@@ -32,7 +32,7 @@ import kotlin.time.Duration.Companion.minutes
 @Inject
 class AdManager(
 	entitlementManager: EntitlementManager,
-	analytics: Analytics,
+	private val analytics: Analytics,
 ) {
 	companion object {
 		const val PLACEMENT_HOME_LIST = "home_alarm_list_banner"
@@ -79,7 +79,18 @@ class AdManager(
 					setAlarmInterstitial = result.ad
 					interstitialLoadedAtMs = System.currentTimeMillis()
 				}
-				is AdLoadResult.Failure -> logD("Interstitial ad failed to load: ${result.error.message}")
+				is AdLoadResult.Failure -> {
+					logD("Interstitial ad failed to load: ${result.error.message}")
+					analytics.captureEvent(
+						"ad_interstitial_load_failed",
+						mapOf(
+							"placement" to PLACEMENT_SET_ALARM,
+							"ad_format" to "interstitial",
+							"error_code" to result.error.code.name,
+							"error_message" to result.error.message,
+						),
+					)
+				}
 			}
 			isLoadingInterstitial = false
 		}
@@ -109,9 +120,26 @@ class AdManager(
 
 		ad.setTrackingAdEventCallback(
 			object : InterstitialAdEventCallback {
+				override fun onAdImpression() {
+					analytics.captureEvent(
+						"ad_interstitial_impression",
+						mapOf("placement" to PLACEMENT_SET_ALARM, "ad_format" to "interstitial"),
+					)
+				}
+
 				override fun onAdDismissedFullScreenContent() = complete()
+
 				override fun onAdFailedToShowFullScreenContent(fullScreenContentError: FullScreenContentError) {
 					logD("Interstitial ad failed to show: ${fullScreenContentError.message}")
+					analytics.captureEvent(
+						"ad_interstitial_show_failed",
+						mapOf(
+							"placement" to PLACEMENT_SET_ALARM,
+							"ad_format" to "interstitial",
+							"error_code" to fullScreenContentError.code.name,
+							"error_message" to fullScreenContentError.message,
+						),
+					)
 					complete()
 				}
 			}

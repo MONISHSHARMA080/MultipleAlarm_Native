@@ -135,6 +135,29 @@ class AlarmActivity(
                     onFinish = { stopAlarmAndFinish() },
                     message = message,
                     shouldShowAds = shouldShowBannerAds && !isDeviceLocked,
+                    onAdLoaded = {
+                        analytics.captureEvent(
+                            "ad_banner_loaded",
+                            mapOf("placement" to AdManager.PLACEMENT_ALARM_RING, "ad_format" to "banner"),
+                        )
+                    },
+                    onAdImpression = {
+                        analytics.captureEvent(
+                            "ad_banner_impression",
+                            mapOf("placement" to AdManager.PLACEMENT_ALARM_RING, "ad_format" to "banner"),
+                        )
+                    },
+                    onAdFailedToLoad = { error ->
+                        analytics.captureEvent(
+                            "ad_banner_load_failed",
+                            mapOf(
+                                "placement" to AdManager.PLACEMENT_ALARM_RING,
+                                "ad_format" to "banner",
+                                "error_code" to error.code.name,
+                                "error_message" to error.message,
+                            ),
+                        )
+                    },
                 )
             }
         }
@@ -216,6 +239,9 @@ class AlarmActivity(
     message: String,
     modifier: Modifier = Modifier,
     shouldShowAds: Boolean = false,
+    onAdLoaded: () -> Unit = {},
+    onAdFailedToLoad: (LoadAdError) -> Unit = {},
+    onAdImpression: () -> Unit = {},
 ) {
     var currentTime by remember { mutableStateOf(getCurrentTime()) }
     var amPm by remember { mutableStateOf(getAmPm()) }
@@ -383,6 +409,9 @@ class AlarmActivity(
                         AdMobBanner(
                             adUnitId = BuildConfig.ADMOB_BANNER_ALARM_AD_UNIT_ID,
                             placement = AdManager.PLACEMENT_ALARM_RING,
+                            onAdLoaded = onAdLoaded,
+                            onAdFailedToLoad = onAdFailedToLoad,
+                            onAdImpression = onAdImpression,
                             modifier = Modifier.padding(horizontal = 4.dp),
                         )
                     }
