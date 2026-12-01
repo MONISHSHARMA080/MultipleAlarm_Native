@@ -10,17 +10,18 @@ import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.NotificationChannelType
 import com.coolApps.MultipleAlarmClock.util.NotificationHandler
 import com.coolApps.MultipleAlarmClock.util.OfflineNotificationTimeSlot
-import dagger.hilt.android.AndroidEntryPoint
-import jakarta.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.android.BroadcastReceiverKey
 
-@AndroidEntryPoint
-class ScheduledNotificationReceiver : BroadcastReceiver() {
-
-	@Inject
-	lateinit var notificationHandler: NotificationHandler
-
-	@Inject
-	lateinit var analytics: Analytics
+@Inject
+@ContributesIntoMap(AppScope::class)
+@BroadcastReceiverKey
+class ScheduledNotificationReceiver(
+	private val notificationHandler: NotificationHandler,
+	private val analytics: Analytics,
+) : BroadcastReceiver() {
 
 	override fun onReceive(context: Context, intent: Intent) {
 		when (intent.action) {

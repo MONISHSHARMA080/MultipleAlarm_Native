@@ -1,23 +1,27 @@
 package com.coolApps.MultipleAlarmClock.receiver
 
 import android.annotation.SuppressLint
+import android.app.Service
 import android.util.Log
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.NotificationChannelType
 import com.coolApps.MultipleAlarmClock.util.NotificationHandler
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.android.ServiceKey
 
 @SuppressLint("MissingFirebaseInstanceTokenRefresh")
-@AndroidEntryPoint
-class FirebaseMessagingService : FirebaseMessagingService() {
-	@Inject
-	lateinit var analytics: Analytics
-
-	@Inject
-	lateinit var notificationHandler: NotificationHandler
+@Inject
+@ContributesIntoMap(AppScope::class, binding<Service>())
+@ServiceKey
+class FirebaseMessagingService(
+	private val analytics: Analytics,
+	private val notificationHandler: NotificationHandler,
+) : FirebaseMessagingService() {
 
 	override fun onRegistered(firebaseID: String) {
 		super.onRegistered(firebaseID)

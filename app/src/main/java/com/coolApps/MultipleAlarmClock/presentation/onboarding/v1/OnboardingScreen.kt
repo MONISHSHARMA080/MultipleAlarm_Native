@@ -65,7 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.paywall.OfferingState
@@ -87,7 +87,7 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class)
 @Composable fun OnboardingScreen(onShowPaywall: (PaywallTriggerType) -> Unit = {}) {
-	val viewModel : OnboardingViewModel = hiltViewModel()
+	val viewModel : OnboardingViewModel = metroViewModel()
 
 	val uiState by viewModel.displayState.collectAsStateWithLifecycle()
 	val featureFlags by viewModel.analytics.featureFlagsData.collectAsStateWithLifecycle()

@@ -2,25 +2,36 @@ package com.coolApps.MultipleAlarmClock.data.background
 
 
 import android.content.Context
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDao
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.OfflineNotificationScheduler
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
+import com.coolApps.MultipleAlarmClock.di.AssistedWorkerFactory
+import com.coolApps.MultipleAlarmClock.di.WorkerKey
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
 
-@HiltWorker
-class EngagementWorker @AssistedInject constructor(
+@AssistedInject
+class EngagementWorker(
 		@Assisted appContext: Context,
 		@Assisted workerParams: WorkerParameters,
 		private val alarmDao: AlarmDao,
 		private val analytics: Analytics,
 ) : CoroutineWorker(appContext, workerParams) {
+
+	@AssistedFactory
+	@WorkerKey(EngagementWorker::class)
+	@ContributesIntoMap(AppScope::class)
+	fun interface Factory : AssistedWorkerFactory {
+		override fun create(appContext: Context, workerParams: WorkerParameters): EngagementWorker
+	}
 
 	override suspend fun doWork(): Result {
 

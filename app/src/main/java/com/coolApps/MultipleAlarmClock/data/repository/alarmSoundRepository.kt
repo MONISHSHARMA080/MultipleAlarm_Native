@@ -4,15 +4,16 @@ import android.content.Context
 import android.media.RingtoneManager
 import androidx.core.net.toUri
 import com.coolApps.MultipleAlarmClock.presentation.picker.AlarmSound
-import dagger.hilt.android.qualifiers.ApplicationContext
-import jakarta.inject.Inject
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 
 
-class AlarmSoundRepository @Inject constructor(
+@Inject
+class AlarmSoundRepository(
 		@ApplicationContext private val context: Context
 ) {
 	fun getAlarmSoundsStream(): Flow<List<AlarmSound>> = flow {

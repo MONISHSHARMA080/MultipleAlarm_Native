@@ -11,23 +11,25 @@ import com.coolApps.MultipleAlarmClock.ErrorHandling.ErrorHandler
 import com.coolApps.MultipleAlarmClock.di.IoDispatcher
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.receiver.AlarmService
-import dagger.hilt.android.AndroidEntryPoint
-import jakarta.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.android.BroadcastReceiverKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
-class AlarmReceiver : BroadcastReceiver() {
-
-    @Inject lateinit var alarmsController: AlarmsController
-    @Inject lateinit var errorHandler: ErrorHandler
-    @Inject lateinit var analytics: Analytics
-
-	@Inject @IoDispatcher
-	lateinit var ioDispatcher: CoroutineDispatcher
+@Inject
+@ContributesIntoMap(AppScope::class)
+@BroadcastReceiverKey
+class AlarmReceiver(
+    private val alarmsController: AlarmsController,
+    private val errorHandler: ErrorHandler,
+    private val analytics: Analytics,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) : BroadcastReceiver() {
 
 
     override fun onReceive(context: Context, intent: Intent) {

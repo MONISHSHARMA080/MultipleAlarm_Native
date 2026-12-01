@@ -23,8 +23,8 @@ import com.coolApps.MultipleAlarmClock.presentation.trigger.AlarmActivityIntentD
 import com.coolApps.MultipleAlarmClock.receiver.AlarmInfoNotification
 import com.coolApps.MultipleAlarmClock.receiver.AlarmReceiver
 import com.coolApps.MultipleAlarmClock.util.Analytics
-import dagger.hilt.android.qualifiers.ApplicationContext
-import jakarta.inject.Inject
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,7 +38,8 @@ import com.coolApps.MultipleAlarmClock.util.Result as ResultCustom
 const val ALARM_ACTION = "com.coolApps.trying_native.ALARM_TRIGGERED"
 
 
-class AlarmsController @Inject constructor(
+@Inject
+class AlarmsController(
 		private val alarmRepository: AlarmRepository,
 		private val alarmManager: AlarmManager,
 		val analytics: Analytics,

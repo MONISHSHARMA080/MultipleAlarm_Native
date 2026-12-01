@@ -22,11 +22,14 @@ import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionU
 import com.coolApps.MultipleAlarmClock.receiver.PlayAlarm
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.Result
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -42,8 +45,8 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.util.Calendar
 
-@HiltViewModel(assistedFactory = AlarmPickerViewModel.Factory::class)
-class AlarmPickerViewModel @AssistedInject constructor(
+@AssistedInject
+class AlarmPickerViewModel(
 		val analytics: Analytics,
 		private val alarmManager: AlarmManager,
 		private val alarmsController: AlarmsController,
@@ -56,7 +59,9 @@ class AlarmPickerViewModel @AssistedInject constructor(
 ) : ViewModel() {
 
 	@AssistedFactory
-	interface Factory {
+	@ManualViewModelAssistedFactoryKey
+	@ContributesIntoMap(AppScope::class)
+	fun interface Factory : ManualViewModelAssistedFactory {
 		fun create(mode: AlarmEditorMode): AlarmPickerViewModel
 	}
 

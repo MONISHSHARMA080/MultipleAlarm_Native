@@ -14,8 +14,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.presentation.navigation.Screen
-import dagger.hilt.android.qualifiers.ApplicationContext
-import jakarta.inject.Inject
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import dev.zacsweers.metro.Inject
 import kotlin.random.Random
 
 enum class NotificationChannelType(
@@ -55,7 +55,8 @@ enum class NotificationChannelType(
 		description = "Re-engagement reminders when you haven't used alarms recently"
 	);
 }
-class NotificationHandler @Inject constructor(@ApplicationContext val context: Context) {
+@Inject
+class NotificationHandler(@ApplicationContext val context: Context) {
 
 	 private var notificationManager: NotificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
