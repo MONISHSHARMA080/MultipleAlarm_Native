@@ -13,8 +13,9 @@ import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEv
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.admob.nextgen.loadAndTrackInterstitialAd
 import com.revenuecat.purchases.admob.nextgen.setTrackingAdEventCallback
-import jakarta.inject.Inject
-import jakarta.inject.Singleton
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,8 +28,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.minutes
 
-@Singleton
-class AdManager @Inject constructor(
+@SingleIn(AppScope::class)
+@Inject
+class AdManager(
 	entitlementManager: EntitlementManager,
 	private val analytics: Analytics,
 ) {

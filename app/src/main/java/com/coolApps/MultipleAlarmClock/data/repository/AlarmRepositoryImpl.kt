@@ -3,10 +3,16 @@ package com.coolApps.MultipleAlarmClock.data.repository
 import com.coolApps.MultipleAlarmClock.data.repository.AlarmLocalDataSource
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
-import jakarta.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 
-class AlarmRepositoryImpl @Inject constructor(
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class AlarmRepositoryImpl(
 	private val localDataSource: AlarmLocalDataSource
 ) : AlarmRepository {
 	override fun getAlarmsStream(): Flow<List<AlarmData>> {

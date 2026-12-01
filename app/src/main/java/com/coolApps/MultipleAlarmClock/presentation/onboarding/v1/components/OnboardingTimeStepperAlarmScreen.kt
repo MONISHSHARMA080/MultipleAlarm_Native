@@ -54,7 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
@@ -81,8 +81,8 @@ fun OnboardingTimeStepperAlarmScreen(
 	onCancelled: () -> Unit = {},
 ) {
 	val alarmPickerViewModel: AlarmPickerViewModel =
-		hiltViewModel<AlarmPickerViewModel, AlarmPickerViewModel.Factory> { factory ->
-			factory.create(AlarmEditorMode.Create())
+		assistedMetroViewModel<AlarmPickerViewModel, AlarmPickerViewModel.Factory> {
+			create(AlarmEditorMode.Create())
 		}
 	val uiState by alarmPickerViewModel.uiState.collectAsStateWithLifecycle()
 	var currentStep by rememberSaveable { mutableStateOf(OnboardingAlarmStep.StartTime) }

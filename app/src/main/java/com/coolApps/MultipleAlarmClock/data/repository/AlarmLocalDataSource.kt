@@ -2,10 +2,11 @@ package com.coolApps.MultipleAlarmClock.data.repository
 
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDao
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
-import jakarta.inject.Inject
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 
-class AlarmLocalDataSource @Inject constructor(
+@Inject
+class AlarmLocalDataSource(
 	private val alarmDao: AlarmDao
 ) {
 	fun getAlarmsStream(): Flow<List<AlarmData>> = alarmDao.getAllAlarmsFlow()

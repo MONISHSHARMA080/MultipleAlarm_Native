@@ -1,5 +1,6 @@
 package com.coolApps.MultipleAlarmClock.presentation.trigger
 
+import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
@@ -81,9 +82,11 @@ import com.coolApps.MultipleAlarmClock.presentation.ads.AdMobBanner
 import com.coolApps.MultipleAlarmClock.presentation.logD
 import com.coolApps.MultipleAlarmClock.receiver.AlarmService
 import com.coolApps.MultipleAlarmClock.util.Analytics
-import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
-import dagger.hilt.android.AndroidEntryPoint
-import jakarta.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.android.ActivityKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -96,16 +99,19 @@ import java.util.Locale
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-@AndroidEntryPoint
-class AlarmActivity : ComponentActivity() {
+@Inject
+@ContributesIntoMap(AppScope::class, binding<Activity>())
+@ActivityKey
+class AlarmActivity(
+	private val analytics: Analytics,
+	private val adManager: AdManager,
+) : ComponentActivity() {
     private var wakeLock: PowerManager.WakeLock? = null
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var intentReceived: Intent
     private val defaultAlarmDismissDuration = 2.minutes
     private var dismissIntent : Intent? = null
 	private var shouldDismissAlarm = false
-	@Inject lateinit var analytics: Analytics
-	@Inject lateinit var adManager: AdManager
 
 
     override fun onCreate(savedInstanceState: Bundle?) {

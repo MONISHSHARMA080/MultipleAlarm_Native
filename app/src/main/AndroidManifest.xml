@@ -48,12 +48,14 @@
 
         <service
             android:name="com.coolApps.MultipleAlarmClock.receiver.AlarmService"
+            tools:ignore="Instantiatable"
             android:foregroundServiceType="mediaPlayback"
             android:exported="false">
         </service>
 
         <activity
             android:name="com.coolApps.MultipleAlarmClock.presentation.MainActivity"
+            tools:ignore="Instantiatable"
             android:theme="@style/Theme.App.Starting"
             android:launchMode="standard"
             android:windowSoftInputMode="adjustResize"
@@ -84,6 +86,7 @@
 
         <activity
             android:name="com.coolApps.MultipleAlarmClock.presentation.trigger.AlarmActivity"
+            tools:ignore="Instantiatable"
             android:launchMode="singleInstance"
             android:theme="@style/Theme.Trying_native.Fullscreen"
             android:showOnLockScreen="true"
@@ -94,12 +97,14 @@
         
         <receiver
             android:name="com.coolApps.MultipleAlarmClock.receiver.AlarmReceiver"
+            tools:ignore="Instantiatable"
             android:exported="false" >
             
         </receiver>
 
         <receiver
             android:name="com.coolApps.MultipleAlarmClock.receiver.AlarmInfoNotification"
+            tools:ignore="Instantiatable"
             android:exported="false" >
         </receiver>
 
@@ -110,6 +115,7 @@
         
         <receiver
             android:name="com.coolApps.MultipleAlarmClock.receiver.ScheduledNotificationReceiver"
+            tools:ignore="Instantiatable"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.coolApps.MultipleAlarmClock.ACTION_SHOW_OFFLINE_NOTIFICATION" />
@@ -132,6 +138,7 @@
 
         <service
             android:name=".receiver.FirebaseMessagingService"
+            tools:ignore="Instantiatable"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

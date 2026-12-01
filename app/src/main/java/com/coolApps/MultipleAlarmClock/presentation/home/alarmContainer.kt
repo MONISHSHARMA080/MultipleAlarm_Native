@@ -89,7 +89,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -127,7 +127,7 @@ import java.util.Calendar
 	sharedTransitionScope: SharedTransitionScope,
 	animatedVisibilityScope: AnimatedVisibilityScope
 ) {
-	val alarmContainerViewModel: AlarmContainerViewModel = hiltViewModel()
+	val alarmContainerViewModel: AlarmContainerViewModel = metroViewModel()
 	val snackBarHostState = remember { SnackbarHostState() }
 	val view = LocalView.current
 	ResultEffect<Boolean> { isNewAlarm ->

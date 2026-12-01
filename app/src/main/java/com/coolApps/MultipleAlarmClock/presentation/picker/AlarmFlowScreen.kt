@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -31,8 +31,8 @@ fun EditAlarmFlowScreen(
 		sharedTransitionScope: SharedTransitionScope,
 		animatedVisibilityScope: AnimatedVisibilityScope
 ) {
-	val viewModel = hiltViewModel<AlarmPickerViewModel, AlarmPickerViewModel.Factory> { factory ->
-		factory.create(AlarmEditorMode.Edit(alarmData))
+	val viewModel = assistedMetroViewModel<AlarmPickerViewModel, AlarmPickerViewModel.Factory> {
+		create(AlarmEditorMode.Edit(alarmData))
 	}
 	val activity = LocalActivity.current
 	val shouldShowInterstitialAds by viewModel.shouldShowInterstitialAds.collectAsStateWithLifecycle()
@@ -123,8 +123,8 @@ fun NewAlarmFlowScreen(
 	onCloseFlow: () -> Unit,
 	onShowPaywall: (PaywallTriggerType) -> Unit
 ) {
-	val viewModel = hiltViewModel<AlarmPickerViewModel, AlarmPickerViewModel.Factory> { factory ->
-		factory.create(AlarmEditorMode.Create())
+	val viewModel = assistedMetroViewModel<AlarmPickerViewModel, AlarmPickerViewModel.Factory> {
+		create(AlarmEditorMode.Create())
 	}
 	val activity = LocalActivity.current
 	val shouldShowInterstitialAds by viewModel.shouldShowInterstitialAds.collectAsStateWithLifecycle()

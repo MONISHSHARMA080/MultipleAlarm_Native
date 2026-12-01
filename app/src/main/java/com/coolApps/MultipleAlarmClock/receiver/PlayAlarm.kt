@@ -8,8 +8,8 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.util.Log
 import com.coolApps.MultipleAlarmClock.util.Analytics
-import dagger.hilt.android.qualifiers.ApplicationContext
-import jakarta.inject.Inject
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,7 +21,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
-class PlayAlarm @Inject constructor(
+@Inject
+class PlayAlarm(
 	@ApplicationContext context: Context,
 	private val analytics: Analytics,
 ) {

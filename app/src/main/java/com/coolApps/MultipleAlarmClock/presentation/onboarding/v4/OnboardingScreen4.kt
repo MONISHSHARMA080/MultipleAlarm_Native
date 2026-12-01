@@ -63,7 +63,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -89,7 +89,7 @@ import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.components.Wak
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OnboardingScreen4(onShowPaywall: (PaywallTriggerType) -> Unit = {}) {
-	val viewModel: OnboardingViewModel4 = hiltViewModel()
+	val viewModel: OnboardingViewModel4 = metroViewModel()
 
 	val uiState by viewModel.displayState.collectAsStateWithLifecycle()
 	val featureFlags by viewModel.analytics.featureFlagsData.collectAsStateWithLifecycle()
