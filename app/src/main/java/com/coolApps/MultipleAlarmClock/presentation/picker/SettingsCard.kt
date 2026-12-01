@@ -748,6 +748,7 @@ fun MinuteStepperRow(
 					style = typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
 					modifier = Modifier.weight(1f)
 				)
+				Spacer(modifier = Modifier.width(8.dp))
 				Row(
 					verticalAlignment = Alignment.CenterVertically,
 					modifier =
@@ -791,11 +792,16 @@ fun MinuteStepperRow(
 						previousNum = currentNum
 					}
 
-					Box(modifier = Modifier.width(58.dp), contentAlignment = Alignment.Center) {
+					Box(
+						modifier = Modifier.widthIn(min = 58.dp),
+						contentAlignment = Alignment.Center
+					) {
 						Row(
-							modifier = Modifier.animateContentSize(
-								animationSpec = spatialIntSizeSpec
-							),
+							modifier = Modifier
+								.animateContentSize(
+									animationSpec = spatialIntSizeSpec
+								)
+								.padding(horizontal = 4.dp),
 							horizontalArrangement = Arrangement.Center,
 							verticalAlignment = Alignment.CenterVertically
 						) {
@@ -837,11 +843,19 @@ fun MinuteStepperRow(
 							if (textValue.isNotEmpty()) {
 								Text(
 									text = " min",
+									maxLines = 1,
+									softWrap = false,
 									style = typography.titleMedium.copy(
 										textAlign = TextAlign.Center,
 										color = colorScheme.onSecondaryContainer,
 										fontWeight = FontWeight.ExtraBold
 									)
+								)
+							} else {
+								Text(
+									text = " ",
+									maxLines = 1,
+									style = typography.titleMedium
 								)
 							}
 						}
@@ -856,7 +870,7 @@ fun MinuteStepperRow(
 							},
 							outputTransformation = minSuffixTransformation,
 							lineLimits = TextFieldLineLimits.SingleLine,
-							modifier = Modifier.fillMaxWidth(),
+							modifier = Modifier.matchParentSize(),
 							textStyle = typography.titleMedium.copy(
 								textAlign = TextAlign.Center,
 								color = Color.Transparent,
