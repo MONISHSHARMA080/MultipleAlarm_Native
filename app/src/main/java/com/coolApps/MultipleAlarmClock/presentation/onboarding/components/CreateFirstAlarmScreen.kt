@@ -41,8 +41,8 @@ fun CreateFirstAlarmScreen(
 		onShowPaywall: (PaywallTriggerType) -> Unit = {},
 		editorMode: AlarmEditorMode = AlarmEditorMode.Create(),
 		alarmPickerViewModel: AlarmPickerViewModel = assistedMetroViewModel<AlarmPickerViewModel, AlarmPickerViewModel.Factory> {
-		create(editorMode)
-	},
+			create(editorMode)
+		},
 		onBackOverrideChanged: ((() -> Unit)?) -> Unit = {},
 		onCancelled: () -> Unit = {}
 ) {

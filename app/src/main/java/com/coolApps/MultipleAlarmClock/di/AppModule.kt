@@ -37,7 +37,7 @@ annotation class IoDispatcher
 
 @BindingContainer
 @ContributesTo(AppScope::class)
-object AppModule {
+object StorageModule {
 
 	@Provides
 	@SingleIn(AppScope::class)
@@ -60,10 +60,14 @@ object AppModule {
 			corruptionHandler = ReplaceFileCorruptionHandler { Settings.getDefaultInstance() },
 		)
 	}
+}
+
+@BindingContainer
+@ContributesTo(AppScope::class)
+object AppModule {
 
 	@Provides
 	fun provideAlarmDao(db: AlarmDatabase): AlarmDao = db.alarmDao()
-
 
 	@Provides
 	fun provideAlarmManager(@ApplicationContext context: Context): AlarmManager {

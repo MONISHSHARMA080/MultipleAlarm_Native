@@ -1,6 +1,5 @@
 package com.coolApps.MultipleAlarmClock.di
 
-import android.app.AlarmManager
 import android.app.Application
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -10,14 +9,12 @@ import androidx.datastore.dataStoreFile
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.coolApps.MultipleAlarmClock.FakeAlarmRepository
-import com.coolApps.MultipleAlarmClock.data.local.AlarmDao
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDatabase
 import com.coolApps.MultipleAlarmClock.data.preferences.Settings
 import com.coolApps.MultipleAlarmClock.data.preferences.SettingsSerializer
 import com.coolApps.MultipleAlarmClock.data.repository.AlarmRepositoryImpl
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
 import com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController
-import com.coolApps.MultipleAlarmClock.util.Analytics
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
@@ -32,11 +29,10 @@ import kotlinx.coroutines.test.TestDispatcher
 
 @DependencyGraph(
 	scope = AppScope::class,
-	excludes = [AppModule::class, DispatcherModule::class, AlarmRepositoryImpl::class],
+	excludes = [StorageModule::class, DispatcherModule::class, AlarmRepositoryImpl::class],
 )
 interface TestAppGraph : MetroAppComponentProviders, ViewModelGraph {
 	val alarmsController: AlarmsController
-	val workerFactory: MetroWorkerFactory
 
 	@Provides
 	@SingleIn(AppScope::class)
@@ -49,9 +45,6 @@ interface TestAppGraph : MetroAppComponentProviders, ViewModelGraph {
 			.build()
 
 	@Provides
-	fun provideAlarmDao(db: AlarmDatabase): AlarmDao = db.alarmDao()
-
-	@Provides
 	@SingleIn(AppScope::class)
 	fun provideProtoDataStore(
 		@ApplicationContext context: Context,
@@ -62,19 +55,8 @@ interface TestAppGraph : MetroAppComponentProviders, ViewModelGraph {
 			corruptionHandler = ReplaceFileCorruptionHandler { Settings.getDefaultInstance() },
 		)
 
-	@Provides
-	fun provideAlarmManager(@ApplicationContext context: Context): AlarmManager =
-		context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-
-	@Provides
-	@SingleIn(AppScope::class)
-	fun provideAnalytics(
-		@ApplicationContext context: Context,
-		settingsDataStore: DataStore<Settings>,
-	): Analytics = Analytics(context, settingsDataStore)
-
 	@DependencyGraph.Factory
-	interface Factory {
+	fun interface Factory {
 		fun create(
 			@Provides @ApplicationContext context: Context,
 			@Provides alarmRepository: AlarmRepository,

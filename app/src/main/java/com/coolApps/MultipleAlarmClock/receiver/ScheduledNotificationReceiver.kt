@@ -13,11 +13,10 @@ import com.coolApps.MultipleAlarmClock.util.OfflineNotificationTimeSlot
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.android.BroadcastReceiverKey
 
 @Inject
-@ContributesIntoMap(AppScope::class, binding<BroadcastReceiver>())
+@ContributesIntoMap(AppScope::class)
 @BroadcastReceiverKey
 class ScheduledNotificationReceiver(
 	private val notificationHandler: NotificationHandler,

@@ -12,7 +12,7 @@ interface AppGraph : MetroAppComponentProviders, ViewModelGraph {
 	val workerFactory: MetroWorkerFactory
 
 	@DependencyGraph.Factory
-	interface Factory {
+	fun interface Factory {
 		fun create(@Provides @ApplicationContext applicationContext: Context): AppGraph
 	}
 }

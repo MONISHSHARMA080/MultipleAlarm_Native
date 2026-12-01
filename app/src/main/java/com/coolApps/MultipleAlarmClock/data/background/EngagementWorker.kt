@@ -14,7 +14,6 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.binding
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
@@ -29,7 +28,7 @@ class EngagementWorker(
 
 	@AssistedFactory
 	@WorkerKey(EngagementWorker::class)
-	@ContributesIntoMap(AppScope::class, binding<AssistedWorkerFactory>())
+	@ContributesIntoMap(AppScope::class)
 	fun interface Factory : AssistedWorkerFactory {
 		override fun create(appContext: Context, workerParams: WorkerParameters): EngagementWorker
 	}

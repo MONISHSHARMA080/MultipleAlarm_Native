@@ -14,7 +14,6 @@ import com.coolApps.MultipleAlarmClock.util.UiText
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.android.BroadcastReceiverKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +25,7 @@ import java.util.Locale
 
 
 @Inject
-@ContributesIntoMap(AppScope::class, binding<BroadcastReceiver>())
+@ContributesIntoMap(AppScope::class)
 @BroadcastReceiverKey
 class AlarmInfoNotification(
 	private val analytics: Analytics,

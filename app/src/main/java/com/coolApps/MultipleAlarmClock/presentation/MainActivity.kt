@@ -10,7 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.lifecycle.ViewModelProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.coolApps.MultipleAlarmClock.data.background.EngagementScheduler
 import com.coolApps.MultipleAlarmClock.presentation.navigation.NavigationStack
@@ -38,10 +37,7 @@ class MainActivity(
 	private val metroViewModelFactory: MetroViewModelFactory,
 ) : ComponentActivity() {
 
-	override val defaultViewModelProviderFactory: ViewModelProvider.Factory
-		get() = metroViewModelFactory
-
-	private val navViewModel: NavigationViewModel by viewModels()
+	private val navViewModel: NavigationViewModel by viewModels { metroViewModelFactory }
 	private val coroutineScope = CoroutineScope(Dispatchers.Main)
 
 	override fun onCreate(savedInstanceState: Bundle?) {

@@ -14,7 +14,6 @@ import com.coolApps.MultipleAlarmClock.receiver.AlarmService
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.android.BroadcastReceiverKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -23,7 +22,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 @Inject
-@ContributesIntoMap(AppScope::class, binding<BroadcastReceiver>())
+@ContributesIntoMap(AppScope::class)
 @BroadcastReceiverKey
 class AlarmReceiver(
     private val alarmsController: AlarmsController,
