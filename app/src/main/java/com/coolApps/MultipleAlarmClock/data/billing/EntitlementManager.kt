@@ -6,15 +6,17 @@ import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.awaitCustomerInfo
 import com.revenuecat.purchases.getCustomerInfoWith
 import com.revenuecat.purchases.interfaces.UpdatedCustomerInfoListener
-import jakarta.inject.Inject
-import jakarta.inject.Singleton
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 
-@Singleton
-class EntitlementManager @Inject constructor() {
+@SingleIn(AppScope::class)
+@Inject
+class EntitlementManager {
 	private val _isPremium = MutableStateFlow(false)
 	val isPremium: StateFlow<Boolean> = _isPremium.asStateFlow()
 	private val purchases by lazy { Purchases.sharedInstance }

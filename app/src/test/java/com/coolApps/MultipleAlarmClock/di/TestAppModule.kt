@@ -1,6 +1,7 @@
 package com.coolApps.MultipleAlarmClock.di
 
 import android.app.AlarmManager
+import android.app.Application
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
@@ -8,32 +9,39 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStoreFile
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
-import com.coolApps.MultipleAlarmClock.data.preferences.Settings
-import com.coolApps.MultipleAlarmClock.data.preferences.SettingsSerializer
-import com.coolApps.MultipleAlarmClock.ErrorHandling.ErrorHandler
-import com.coolApps.MultipleAlarmClock.di.AppModule
+import com.coolApps.MultipleAlarmClock.FakeAlarmRepository
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDao
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDatabase
+import com.coolApps.MultipleAlarmClock.data.preferences.Settings
+import com.coolApps.MultipleAlarmClock.data.preferences.SettingsSerializer
+import com.coolApps.MultipleAlarmClock.data.repository.AlarmRepositoryImpl
+import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
+import com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController
 import com.coolApps.MultipleAlarmClock.util.Analytics
-import com.coolApps.MultipleAlarmClock.util.NotificationHandler
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
-import dagger.hilt.testing.TestInstallIn
-import jakarta.inject.Singleton
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metro.createGraphFactory
+import dev.zacsweers.metrox.android.MetroAppComponentProviders
+import dev.zacsweers.metrox.android.MetroApplication
+import dev.zacsweers.metrox.viewmodel.ViewModelGraph
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 
-@Module
-@TestInstallIn(
-	components = [SingletonComponent::class],
-	replaces = [AppModule::class]
+@DependencyGraph(
+	scope = AppScope::class,
+	excludes = [AppModule::class, DispatcherModule::class, AlarmRepositoryImpl::class],
 )
-object TestAppModule {
+interface TestAppGraph : MetroAppComponentProviders, ViewModelGraph {
+	val alarmsController: AlarmsController
+	val workerFactory: MetroWorkerFactory
 
 	@Provides
-	@Singleton
+	@SingleIn(AppScope::class)
 	fun provideDatabase(
-			@ApplicationContext context: Context
+		@ApplicationContext context: Context,
 	): AlarmDatabase =
 		Room.inMemoryDatabaseBuilder<AlarmDatabase>(context)
 			.setDriver(AndroidSQLiteDriver())
@@ -41,104 +49,52 @@ object TestAppModule {
 			.build()
 
 	@Provides
-	fun provideAlarmDao(
-			db: AlarmDatabase
-	): AlarmDao =
-		db.alarmDao()
+	fun provideAlarmDao(db: AlarmDatabase): AlarmDao = db.alarmDao()
 
 	@Provides
-	@Singleton
+	@SingleIn(AppScope::class)
 	fun provideProtoDataStore(
-			@ApplicationContext context: Context
+		@ApplicationContext context: Context,
 	): DataStore<Settings> =
 		DataStoreFactory.create(
 			serializer = SettingsSerializer,
-			produceFile = {
-				context.dataStoreFile("test_user_settings.pb")
-			},
+			produceFile = { context.dataStoreFile("test_user_settings.pb") },
 			corruptionHandler = ReplaceFileCorruptionHandler { Settings.getDefaultInstance() },
 		)
 
 	@Provides
-	fun provideAlarmManager(
-			@ApplicationContext context: Context
-	): AlarmManager =
+	fun provideAlarmManager(@ApplicationContext context: Context): AlarmManager =
 		context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
 	@Provides
-	@Singleton
+	@SingleIn(AppScope::class)
 	fun provideAnalytics(
-			@ApplicationContext context: Context,
-			settingsDataStore: DataStore<Settings>,
-	): Analytics =
-		Analytics(context, settingsDataStore)
+		@ApplicationContext context: Context,
+		settingsDataStore: DataStore<Settings>,
+	): Analytics = Analytics(context, settingsDataStore)
 
-	@Provides
-	fun provideNotificationHandler(
-			@ApplicationContext context: Context
-	): NotificationHandler =
-		NotificationHandler(context)
-
-	@Provides
-	fun provideErrorHandler(
-			notificationHandler: NotificationHandler,
-			analytics: Analytics
-	): ErrorHandler =
-		ErrorHandler(
-			notificationHandler,
-			analytics
-		)
+	@DependencyGraph.Factory
+	interface Factory {
+		fun create(
+			@Provides @ApplicationContext context: Context,
+			@Provides alarmRepository: AlarmRepository,
+			@Provides @IoDispatcher ioDispatcher: CoroutineDispatcher,
+		): TestAppGraph
+	}
 }
 
-///**
-// * Re-provides everything AppModule provided except AlarmRepository,
-// * which is replaced by the @BindValue fake below.
-// */
-//
-//@Module
-//@InstallIn(SingletonComponent::class)
-//object TestAppModule {
-//
-//	@Provides
-//	@Singleton
-//	fun provideDatabase(@ApplicationContext context: Context): AlarmDatabase =
-//		Room.inMemoryDatabaseBuilder(context, AlarmDatabase::class.java)
-//			.allowMainThreadQueries()
-//			.build()
-//
-//	@Provides
-//	fun provideAlarmDao(db: AlarmDatabase): AlarmDao = db.alarmDao()
-//
-//
-////	@AppModule.IoDispatcher
-////	@Provides
-////	fun provideIoDispatcher(): CoroutineDispatcher = UnconfinedTestDispatcher()
-//
-//
-//	@Provides
-//	@Singleton
-//	fun provideProtoDataStore(@ApplicationContext context: Context): DataStore<Settings> =
-//		DataStoreFactory.create(
-//			serializer = SettingsSerializer,
-//			produceFile = { context.dataStoreFile("test_user_settings.pb") },
-//		)
-//
-//	@Provides
-//	fun provideAlarmManager(@ApplicationContext context: Context): AlarmManager =
-//		context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-//
-//	@Provides
-//	@Singleton
-//	fun provideAnalytics(@ApplicationContext context: Context): Analytics =
-//		Analytics(context)
-//
-//	@Provides
-//	fun provideNotificationHandler(@ApplicationContext context: Context): NotificationHandler =
-//		NotificationHandler(context)
-//
-//	@Provides
-//	fun provideErrorHandler(
-//			notificationHandler: NotificationHandler,
-//			analytics: Analytics,
-//	): ErrorHandler = ErrorHandler(notificationHandler, analytics)
-//}
+class TestAlarmApp : Application(), MetroApplication {
+	val fakeAlarmRepository: FakeAlarmRepository = FakeAlarmRepository()
+	val testDispatcher: TestDispatcher = StandardTestDispatcher()
+
+	val testGraph: TestAppGraph by lazy {
+		createGraphFactory<TestAppGraph.Factory>().create(
+			context = this,
+			alarmRepository = fakeAlarmRepository,
+			ioDispatcher = testDispatcher,
+		)
+	}
+
+	override val appComponentProviders: MetroAppComponentProviders
+		get() = testGraph
+}

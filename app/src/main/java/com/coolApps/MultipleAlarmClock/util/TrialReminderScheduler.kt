@@ -19,7 +19,7 @@ import com.revenuecat.purchases.PeriodType
  * sub-day trials, 1 minute for sub-hour trials. E.g. a 7-day trial
  * notifies on the 6th day, a 5-minute trial at the 4th minute.
  *
- * This is a plain object (not Hilt-managed) — call methods directly
+ * This is a plain object (not DI-managed) — call methods directly
  * with a Context, same pattern as [com.coolApps.MultipleAlarmClock.util.OfflineNotificationScheduler].
  */
 object TrialReminderScheduler {

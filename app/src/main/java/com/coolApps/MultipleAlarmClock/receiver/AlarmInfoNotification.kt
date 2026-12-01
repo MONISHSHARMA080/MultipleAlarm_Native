@@ -11,8 +11,11 @@ import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.NotificationChannelType
 import com.coolApps.MultipleAlarmClock.util.NotificationHandler
 import com.coolApps.MultipleAlarmClock.util.UiText
-import dagger.hilt.android.AndroidEntryPoint
-import jakarta.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.android.BroadcastReceiverKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,14 +25,17 @@ import java.util.Date
 import java.util.Locale
 
 
-@AndroidEntryPoint
-class AlarmInfoNotification: BroadcastReceiver()  {
+@Inject
+@ContributesIntoMap(AppScope::class, binding<BroadcastReceiver>())
+@BroadcastReceiverKey
+class AlarmInfoNotification(
+	private val analytics: Analytics,
+	private val alarmDao: AlarmDao,
+	private val notificationHandler: NotificationHandler,
+	private val errorHandler: ErrorHandler,
+) : BroadcastReceiver() {
     private val coroutineScope = CoroutineScope( Dispatchers.IO)
     private lateinit var context: Context
-	@Inject lateinit var analytics: Analytics
-	@Inject lateinit var alarmDao: AlarmDao
-    @Inject lateinit var notificationHandler: NotificationHandler
-    @Inject lateinit var errorHandler: ErrorHandler
 
 
     private fun displayAlarmsMetadataInNotification(alarmData: AlarmData){

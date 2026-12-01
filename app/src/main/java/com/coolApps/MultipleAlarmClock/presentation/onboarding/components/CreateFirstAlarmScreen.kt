@@ -17,7 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
@@ -40,9 +40,9 @@ fun CreateFirstAlarmScreen(
 		modifier: Modifier = Modifier,
 		onShowPaywall: (PaywallTriggerType) -> Unit = {},
 		editorMode: AlarmEditorMode = AlarmEditorMode.Create(),
-		alarmPickerViewModel: AlarmPickerViewModel = hiltViewModel<AlarmPickerViewModel, AlarmPickerViewModel.Factory> { factory ->
-			factory.create(editorMode)
-		},
+		alarmPickerViewModel: AlarmPickerViewModel = assistedMetroViewModel<AlarmPickerViewModel, AlarmPickerViewModel.Factory> {
+		create(editorMode)
+	},
 		onBackOverrideChanged: ((() -> Unit)?) -> Unit = {},
 		onCancelled: () -> Unit = {}
 ) {

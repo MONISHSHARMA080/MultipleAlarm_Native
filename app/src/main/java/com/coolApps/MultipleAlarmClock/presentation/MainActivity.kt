@@ -1,5 +1,6 @@
 package com.coolApps.MultipleAlarmClock.presentation
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -8,6 +9,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.ViewModelProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.coolApps.MultipleAlarmClock.data.background.EngagementScheduler
 import com.coolApps.MultipleAlarmClock.presentation.navigation.NavigationStack
@@ -15,18 +18,30 @@ import com.coolApps.MultipleAlarmClock.presentation.navigation.NavigationViewMod
 import com.coolApps.MultipleAlarmClock.presentation.navigation.Screen
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.NotificationHandler
-import dagger.hilt.android.AndroidEntryPoint
-import jakarta.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.android.ActivityKey
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-@AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+@Inject
+@ContributesIntoMap(AppScope::class, binding<Activity>())
+@ActivityKey
+class MainActivity(
+	private val analytics: Analytics,
+	private val notificationHandler: NotificationHandler,
+	private val metroViewModelFactory: MetroViewModelFactory,
+) : ComponentActivity() {
+
+	override val defaultViewModelProviderFactory: ViewModelProvider.Factory
+		get() = metroViewModelFactory
 
 	private val navViewModel: NavigationViewModel by viewModels()
-	@Inject lateinit var analytics: Analytics
-	@Inject lateinit var notificationHandler: NotificationHandler
 	private val coroutineScope = CoroutineScope(Dispatchers.Main)
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,11 +58,13 @@ class MainActivity : ComponentActivity() {
 			enableEdgeToEdge()
 
 			setContent {
-				ExpressiveAlarmTheme {
-					NavigationStack(
-						navViewModel = navViewModel,
-						deepLinkScreen = deepLinkScreen
-					)
+				CompositionLocalProvider(LocalMetroViewModelFactory provides metroViewModelFactory) {
+					ExpressiveAlarmTheme {
+						NavigationStack(
+							navViewModel = navViewModel,
+							deepLinkScreen = deepLinkScreen
+						)
+					}
 				}
 			}
 		} catch (e: Exception) {

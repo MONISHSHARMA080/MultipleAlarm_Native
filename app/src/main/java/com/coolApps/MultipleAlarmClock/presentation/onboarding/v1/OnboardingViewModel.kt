@@ -20,9 +20,11 @@ import com.coolApps.MultipleAlarmClock.util.TrialReminderScheduler
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.PurchasesException
 import com.revenuecat.purchases.awaitOfferings
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
-import jakarta.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,7 +36,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 
-@HiltViewModel class OnboardingViewModel @Inject constructor(
+@Inject
+@ViewModelKey
+@ContributesIntoMap(AppScope::class)
+class OnboardingViewModel(
 	val analytics: Analytics,
 	alarmRepository: AlarmRepository,
 	private val settingsDataStore: DataStore<Settings>,

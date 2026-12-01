@@ -2,7 +2,6 @@ package com.coolApps.MultipleAlarmClock.data.background
 
 import android.app.AlarmManager
 import android.content.Context
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController
@@ -13,15 +12,21 @@ import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.TrialReminderScheduler
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.awaitCustomerInfo
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
+import com.coolApps.MultipleAlarmClock.di.AssistedWorkerFactory
+import com.coolApps.MultipleAlarmClock.di.WorkerKey
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.binding
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import com.coolApps.MultipleAlarmClock.util.Result as ResultsCustom
 
-@HiltWorker
-class ResetAlarmAfterBoot @AssistedInject constructor(
+@AssistedInject
+class ResetAlarmAfterBoot(
 	@Assisted appContext: Context,
 	@Assisted workerParams: WorkerParameters,
 	private val analytics: Analytics,           // injected
@@ -29,6 +34,13 @@ class ResetAlarmAfterBoot @AssistedInject constructor(
 	private val alarmRepository: AlarmRepository,
 	private val errorHandler: ErrorHandler
 ) : CoroutineWorker(appContext, workerParams) {
+
+	@AssistedFactory
+	@WorkerKey(ResetAlarmAfterBoot::class)
+	@ContributesIntoMap(AppScope::class, binding<AssistedWorkerFactory>())
+	fun interface Factory : AssistedWorkerFactory {
+		override fun create(appContext: Context, workerParams: WorkerParameters): ResetAlarmAfterBoot
+	}
 
 	val alarmManager = applicationContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 

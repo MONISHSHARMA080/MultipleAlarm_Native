@@ -8,23 +8,14 @@ import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.local.RepeatDays
-import com.coolApps.MultipleAlarmClock.di.DispatcherModule
-import com.coolApps.MultipleAlarmClock.di.IoDispatcher
+import com.coolApps.MultipleAlarmClock.di.TestAlarmApp
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
 import com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController
 import com.coolApps.MultipleAlarmClock.util.Result
 import com.google.common.truth.Truth.assertThat
-import dagger.hilt.android.testing.BindValue
-import dagger.hilt.android.testing.HiltAndroidRule
-import dagger.hilt.android.testing.HiltAndroidTest
-import dagger.hilt.android.testing.HiltTestApplication
-import dagger.hilt.android.testing.UninstallModules
-import jakarta.inject.Inject
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,28 +31,14 @@ import java.util.Date
 import java.util.Locale
 import kotlin.random.Random
 
-@HiltAndroidTest
-@UninstallModules(DispatcherModule::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(application = HiltTestApplication::class)
+@Config(application = TestAlarmApp::class)
 class AlarmSeriesRepeatDaysTest {
 
-	@get:Rule
-	val hiltRule = HiltAndroidRule(this)
+	lateinit var fakeAlarmRepository: AlarmRepository
 
-	@BindValue
-	@JvmField
-	val fakeAlarmRepository: AlarmRepository = FakeAlarmRepository()
+	private lateinit var testDispatcher: TestDispatcher
 
-	private val testDispatcher = StandardTestDispatcher()
-
-	@BindValue
-	@JvmField
-	@IoDispatcher
-	val ioDispatcher: CoroutineDispatcher =
-		testDispatcher
-
-	@Inject
 	lateinit var controller: AlarmsController
 
 	private lateinit var context: Context
@@ -73,8 +50,11 @@ class AlarmSeriesRepeatDaysTest {
 	
 	@Before
 	fun setUp() {
-		hiltRule.inject()
-		context = ApplicationProvider.getApplicationContext()
+		val app = ApplicationProvider.getApplicationContext<TestAlarmApp>()
+		context = app
+		fakeAlarmRepository = app.fakeAlarmRepository
+		testDispatcher = app.testDispatcher
+		controller = app.testGraph.alarmsController
 		alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 		shadowAlarmManager = shadowOf(alarmManager)
 		ShadowAlarmManager.setAutoSchedule(true)

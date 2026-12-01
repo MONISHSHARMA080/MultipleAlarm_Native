@@ -23,8 +23,11 @@ import com.coolApps.MultipleAlarmClock.presentation.trigger.AlarmActivity
 import com.coolApps.MultipleAlarmClock.presentation.trigger.AlarmActivityIntentData
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.NotificationChannelType
-import dagger.hilt.android.AndroidEntryPoint
-import jakarta.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.android.ServiceKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,8 +35,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.random.Random
 
-@AndroidEntryPoint
-class AlarmService: Service() {
+@Inject
+@ContributesIntoMap(AppScope::class, binding<Service>())
+@ServiceKey
+class AlarmService(
+	private val analytics: Analytics,
+	private val playAlarm: PlayAlarm,
+	private val alarmDao: AlarmDao,
+) : Service() {
     companion object {
         const val ACTION_START_ALARM = "ACTION_START_ALARM"
         const val ACTION_DISMISS_ALARM = "ACTION_DISMISS_ALARM"
@@ -41,10 +50,7 @@ class AlarmService: Service() {
     // if we receive more intents than we will use this; if the intent is from same alarm(see id) then we will replace it /not put it in / dismiss it as
     // it is same and no need to display same message again; if it is diff then we will put it in and when dismissed then we might need to display it
     val intentHashMap: LinkedHashMap<Int,Intent> = LinkedHashMap(20)
-	@Inject lateinit var analytics: Analytics
-	@Inject lateinit var playAlarm: PlayAlarm
 	val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-	@Inject lateinit var alarmDao: AlarmDao
 	var context: Context = this
 
     override fun onBind(intent: Intent?) = null

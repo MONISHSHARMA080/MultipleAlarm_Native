@@ -74,7 +74,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
 import com.coolApps.MultipleAlarmClock.presentation.logD
@@ -89,7 +89,7 @@ fun SettingsScreen(
 ) {
 	var feedbackText by rememberSaveable { mutableStateOf("") }
 
-	val settingsViewModel: SettingsViewModel = hiltViewModel()
+	val settingsViewModel: SettingsViewModel = metroViewModel()
 	val isPro by settingsViewModel.isPremium.collectAsState()
 	val context = LocalContext.current
 	val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()

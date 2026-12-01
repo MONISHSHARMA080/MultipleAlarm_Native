@@ -8,9 +8,6 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStoreFile
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
-import com.coolApps.MultipleAlarmClock.data.preferences.Settings
-import com.coolApps.MultipleAlarmClock.data.preferences.SettingsSerializer
-import com.coolApps.MultipleAlarmClock.ErrorHandling.ErrorHandler
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDao
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDatabase
 import com.coolApps.MultipleAlarmClock.data.local.MIGRATION_1_2
@@ -18,27 +15,32 @@ import com.coolApps.MultipleAlarmClock.data.local.MIGRATION_2_3
 import com.coolApps.MultipleAlarmClock.data.local.MIGRATION_3_4
 import com.coolApps.MultipleAlarmClock.data.local.MIGRATION_4_5
 import com.coolApps.MultipleAlarmClock.data.local.MIGRATION_5_6
-import com.coolApps.MultipleAlarmClock.data.repository.AlarmRepositoryImpl
-import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
+import com.coolApps.MultipleAlarmClock.data.preferences.Settings
+import com.coolApps.MultipleAlarmClock.data.preferences.SettingsSerializer
 import com.coolApps.MultipleAlarmClock.util.Analytics
-import com.coolApps.MultipleAlarmClock.util.NotificationHandler
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
-import jakarta.inject.Qualifier
-import jakarta.inject.Singleton
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.Qualifier
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ApplicationContext
 
-@Module
-@InstallIn(SingletonComponent::class)
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class IoDispatcher
+
+@BindingContainer
+@ContributesTo(AppScope::class)
 object AppModule {
 
 	@Provides
-	@Singleton
+	@SingleIn(AppScope::class)
 	fun provideDatabase(@ApplicationContext context: Context): AlarmDatabase {
 		return Room.databaseBuilder<AlarmDatabase>(
 			context = context,
@@ -50,7 +52,7 @@ object AppModule {
 	}
 
 	@Provides
-	@Singleton
+	@SingleIn(AppScope::class)
 	fun provideProtoDataStore(@ApplicationContext context: Context): DataStore<Settings> {
 		return DataStoreFactory.create(
 			serializer = SettingsSerializer,
@@ -62,10 +64,6 @@ object AppModule {
 	@Provides
 	fun provideAlarmDao(db: AlarmDatabase): AlarmDao = db.alarmDao()
 
-	@Provides
-	@Singleton
-	fun provideAlarmRepository(repository: AlarmRepositoryImpl): AlarmRepository = repository
-
 
 	@Provides
 	fun provideAlarmManager(@ApplicationContext context: Context): AlarmManager {
@@ -73,30 +71,17 @@ object AppModule {
 	}
 
 	@Provides
-	@Singleton
+	@SingleIn(AppScope::class)
 	fun provideAnalytics(
 		@ApplicationContext context: Context,
 		settingsDataStore: DataStore<Settings>,
 	): Analytics {
 		return Analytics(context, settingsDataStore)
 	}
-
-	@Provides
-	fun provideNotificationHandler(@ApplicationContext context: Context): NotificationHandler {
-		return NotificationHandler(context)
-	}
-
-	@Provides
-	fun provideErrorHandler(notificationHandler: NotificationHandler, analytics: Analytics): ErrorHandler {
-		return ErrorHandler(notificationHandler, analytics)
-	}
 }
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class IoDispatcher
 
-@Module
-@InstallIn(SingletonComponent::class)
+@BindingContainer
+@ContributesTo(AppScope::class)
 object DispatcherModule {
 
 	@Provides
