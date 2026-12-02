@@ -1,5 +1,6 @@
 package com.coolApps.MultipleAlarmClock.receiver
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,6 +12,7 @@ import android.content.pm.ServiceInfo
 import android.graphics.BitmapFactory
 import android.media.RingtoneManager
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -92,19 +94,42 @@ class AlarmService(
         }
         val notification: Notification = res.first
         val alarmIntentData: AlarmActivityIntentData = res.second
-		// alarmIntentData.alarmIdInDb shouldn't be 0
-		ServiceCompat.startForeground(this, alarmIntentData.alarmIdInDb, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        val foregroundServiceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+        } else {
+            0
+        }
+        val startForegroundError = try {
+            ServiceCompat.startForeground(this, alarmIntentData.alarmIdInDb, notification, foregroundServiceType)
+            null
+        } catch (e: ForegroundServiceStartNotAllowedException) {
+            e
+        } catch (e: SecurityException) {
+            e
+        }
+        if (startForegroundError != null) {
+            intentHashMap.remove(alarmIntentData.alarmIdInDb)
+            val errorDetail = startForegroundError.message ?: startForegroundError.javaClass.simpleName
+            logD("Failed to start foreground service: $errorDetail")
+            return problemSoStopTheService(
+                errorMessage = "Failed to start foreground service: $errorDetail",
+                properties = mapOf(
+                    "function" to "startPlayingAlarm",
+                    "exception" to startForegroundError.toString(),
+                )
+            )
+        }
         intentHashMap.putIfAbsent(alarmIntentData.alarmIdInDb, intent)
-		logD("c,  and hashMapSize:${intentHashMap.size}")
+        logD("c,  and hashMapSize:${intentHashMap.size}")
 
-		coroutineScope.launch {
-			val alarmData = alarmDao.getAlarmById(alarmIntentData.alarmIdInDb)
-			val soundUri = alarmData?.sound?.toUri() ?: getRandomAlarm()
-			val alarmVolume = alarmData?.alarmVolume
-			withContext(Dispatchers.Main){
-				playAlarm.play(soundUri, alarmVolume)
-			}
-		}
+        coroutineScope.launch {
+            val alarmData = alarmDao.getAlarmById(alarmIntentData.alarmIdInDb)
+            val soundUri = alarmData?.sound?.toUri() ?: getRandomAlarm()
+            val alarmVolume = alarmData?.alarmVolume
+            withContext(Dispatchers.Main){
+                playAlarm.play(soundUri, alarmVolume)
+            }
+        }
         return START_REDELIVER_INTENT
     }
 
@@ -142,13 +167,12 @@ class AlarmService(
 
 		logD("isFirstAlarm:$isFirstAlarm")
 
-        if (isFirstAlarm){
+        return if (isFirstAlarm) {
             startPlayingAlarm(intent)
-        }else{
+        } else {
             logD("one alarm is already there so not-playing/ waiting on another one ")
+            START_REDELIVER_INTENT
         }
-        return  START_REDELIVER_INTENT
-
     }
 
     private fun handleDismissAlarm(intent:Intent):Int{
