@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <issue id="CoroutineCreationDuringComposition" severity="error" />
+    <issue id="FlowOperatorInvokedInComposition" severity="error" />
+    <issue id="StateFlowValueCalledInComposition" severity="error" />
+    <issue id="ModifierFactoryExtensionFunction" severity="error" />
+    <issue id="ModifierFactoryReturnType" severity="error" />
+    <issue id="ModifierFactoryUnreferencedReceiver" severity="error" />
+    <issue id="ModifierParameter" severity="error" />
+    <issue id="RememberReturnType" severity="error" />
+    <issue id="AutoboxingStateCreation" severity="error" />
+    <issue id="AutoboxingStateValueProperty" severity="error" />
+    <issue id="MutableCollectionMutableState" severity="error" />
+    <issue id="ProduceStateDoesNotAssignValue" severity="error" />
+    <issue id="UnrememberedMutableState" severity="error" />
+    <issue id="UnusedResources" severity="error" />
+    <issue id="HardcodedText" severity="error" />
+    <issue id="ContentDescription" severity="error" />
+    <issue id="ScheduleExactAlarm" severity="error" />
+    <issue id="ExactAlarm" severity="error" />
+    <issue id="UseCompatLoadingForDrawables" severity="ignore" />
+</lint>

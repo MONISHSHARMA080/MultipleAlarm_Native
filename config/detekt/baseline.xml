@@ -1,0 +1,967 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BooleanPropertyNaming:AlarmCard.kt:val iconVisible = chipWidth &gt; 52.dp</ID>
+    <ID>BooleanPropertyNaming:AlarmContainerUiState.kt:AlarmContainerUiState$val showReviewUi: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:AlarmEntity.kt:AlarmData$/** * SQLite on API 33 cannot drop columns, so the retired max-volume column stays mapped for * Room's schema check. Nothing reads or writes it. */ @ColumnInfo(name = "is_force_loud_volume", defaultValue = "0") var legacyForceLoudVolume: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:AlarmListScreen.kt:val randomPreviewing by vm.previewingRandom.collectAsStateWithLifecycle()</ID>
+    <ID>BooleanPropertyNaming:AlarmMissionListScreen.kt:var showDialog by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:AlarmPickerScreen.kt:var showCalendar by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:AlarmPickerUiState.kt:AlarmPickerUiState$val showPermissionDialog: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:AlarmPickerUiState.kt:AlarmPickerUiState$val soundSelectionCompletedGoBack: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:AlarmPickerViewModel.kt:AlarmPickerViewModel$val liveCheck = PermissionUtils.allCriticalPermissionsGranted(context)</ID>
+    <ID>BooleanPropertyNaming:AlarmPickerViewModel.kt:AlarmPickerViewModel$val sameItemTapped = (sound == null &amp;&amp; _previewingRandom.value) || (sound != null &amp;&amp; _previewingSound.value?.soundUri == sound.soundUri)</ID>
+    <ID>BooleanPropertyNaming:AlarmResultScreen.kt:var expanded by rememberSaveable { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:AlarmResultScreen.kt:var iconAnimationDone by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:AskForPermission.kt:val notificationPermanentlyDenied = notificationRequested &amp;&amp; !notificationPermState.status.isGranted &amp;&amp; !notificationPermState.status.shouldShowRationale</ID>
+    <ID>BooleanPropertyNaming:AskForPermission.kt:var allCriticalNowGranted by remember { mutableStateOf(PermissionUtils.allCriticalPermissionsGranted(context)) }</ID>
+    <ID>BooleanPropertyNaming:AskForPermission.kt:var notificationRequested by rememberSaveable { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:FeatureFlagData.kt:EngagementConfig$val enabled: Boolean</ID>
+    <ID>BooleanPropertyNaming:FeatureFlagData.kt:FeatureFlagsData$val inAppReviewEnabled: Boolean = true</ID>
+    <ID>BooleanPropertyNaming:FeatureFlagData.kt:FeedbackPromptConfig$val enabled: Boolean = true</ID>
+    <ID>BooleanPropertyNaming:FirstAlarmIntroView.kt:var moveTitleToTop by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:FirstAlarmIntroView.kt:var showContent by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:FirstAlarmIntroView.kt:var showTitle by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:HardPaywallScreen.kt:var showCta by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:HardPaywallScreen.kt:var showHeadline by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:HardPaywallScreen.kt:var showHero by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:HardPaywallScreen.kt:var showSubtitle by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:InAppFeedBackPrompt.kt:var showDialog by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:MissionIllustrations.kt:val leftActive = stepPhase &lt; 1f</ID>
+    <ID>BooleanPropertyNaming:MissionIllustrations.kt:val showAnswer = progress &gt; 0.55f</ID>
+    <ID>BooleanPropertyNaming:OnboardingScreen4.kt:val unlockedPremium = when (event) { is PaywallEvent.PurchaseCompleted -&gt; true is PaywallEvent.RestoreCompleted -&gt; event.customerInfo.entitlements[RevenueCatEntitlements.PREMIUM]?.isActive == true else -&gt; false }</ID>
+    <ID>BooleanPropertyNaming:OnboardingUiState.kt:OnboardingUiState$val allCriticalGranted: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:OnboardingUiState.kt:OnboardingUiState$val askForNotificationPermission: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:OnboardingUiState2.kt:OnboardingUiState2$val allCriticalGranted: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:OnboardingUiState2.kt:OnboardingUiState2$val askForNotificationPermission: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:OnboardingUiState3.kt:OnboardingUiState3$val allCriticalGranted: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:OnboardingUiState3.kt:OnboardingUiState3$val askForNotificationPermission: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:OnboardingUiState4.kt:OnboardingUiState4$val allCriticalGranted: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:OnboardingViewModel.kt:OnboardingViewModel$val allCriticalGranted = PermissionUtils.allCriticalPermissionsGranted(context)</ID>
+    <ID>BooleanPropertyNaming:OnboardingViewModel2.kt:OnboardingViewModel2$val allCriticalGranted = PermissionUtils.allCriticalPermissionsGranted(context)</ID>
+    <ID>BooleanPropertyNaming:OnboardingViewModel3.kt:OnboardingViewModel3$val allCriticalGranted = PermissionUtils.allCriticalPermissionsGranted(context)</ID>
+    <ID>BooleanPropertyNaming:OnboardingViewModel4.kt:OnboardingViewModel4$val allCriticalGranted = PermissionUtils.allCriticalPermissionsGranted(context)</ID>
+    <ID>BooleanPropertyNaming:PermissionScreen.kt:val notificationPermanentlyDenied = notificationRequested &amp;&amp; !notificationPermState.status.isGranted &amp;&amp; !notificationPermState.status.shouldShowRationale</ID>
+    <ID>BooleanPropertyNaming:PermissionScreen.kt:var notificationRequested by rememberSaveable { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:PixelLockScreenPreviewScreen.kt:var notificationVisible by remember(alarmTimes) { mutableStateOf(true) }</ID>
+    <ID>BooleanPropertyNaming:ProblemScreen.kt:var showAlarmSpace by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:ProblemScreen.kt:var showAnimation by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:ProblemScreen.kt:var showSubtitle by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:ProblemScreen.kt:var showTitle by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:ProblemScreen3.kt:var alternate by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:ProblemScreen3.kt:var showHero by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:ProblemScreen3.kt:var showSubtitle by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:ProblemScreen3.kt:var showTitle by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:SettingsCard.kt:val wasFocused = isFocused</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:ClockDialModifier$private val autoSwitchToMinute: Boolean</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:ClockDialNode$private var autoSwitchToMinute: Boolean</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:UserOverrideRef$var value: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:VisibleModifier$val visible: Boolean</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:val amDisabled = false</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:val pmDisabled = false</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:val selected = selection == state.selection</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:val selected = state.selection == selection</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:val selected by remember(state) { derivedStateOf { val selectorPos = state.selectorPos val offset = with(density) { Offset(selectorPos.x.toPx(), selectorPos.y.toPx()) } boundsInParent.contains(offset) } }</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:val switchFocus = isBackspace &amp;&amp; minuteValue.selection.start == 0</ID>
+    <ID>BooleanPropertyNaming:TimePickerGemini.kt:val switchFocus = isDigit &amp;&amp; hourValue.selection.start == 2 &amp;&amp; hourValue.text.length == 2</ID>
+    <ID>BooleanPropertyNaming:TimeRow.kt:val doWeHaveError = uiState.validationResult is AlarmDataValidationResult.TimeIntervalError</ID>
+    <ID>BooleanPropertyNaming:TimeRow.kt:var showEndTimePicker by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:TimeRow.kt:var showStartTimePicker by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:UserProfileScreen.kt:val pressed by interactionSource.collectIsPressedAsState()</ID>
+    <ID>BooleanPropertyNaming:alarmContainer.kt:val inAppReviewState = uiState.showReviewUi</ID>
+    <ID>BooleanPropertyNaming:alarmContainer.kt:val started = if (isImmediate) { appUpdateChecker.startImmediateUpdate(available.info, updateLauncher) } else { appUpdateChecker.startFlexibleUpdate(available.info, updateLauncher) }</ID>
+    <ID>BooleanPropertyNaming:alarmContainer.kt:val updateReadyToInstall = updateState is AppUpdateState.ReadyToInstall</ID>
+    <ID>BooleanPropertyNaming:alarmContainer.kt:var launched = false</ID>
+    <ID>BooleanPropertyNaming:alarmContainer.kt:var updateFlowStarted by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:analytics.kt:Analytics$val enabled = PostHog.isFeatureEnabled( FeatureFlagKeys.PUSH_NOTIFICATION_ENABLED, defaultValue = false )</ID>
+    <ID>BooleanPropertyNaming:analytics.kt:Analytics$val enabled = PostHog.isFeatureEnabled(FeatureFlagKeys.IN_APP_REVIEW_ENABLED, defaultValue = true)</ID>
+    <ID>BooleanPropertyNaming:analytics.kt:Analytics$val feedbackEnabled = PostHog.isFeatureEnabled(FeatureFlagKeys.IN_APP_FEEDBACK_ENABLED, defaultValue = false)</ID>
+    <ID>BooleanPropertyNaming:listOfDates.kt:var showCalendar by remember { mutableStateOf(false) }</ID>
+    <ID>BooleanPropertyNaming:reviewAndFeedbackPopUpCard.kt:var showDialog by remember { mutableStateOf(false) }</ID>
+    <ID>CognitiveComplexMethod:AlarmActivity.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun TimeDisplay</ID>
+    <ID>CognitiveComplexMethod:AlarmCard.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmCard</ID>
+    <ID>CognitiveComplexMethod:AlarmContainerViewModel.kt:AlarmContainerViewModel$fun onPositiveUserAction</ID>
+    <ID>CognitiveComplexMethod:AlarmFlowScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class) @Composable fun EditAlarmFlowScreen</ID>
+    <ID>CognitiveComplexMethod:AlarmFlowScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class) @Composable fun NewAlarmFlowScreen</ID>
+    <ID>CognitiveComplexMethod:AlarmListScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun ListAlarmSoundScreen</ID>
+    <ID>CognitiveComplexMethod:AlarmListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun SoundCard</ID>
+    <ID>CognitiveComplexMethod:AlarmMissionListScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmMissionListScreen</ID>
+    <ID>CognitiveComplexMethod:AlarmMissionListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun MissionCard</ID>
+    <ID>CognitiveComplexMethod:AlarmPickerScreen.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun EditAlarmScreen</ID>
+    <ID>CognitiveComplexMethod:AlarmPickerScreen.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun NewAlarmScreen</ID>
+    <ID>CognitiveComplexMethod:AlarmPickerViewModel.kt:AlarmPickerViewModel$private fun observePremiumAccess</ID>
+    <ID>CognitiveComplexMethod:AlarmResultScreen.kt:@Composable private fun AlarmResult</ID>
+    <ID>CognitiveComplexMethod:AlarmsController.kt:AlarmsController$suspend fun startAlarmSeriesHandler: ResultCustom&lt;AlarmData, StartAlarmSeriesHandlerError&gt;</ID>
+    <ID>CognitiveComplexMethod:AskForPermission.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun PermissionStepRow</ID>
+    <ID>CognitiveComplexMethod:AskForPermission.kt:@OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmPermissionDialog</ID>
+    <ID>CognitiveComplexMethod:HardPaywallScreen.kt:@Composable private fun formatPeriod: String</ID>
+    <ID>CognitiveComplexMethod:InAppFeedBackPrompt.kt:@Composable fun InAppFeedbackPrompt</ID>
+    <ID>CognitiveComplexMethod:InAppFeedBackPrompt.kt:@Composable private fun RatingStep</ID>
+    <ID>CognitiveComplexMethod:InAppFeedBackPrompt.kt:@Composable private fun ReviewStep</ID>
+    <ID>CognitiveComplexMethod:MissionIllustrations.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun TypingMissionIllustration</ID>
+    <ID>CognitiveComplexMethod:OnboardingScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen</ID>
+    <ID>CognitiveComplexMethod:OnboardingScreen2.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen2</ID>
+    <ID>CognitiveComplexMethod:OnboardingScreen3.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen3</ID>
+    <ID>CognitiveComplexMethod:OnboardingScreen4.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun OnboardingScreen4</ID>
+    <ID>CognitiveComplexMethod:OnboardingTimeStepperAlarmScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun OnboardingTimeStepperAlarmScreen</ID>
+    <ID>CognitiveComplexMethod:OnboardingViewModel.kt:OnboardingViewModel$private fun reduceNavigation: DisplaySate</ID>
+    <ID>CognitiveComplexMethod:PermissionScreen.kt:@OptIn(ExperimentalPermissionsApi::class) @Composable fun PermissionScreen</ID>
+    <ID>CognitiveComplexMethod:PixelLockScreenPreviewScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun PixelLockScreenPreviewScreen</ID>
+    <ID>CognitiveComplexMethod:PlayAlarm.kt:PlayAlarm$fun play</ID>
+    <ID>CognitiveComplexMethod:Settings.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun SettingsScreen</ID>
+    <ID>CognitiveComplexMethod:Settings.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun SettingsListItem</ID>
+    <ID>CognitiveComplexMethod:SettingsCard.kt:@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun MessageRow</ID>
+    <ID>CognitiveComplexMethod:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun MinuteStepperRow</ID>
+    <ID>CognitiveComplexMethod:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun SettingsCard</ID>
+    <ID>CognitiveComplexMethod:TimePickerGemini.kt:@Composable @ExperimentalMaterial3Api private fun PeriodToggleImpl</ID>
+    <ID>CognitiveComplexMethod:TimePickerGemini.kt:@Composable @ExperimentalMaterial3Api private fun TimeInputImpl</ID>
+    <ID>CognitiveComplexMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun TimePickerTextField</ID>
+    <ID>CognitiveComplexMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private fun TimePickerState.moveSelector</ID>
+    <ID>CognitiveComplexMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private fun timeInputOnChange</ID>
+    <ID>CognitiveComplexMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private suspend fun AnalogTimePickerState.onTap</ID>
+    <ID>CognitiveComplexMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable @ExperimentalMaterial3Api internal fun ClockFace</ID>
+    <ID>CognitiveComplexMethod:TimeRow.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun TimeRow</ID>
+    <ID>CognitiveComplexMethod:UserProfileScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun UserProfileScreen</ID>
+    <ID>CognitiveComplexMethod:UserProfileScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun ProfileCard</ID>
+    <ID>CognitiveComplexMethod:UserStrugglesScreen.kt:@Composable fun UserStrugglesScreen</ID>
+    <ID>CognitiveComplexMethod:alarmContainer.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmContainer</ID>
+    <ID>CognitiveComplexMethod:analytics.kt:Analytics$fun identifyAnonymousUser</ID>
+    <ID>CognitiveComplexMethod:listOfDates.kt:@Composable fun DateList</ID>
+    <ID>CognitiveComplexMethod:navigation.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun NavigationStack</ID>
+    <ID>CognitiveComplexMethod:reviewAndFeedbackPopUpCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun FeedbackCardContent</ID>
+    <ID>ComplexCondition:AdManager.kt:AdManager$!shouldShowInterstitialAds.value || activity == null || activity.isFinishing || activity.isDestroyed</ID>
+    <ID>ComplexCondition:AdManager.kt:AdManager$!shouldShowInterstitialAds.value || isLoadingInterstitial || hasFreshInterstitial() || !Purchases.isConfigured</ID>
+    <ID>ComplexCondition:alarmContainer.kt:activity == null || activity.isFinishing || activity.isDestroyed || !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)</ID>
+    <ID>ComplexInterface:AlarmDao.kt:AlarmDao</ID>
+    <ID>ComposableNestingDepth:AlarmActivity.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun TimeDisplay</ID>
+    <ID>ComposableNestingDepth:AlarmCard.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmCard</ID>
+    <ID>ComposableNestingDepth:AlarmListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun SoundCard</ID>
+    <ID>ComposableNestingDepth:AlarmMissionListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun MissionCard</ID>
+    <ID>ComposableNestingDepth:InAppFeedBackPrompt.kt:@Composable private fun RatingStep</ID>
+    <ID>ComposableNestingDepth:OnboardingScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen</ID>
+    <ID>ComposableNestingDepth:OnboardingScreen2.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen2</ID>
+    <ID>ComposableNestingDepth:OnboardingScreen3.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen3</ID>
+    <ID>ComposableNestingDepth:OnboardingScreen4.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun OnboardingScreen4</ID>
+    <ID>ComposableNestingDepth:PixelLockScreenPreviewScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun WideScheduleSummaryCard</ID>
+    <ID>ComposableNestingDepth:ProblemScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun ProblemScreen</ID>
+    <ID>ComposableNestingDepth:Settings.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun SettingsScreen</ID>
+    <ID>ComposableNestingDepth:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun MinuteStepperRow</ID>
+    <ID>ComposableNestingDepth:reviewAndFeedbackPopUpCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun FeedbackCardContent</ID>
+    <ID>ComposableParamOrder:AlarmCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun TimeDisplay</ID>
+    <ID>ComposableParamOrder:AlarmCard.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmCard</ID>
+    <ID>ComposableParamOrder:AlarmListScreen.kt:@Composable private fun EqualizerBars</ID>
+    <ID>ComposableParamOrder:AlarmListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun SoundCard</ID>
+    <ID>ComposableParamOrder:AlarmPickerScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class) @Composable fun AlarmEditorBody</ID>
+    <ID>ComposableParamOrder:AlarmProgressComponenet.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun TimePickerWithoutDialog</ID>
+    <ID>ComposableParamOrder:HardPaywallScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun HardPaywallScreen</ID>
+    <ID>ComposableParamOrder:RepeatAlarmDemo.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun RingingAlarmStack</ID>
+    <ID>ComposableParamOrder:TimePickerGemini.kt:@Composable @ExperimentalMaterial3Api internal fun HorizontalTimePicker</ID>
+    <ID>ComposableParamOrder:TimePickerGemini.kt:@Composable @ExperimentalMaterial3Api internal fun VerticalTimePicker</ID>
+    <ID>ComposableParamOrder:TimePickerGemini.kt:@Composable private fun CircularLayout</ID>
+    <ID>ComposableParamOrder:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun TimePickerTextField</ID>
+    <ID>ComposableParamOrder:reviewAndFeedbackPopUpCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun FeedbackCardContent</ID>
+    <ID>CyclomaticComplexMethod:AlarmCard.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmCard</ID>
+    <ID>CyclomaticComplexMethod:AlarmListScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun ListAlarmSoundScreen</ID>
+    <ID>CyclomaticComplexMethod:AlarmListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun SoundCard</ID>
+    <ID>CyclomaticComplexMethod:AlarmMissionListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun MissionCard</ID>
+    <ID>CyclomaticComplexMethod:AlarmPickerScreen.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun EditAlarmScreen</ID>
+    <ID>CyclomaticComplexMethod:AlarmPickerScreen.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun NewAlarmScreen</ID>
+    <ID>CyclomaticComplexMethod:AskForPermission.kt:@OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmPermissionDialog</ID>
+    <ID>CyclomaticComplexMethod:BackGroundAutostartPermissionHelper.kt:BackGroundAutostartPermissionHelper.Companion$fun getAutoStartPermission</ID>
+    <ID>CyclomaticComplexMethod:InAppFeedBackPrompt.kt:@Composable private fun ReviewStep</ID>
+    <ID>CyclomaticComplexMethod:MainActivity.kt:MainActivity$fun parseDeepLinkIntent: Screen?</ID>
+    <ID>CyclomaticComplexMethod:OnboardingScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen</ID>
+    <ID>CyclomaticComplexMethod:OnboardingScreen2.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen2</ID>
+    <ID>CyclomaticComplexMethod:OnboardingScreen3.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen3</ID>
+    <ID>CyclomaticComplexMethod:OnboardingScreen4.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun OnboardingScreen4</ID>
+    <ID>CyclomaticComplexMethod:OnboardingTimeStepperAlarmScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun OnboardingTimeStepperAlarmScreen</ID>
+    <ID>CyclomaticComplexMethod:OnboardingViewModel.kt:OnboardingViewModel$private fun reduceNavigation: DisplaySate</ID>
+    <ID>CyclomaticComplexMethod:OnboardingViewModel4.kt:OnboardingViewModel4$fun onNextClicked: Onboarding4Route?</ID>
+    <ID>CyclomaticComplexMethod:PermissionScreen.kt:@OptIn(ExperimentalPermissionsApi::class) @Composable fun PermissionScreen</ID>
+    <ID>CyclomaticComplexMethod:PlayAlarm.kt:PlayAlarm$fun play</ID>
+    <ID>CyclomaticComplexMethod:Settings.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun SettingsListItem</ID>
+    <ID>CyclomaticComplexMethod:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun MinuteStepperRow</ID>
+    <ID>CyclomaticComplexMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private fun timeInputOnChange</ID>
+    <ID>CyclomaticComplexMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private suspend fun AnalogTimePickerState.onTap</ID>
+    <ID>CyclomaticComplexMethod:TimeRow.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun TimeRow</ID>
+    <ID>CyclomaticComplexMethod:alarmContainer.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmContainer</ID>
+    <ID>CyclomaticComplexMethod:alarmContainer.kt:private fun AppUpdateResult.toAppUpdateState: AppUpdateState</ID>
+    <ID>CyclomaticComplexMethod:analytics.kt:Analytics$fun identifyAnonymousUser</ID>
+    <ID>CyclomaticComplexMethod:analytics.kt:Analytics.Companion$fun isRunningOnEmulator: Boolean</ID>
+    <ID>CyclomaticComplexMethod:listOfDates.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun DateCard</ID>
+    <ID>CyclomaticComplexMethod:navigation.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun NavigationStack</ID>
+    <ID>DataClassContainsFunctions:AlarmEntity.kt:AlarmData$fun alarmTimeSequence: Sequence&lt;Long&gt;</ID>
+    <ID>DataClassContainsFunctions:AlarmEntity.kt:AlarmData$fun getFreqInMillisecond: Long</ID>
+    <ID>DataClassContainsFunctions:AlarmEntity.kt:AlarmData$fun getNextAlarmTriggerTime: Long?</ID>
+    <ID>DataClassContainsFunctions:AlarmEntity.kt:AlarmData$fun rollOverIfTimeIntervalPassed: AlarmData</ID>
+    <ID>DataClassContainsFunctions:AlarmEntity.kt:AlarmData$fun validate:AlarmDataValidationResult</ID>
+    <ID>DataClassContainsFunctions:AlarmEntity.kt:AlarmData$private fun formatTimeForUserDisplay: String</ID>
+    <ID>DataClassContainsFunctions:AlarmEntity.kt:AlarmData$private fun getDateTimeFormatted:String</ID>
+    <ID>DataClassContainsFunctions:AlarmEntity.kt:AlarmData$private fun timeFormatted: String</ID>
+    <ID>DataClassContainsFunctions:listOfDates.kt:DayInWeek$fun getCalendar: Calendar</ID>
+    <ID>DataClassShouldBeImmutable:AlarmEntity.kt:AlarmData$/** * SQLite on API 33 cannot drop columns, so the retired max-volume column stays mapped for * Room's schema check. Nothing reads or writes it. */ @ColumnInfo(name = "is_force_loud_volume", defaultValue = "0") var legacyForceLoudVolume: Boolean = false</ID>
+    <ID>DocumentationOverPrivateFunction:AlarmActivity.kt:AlarmActivity$private fun parseTheIntent: AlarmActivityIntentData?</ID>
+    <ID>DocumentationOverPrivateFunction:AlarmInfoNotification.kt:AlarmInfoNotification$private fun errorOccurred</ID>
+    <ID>DocumentationOverPrivateFunction:AlarmPickerViewModel.kt:AlarmPickerViewModel$private fun createDefaultAlarm: AlarmData</ID>
+    <ID>DocumentationOverPrivateFunction:AlarmService.kt:AlarmService$private fun startPlayingAlarm:Int</ID>
+    <ID>DocumentationOverPrivateFunction:AlarmsController.kt:AlarmsController$private fun cancelAlarm: ResultCustom&lt;Unit, CancelAlarmError &gt;</ID>
+    <ID>DocumentationOverPrivateFunction:FirebaseMessagingService.kt:FirebaseMessagingService$private fun sendRegistrationToPostHog</ID>
+    <ID>DocumentationOverPrivateFunction:OnboardingScreen.kt:@Composable private fun LockBadge</ID>
+    <ID>DocumentationOverPrivateFunction:OnboardingScreen2.kt:@Composable private fun LockBadge</ID>
+    <ID>DocumentationOverPrivateFunction:OnboardingScreen3.kt:@Composable private fun LockBadge</ID>
+    <ID>DocumentationOverPrivateFunction:resetAlarmAfterBoot.kt:ResetAlarmAfterBoot$private suspend fun rescheduleTrialReminderIfNeeded</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:AlarmPickerScreen.kt:when (val action = uiState.completedAction) { is AlarmCompletionAction.Saved -&gt; { viewModel.consumeAlarmOperationCompleted() alarmSetProceed(action.alarmData) } else -&gt; Unit }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:AskForPermission.kt:when (step) { PermissionStep.PostNotification -&gt; notificationPermState.status.isGranted else -&gt; !currentMissingSteps.contains(step) }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:NavigationViewModel.kt:NavigationViewModel$when (_offeringsByPlacement.value[trigger.placementId]) { is OfferingState.Loaded, OfferingState.Loading -&gt; return else -&gt; Unit // absent or Failed — (re)start the fetch }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:NavigationViewModel.kt:NavigationViewModel$when (event) { is PaywallEvent.PurchaseCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } is PaywallEvent.RestoreCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } else -&gt; Unit }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingScreen.kt:when (uiState.displaySate) { DisplaySate.CreateFirstAlarm, DisplaySate.AlarmResult, DisplaySate.PrePaywall, DisplaySate.OnboardingPaywall -&gt; ButtonState.Hidden else -&gt; buttonState }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingScreen2.kt:when (uiState.displaySate) { DisplaySate2.PrePaywall, DisplaySate2.OnboardingPaywall -&gt; ButtonState.Hidden else -&gt; buttonState // keep current; child screens will refine via callback }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingScreen3.kt:when (uiState.displaySate) { DisplaySate3.PrePaywall, DisplaySate3.OnboardingPaywall -&gt; ButtonState.Hidden else -&gt; buttonState // keep current; child screens will refine via callback }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingScreen4.kt:when (currentRoute) { Onboarding4Route.CreateFirstAlarm, Onboarding4Route.PrePaywall, Onboarding4Route.OnboardingPaywall -&gt; ButtonState.Hidden Onboarding4Route.Permission -&gt; if (uiState.allCriticalGranted) ButtonState.Enabled else ButtonState.Disabled else -&gt; ButtonState.Enabled }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingScreen4.kt:when (event) { is PaywallEvent.PurchaseCompleted -&gt; true is PaywallEvent.RestoreCompleted -&gt; event.customerInfo.entitlements[RevenueCatEntitlements.PREMIUM]?.isActive == true else -&gt; false }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingViewModel.kt:OnboardingViewModel$when (currentStep) { DisplaySate.FirstAlarmIntro -&gt; if (isHardPaywallEnabled) DisplaySate.PrePaywall else DisplaySate.OnboardingPaywall else -&gt; currentStep }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingViewModel.kt:OnboardingViewModel$when (event) { is PaywallEvent.PurchaseCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } is PaywallEvent.RestoreCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } else -&gt; Unit }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingViewModel2.kt:OnboardingViewModel2$when (event) { is PaywallEvent.PurchaseCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } is PaywallEvent.RestoreCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } else -&gt; Unit }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingViewModel3.kt:OnboardingViewModel3$when (event) { is PaywallEvent.PurchaseCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } is PaywallEvent.RestoreCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } else -&gt; Unit }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingViewModel4.kt:OnboardingViewModel4$when (currentStep) { Onboarding4Route.UserStruggles -&gt; { if (currentState.selectedStruggles.isNotEmpty()) { val props = buildMap&lt;String, Any&gt; { put("struggles", currentState.selectedStruggles.toList()) currentState.primaryStruggle?.let { put("primary_struggle", it.analyticsKey) } } analytics.captureEvent("onboarding_struggles_submitted", props) } } Onboarding4Route.UserProfile -&gt; { currentState.selectedProfile?.let { analytics.captureEvent("onboarding_profile_submitted", mapOf("profile" to it)) } } Onboarding4Route.WakeUpTime -&gt; { val props = buildMap&lt;String, Any&gt; { put("hour", currentState.wakeUpHour) put("minute", currentState.wakeUpMinute) currentState.primaryStruggle?.let { put("primary_struggle", it.analyticsKey) } } analytics.captureEvent("onboarding_wakeup_time_submitted", props) } else -&gt; Unit }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:OnboardingViewModel4.kt:OnboardingViewModel4$when (event) { is PaywallEvent.PurchaseCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } is PaywallEvent.RestoreCompleted -&gt; { TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo) } else -&gt; Unit }</ID>
+    <ID>ExplicitItLambdaMultipleParameters:AlarmListScreen.kt:{ _, it -&gt; it.soundUri }</ID>
+    <ID>ExplicitItLambdaMultipleParameters:TimePickerGemini.kt:{ i, it -&gt; val centerOffsetX = constraints.maxWidth / 2 - it.width / 2 val centerOffsetY = constraints.maxHeight / 2 - it.height / 2 val offsetX = radiusPx * cos(theta * i - QuarterCircle) + centerOffsetX val offsetY = radiusPx * sin(theta * i - QuarterCircle) + centerOffsetY it.place(x = offsetX.roundToInt(), y = offsetY.roundToInt()) }</ID>
+    <ID>ForEachOnRange:InAppFeedBackPrompt.kt:1..5</ID>
+    <ID>ForbiddenComment:AlarmControllerError.kt:// =============================================================================</ID>
+    <ID>ForbiddenComment:AlarmEntity.kt:AlarmData$// Step 2: if repeat days are set, keep advancing until we land on one of them.</ID>
+    <ID>ForbiddenComment:AlarmsController.kt:AlarmsController$// TODO: this class shouldn't handle error as that should be done in the alarm Receiver</ID>
+    <ID>ForbiddenComment:Settings.kt:// ---------------------------------------------------------</ID>
+    <ID>ForbiddenComment:analytics.kt:Analytics$// ---- RevenueCat link ----</ID>
+    <ID>ForbiddenImport:AlarmActivity.kt:import java.text.SimpleDateFormat</ID>
+    <ID>ForbiddenImport:AlarmActivity.kt:import java.util.Date</ID>
+    <ID>ForbiddenImport:AlarmCard.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:AlarmEntity.kt:import java.text.SimpleDateFormat</ID>
+    <ID>ForbiddenImport:AlarmEntity.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:AlarmEntity.kt:import java.util.Date</ID>
+    <ID>ForbiddenImport:AlarmFormatter.kt:import java.text.SimpleDateFormat</ID>
+    <ID>ForbiddenImport:AlarmInfoNotification.kt:import java.text.SimpleDateFormat</ID>
+    <ID>ForbiddenImport:AlarmInfoNotification.kt:import java.util.Date</ID>
+    <ID>ForbiddenImport:AlarmPickerScreen.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:AlarmPickerUiState.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:AlarmPickerViewModel.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:AlarmsController.kt:import java.text.SimpleDateFormat</ID>
+    <ID>ForbiddenImport:AlarmsController.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:AlarmsController.kt:import java.util.Date</ID>
+    <ID>ForbiddenImport:CalculateMultipleAlarmsUseCase.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:OfflinePushNotification.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:OnboardingTimeStepperAlarmScreen.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:RevenueCatUtils.kt:import java.text.SimpleDateFormat</ID>
+    <ID>ForbiddenImport:RevenueCatUtils.kt:import java.util.Date</ID>
+    <ID>ForbiddenImport:Settings.kt:import androidx.compose.runtime.collectAsState</ID>
+    <ID>ForbiddenImport:SettingsCard.kt:import java.text.SimpleDateFormat</ID>
+    <ID>ForbiddenImport:TimeRow.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:alarmContainer.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenImport:listOfDates.kt:import java.util.Calendar</ID>
+    <ID>ForbiddenMethodCall:AlarmActivity.kt:AlarmActivity$runCatching { super.onDestroy() try { wakeLock?.let { if (it.isHeld) { it.release() } } } catch (e: Exception) { logD("Error releasing WakeLock in onDestroy: ${e.message}") } if (shouldDismissAlarm) { dismissTheAlarm() } activityScope.cancel() }</ID>
+    <ID>ForbiddenMethodCall:AlarmCard.kt:runCatching { dismissState.requireOffset() }</ID>
+    <ID>ForbiddenMethodCall:AlarmInfoNotification.kt:AlarmInfoNotification$runBlocking {alarmDao.getAlarmById(alarmId)}</ID>
+    <ID>ForbiddenMethodCall:AlarmService.kt:AlarmService$runCatching { playAlarm.destroy() super.onDestroy() }</ID>
+    <ID>ForbiddenMethodCall:AlarmService.kt:AlarmService$runCatching { val notificationManager = context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager val channelId = NotificationChannelType.AlarmNotification.channelId val intentData = IntentCompat.getParcelableExtra( originalIntent,"intentData", AlarmActivityIntentData::class.java) ?: return Result.failure(Exception("Expected to intent data to be in the intent but got it as null")) val channel = NotificationChannel( channelId, "Alarm Notification", NotificationManager.IMPORTANCE_HIGH // Necessary for heads-up ).apply { lockscreenVisibility = Notification.VISIBILITY_PUBLIC enableVibration(true) setSound(null,null) setBypassDnd(true) } notificationManager.createNotificationChannel(channel) // 2. Create the Intent for your AlarmActivity val fullScreenIntent = Intent(context, AlarmActivity::class.java).apply { putExtras(originalIntent) // Carry over your alarm data flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION } val fullScreenPendingIntent = PendingIntent.getActivity( context, intentData.alarmIdInDb, fullScreenIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE ) val dismissIntent = Intent(this, AlarmService::class.java).apply { action = ACTION_DISMISS_ALARM putExtras(originalIntent) // Carry over your alarm data } val dismissPendingIntent = PendingIntent.getService( this, intentData.alarmIdInDb, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE ) // 3. Build the Notification val largeIconBitmap = BitmapFactory.decodeResource(context.resources, R.mipmap.app_icon) val builder = NotificationCompat.Builder(context, channelId) .setSmallIcon(R.drawable.ic_notification) .setLargeIcon(largeIconBitmap) .setColor(ContextCompat.getColor(context, R.color.notification_accent)) .setContentTitle("Alarm") .setContentText(if(intentData.message != "") intentData.message else "Alarm is ringing") .setPriority(NotificationCompat.PRIORITY_HIGH) .setCategory(NotificationCompat.CATEGORY_ALARM) .setFullScreenIntent(fullScreenPendingIntent, true) // THE KEY STEP .addAction(android.R.drawable.ic_delete, "Dismiss", dismissPendingIntent) .setDeleteIntent(dismissPendingIntent) .setAutoCancel(false) .setVisibility(NotificationCompat.VISIBILITY_PUBLIC) .setDefaults(0) .setSound(null) return@runCatching Pair(builder.build(), intentData) }</ID>
+    <ID>ForbiddenMethodCall:AppUtils.kt:runCatching { context.packageManager.getPackageInfo( context.packageName, PackageManager.PackageInfoFlags.of(0) ).firstInstallTime }</ID>
+    <ID>ForbiddenMethodCall:CheckForAppUpdate.kt:AppUpdateChecker$runCatching { appUpdateManager.requestCompleteUpdate() }</ID>
+    <ID>ForbiddenMethodCall:MetroWorkerFactory.kt:MetroWorkerFactory$runCatching { Class.forName(workerClassName).asSubclass(ListenableWorker::class.java).kotlin }</ID>
+    <ID>ForbiddenMethodCall:PlayAlarm.kt:PlayAlarm$runCatching { !player.isPlaying }</ID>
+    <ID>ForbiddenMethodCall:PlayAlarm.kt:PlayAlarm$runCatching { audioManager.abandonAudioFocusRequest(audioFocusRequest) }</ID>
+    <ID>ForbiddenMethodCall:PlayAlarm.kt:PlayAlarm$runCatching { if (player.isPlaying) { player.stop() } }</ID>
+    <ID>ForbiddenMethodCall:PlayAlarm.kt:PlayAlarm$runCatching { mp.release() }</ID>
+    <ID>ForbiddenMethodCall:PlayAlarm.kt:PlayAlarm$runCatching { player.release() }</ID>
+    <ID>ForbiddenMethodCall:PlayAlarm.kt:PlayAlarm$runCatching { player.start() }</ID>
+    <ID>ForbiddenMethodCall:analytics.kt:Analytics$runCatching { settingsDataStore?.data?.first()?.installEpochTimeMs ?: 0L }</ID>
+    <ID>FunctionParameterNaming:AlarmDao.kt:AlarmDao$second_value: Long</ID>
+    <ID>ImplicitDefaultLocale:RepeatAlarmDemo.kt:"5:%02d".format(m)</ID>
+    <ID>InjectDispatcher:AlarmActivity.kt:AlarmActivity$IO</ID>
+    <ID>InjectDispatcher:AlarmContainerViewModel.kt:AlarmContainerViewModel$Default</ID>
+    <ID>InjectDispatcher:AlarmInfoNotification.kt:AlarmInfoNotification$IO</ID>
+    <ID>InjectDispatcher:AlarmPickerViewModel.kt:AlarmPickerViewModel$IO</ID>
+    <ID>InjectDispatcher:AlarmResultScreen.kt:Default</ID>
+    <ID>InjectDispatcher:AlarmService.kt:AlarmService$IO</ID>
+    <ID>InjectDispatcher:AlarmsController.kt:AlarmsController$IO</ID>
+    <ID>InjectDispatcher:AppModule.kt:DispatcherModule$IO</ID>
+    <ID>InjectDispatcher:OnboardingViewModel.kt:OnboardingViewModel$IO</ID>
+    <ID>InjectDispatcher:OnboardingViewModel2.kt:OnboardingViewModel2$IO</ID>
+    <ID>InjectDispatcher:OnboardingViewModel3.kt:OnboardingViewModel3$IO</ID>
+    <ID>InjectDispatcher:OnboardingViewModel4.kt:OnboardingViewModel4$IO</ID>
+    <ID>InjectDispatcher:PixelLockScreenPreviewScreen.kt:Default</ID>
+    <ID>InjectDispatcher:PlayAlarm.kt:PlayAlarm$IO</ID>
+    <ID>InjectDispatcher:alarmSoundRepository.kt:AlarmSoundRepository$IO</ID>
+    <ID>InjectDispatcher:analytics.kt:Analytics$IO</ID>
+    <ID>LambdaParameterEventTrailing:AlarmPickerScreen.kt:onClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:AlarmProgressComponenet.kt:onDisabledTimeSelected:()-&gt;Unit</ID>
+    <ID>LambdaParameterEventTrailing:HardPaywallScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterEventTrailing:TimePickerGemini.kt:onDisabledTimeSelected: (() -&gt; Unit)?</ID>
+    <ID>LambdaParameterEventTrailing:alarmContainer.kt:onClick: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmListScreen.kt:onBack: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmListScreen.kt:onShowPaywall: (PaywallTriggerType) -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmPickerScreen.kt:alarmSetProceed: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmPickerScreen.kt:alarmSetProceed: (AlarmData) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmPickerScreen.kt:onAlarmDeleted: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmPickerScreen.kt:onShowPaywall: (PaywallTriggerType) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmResultScreen.kt:onAnimationComplete: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AlarmResultScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AskForPermission.kt:onAllCriticalGranted: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:AskForPermission.kt:onTrackEvent: (String, Map&lt;String, Any&gt;) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:CreateFirstAlarmScreen.kt:onBackOverrideChanged: ((() -&gt; Unit)?) -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:FirstAlarmIntroView.kt:onButtonStateChange: (ButtonState) -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:HardPaywallScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:OnboardingPaywallScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:OnboardingPaywallScreen.kt:onFinished: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:OnboardingScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:OnboardingScreen2.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:OnboardingScreen3.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:OnboardingScreen4.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:OnboardingTimeStepperAlarmScreen.kt:onBackOverrideChanged: ((() -&gt; Unit)?) -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:PermissionScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:PermissionScreen.kt:refreshPermissionUiState: () -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:PixelLockScreenPreviewScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:ProblemScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:ProblemScreen3.kt:onButtonStateChange: (ButtonState) -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:RepeatAlarmDemo.kt:onAlarmDismissed: (Int) -&gt; Unit = {}</ID>
+    <ID>LambdaParameterInRestartableEffect:SettingsCard.kt:onValueChange: (Long) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:SettingsCard.kt:onValueChange: (String) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:TimePickerGemini.kt:onValueChange: (TextFieldValue) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:UserProfileScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:UserProfileScreen.kt:onProfileSelected: (String?) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:UserStrugglesScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:UserStrugglesScreen.kt:onStrugglesSelected: (Set&lt;String&gt;) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:WakeUpTimeScreen.kt:onButtonStateChange: (ButtonState) -&gt; Unit</ID>
+    <ID>LambdaParameterInRestartableEffect:WakeUpTimeScreen.kt:onTimeChanged: (hour: Int, minute: Int) -&gt; Unit</ID>
+    <ID>LargeClass:AlarmPickerViewModel.kt:AlarmPickerViewModel : ViewModel</ID>
+    <ID>LateinitUsage:AlarmActivity.kt:AlarmActivity$private lateinit var intentReceived: Intent</ID>
+    <ID>LateinitUsage:AlarmInfoNotification.kt:AlarmInfoNotification$private lateinit var context: Context</ID>
+    <ID>LongMethod:AlarmActivity.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun TimeDisplay</ID>
+    <ID>LongMethod:AlarmCard.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmCard</ID>
+    <ID>LongMethod:AlarmCard.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmCardContent</ID>
+    <ID>LongMethod:AlarmFlowScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class) @Composable fun EditAlarmFlowScreen</ID>
+    <ID>LongMethod:AlarmFlowScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class) @Composable fun NewAlarmFlowScreen</ID>
+    <ID>LongMethod:AlarmListScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun ListAlarmSoundScreen</ID>
+    <ID>LongMethod:AlarmListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun SoundCard</ID>
+    <ID>LongMethod:AlarmMissionListScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmMissionListScreen</ID>
+    <ID>LongMethod:AlarmMissionListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun MissionCard</ID>
+    <ID>LongMethod:AlarmMissionListScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun MissionComingSoonDialog</ID>
+    <ID>LongMethod:AlarmPickerScreen.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun EditAlarmScreen</ID>
+    <ID>LongMethod:AlarmPickerScreen.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun NewAlarmScreen</ID>
+    <ID>LongMethod:AlarmPickerScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun PrimaryActionButton</ID>
+    <ID>LongMethod:AlarmProgressComponenet.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun TimePickerWithoutDialog</ID>
+    <ID>LongMethod:AlarmResultScreen.kt:@Composable private fun AlarmCard</ID>
+    <ID>LongMethod:AlarmResultScreen.kt:@Composable private fun AlarmResult</ID>
+    <ID>LongMethod:AlarmResultScreen.kt:@Composable private fun AnimatedSuccessIcon</ID>
+    <ID>LongMethod:AlarmsController.kt:AlarmsController$suspend fun scheduleNextAlarmInSeries</ID>
+    <ID>LongMethod:AskForPermission.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun PermissionStepRow</ID>
+    <ID>LongMethod:AskForPermission.kt:@OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmPermissionDialog</ID>
+    <ID>LongMethod:CreateFirstAlarmScreen.kt:@Composable fun CreateFirstAlarmScreen</ID>
+    <ID>LongMethod:FirstAlarmIntroView.kt:@Composable fun FirstAlarmIntroView</ID>
+    <ID>LongMethod:HardPaywallScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun HardPaywallScreen</ID>
+    <ID>LongMethod:InAppFeedBackPrompt.kt:@Composable fun InAppFeedbackPrompt</ID>
+    <ID>LongMethod:InAppFeedBackPrompt.kt:@Composable private fun RatingStep</ID>
+    <ID>LongMethod:InAppFeedBackPrompt.kt:@Composable private fun ReviewStep</ID>
+    <ID>LongMethod:MissionIllustrations.kt:@Composable private fun ItemHuntMissionIllustration</ID>
+    <ID>LongMethod:MissionIllustrations.kt:@Composable private fun PushUpsMissionIllustration</ID>
+    <ID>LongMethod:MissionIllustrations.kt:@Composable private fun ShakeMissionIllustration</ID>
+    <ID>LongMethod:MissionIllustrations.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun MathMissionIllustration</ID>
+    <ID>LongMethod:MissionIllustrations.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun TypingMissionIllustration</ID>
+    <ID>LongMethod:OnboardingScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen</ID>
+    <ID>LongMethod:OnboardingScreen2.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen2</ID>
+    <ID>LongMethod:OnboardingScreen3.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen3</ID>
+    <ID>LongMethod:OnboardingScreen4.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun OnboardingScreen4</ID>
+    <ID>LongMethod:OnboardingTimeStepperAlarmScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun OnboardingTimeStepperAlarmScreen</ID>
+    <ID>LongMethod:OnboardingTimeStepperAlarmScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun StepperBottomBar</ID>
+    <ID>LongMethod:PermissionScreen.kt:@OptIn(ExperimentalPermissionsApi::class) @Composable fun PermissionScreen</ID>
+    <ID>LongMethod:PixelLockScreenPreviewScreen.kt:@Composable private fun ActiveAlarmNotificationCard</ID>
+    <ID>LongMethod:PixelLockScreenPreviewScreen.kt:@Composable private fun Pixel10ProFrame</ID>
+    <ID>LongMethod:PixelLockScreenPreviewScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun PixelLockScreenPreviewScreen</ID>
+    <ID>LongMethod:PixelLockScreenPreviewScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun PixelLockScreenContent</ID>
+    <ID>LongMethod:PixelLockScreenPreviewScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun WideScheduleSummaryCard</ID>
+    <ID>LongMethod:PlayAlarm.kt:PlayAlarm$fun play</ID>
+    <ID>LongMethod:ProblemScreen.kt:@Composable private fun CrushingAlarm</ID>
+    <ID>LongMethod:ProblemScreen.kt:@Composable private fun ProblemAnimation</ID>
+    <ID>LongMethod:ProblemScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun ProblemScreen</ID>
+    <ID>LongMethod:ProblemScreen3.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun ProblemScreen3</ID>
+    <ID>LongMethod:RepeatAlarmDemo.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun RingingContent</ID>
+    <ID>LongMethod:Settings.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun SettingsScreen</ID>
+    <ID>LongMethod:Settings.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun SettingsListItem</ID>
+    <ID>LongMethod:SettingsCard.kt:@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun MessageRow</ID>
+    <ID>LongMethod:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmVolumeRow</ID>
+    <ID>LongMethod:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun MinuteStepperRow</ID>
+    <ID>LongMethod:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun SettingsCard</ID>
+    <ID>LongMethod:TimePickerGemini.kt:@Composable @ExperimentalMaterial3Api private fun ClockText</ID>
+    <ID>LongMethod:TimePickerGemini.kt:@Composable @ExperimentalMaterial3Api private fun TimeInputImpl</ID>
+    <ID>LongMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun TimePickerTextField</ID>
+    <ID>LongMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private fun timeInputOnChange</ID>
+    <ID>LongMethod:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable @ExperimentalMaterial3Api internal fun ClockFace</ID>
+    <ID>LongMethod:TimeRow.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun TimeRow</ID>
+    <ID>LongMethod:UserProfileScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun UserProfileScreen</ID>
+    <ID>LongMethod:UserProfileScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun ProfileCard</ID>
+    <ID>LongMethod:UserStrugglesScreen.kt:@Composable fun UserStrugglesScreen</ID>
+    <ID>LongMethod:WakeUpTimeScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun WakeUpTimeScreen</ID>
+    <ID>LongMethod:alarmContainer.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmContainer</ID>
+    <ID>LongMethod:listOfDates.kt:@Composable fun DateList</ID>
+    <ID>LongMethod:listOfDates.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun DateCard</ID>
+    <ID>LongMethod:navigation.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun NavigationStack</ID>
+    <ID>LongMethod:reviewAndFeedbackPopUpCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun FeedbackCardContent</ID>
+    <ID>LongParameterList:AlarmCard.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmCard</ID>
+    <ID>LongParameterList:AlarmCard.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmCardContent</ID>
+    <ID>LongParameterList:AlarmContainerViewModel.kt:AlarmContainerViewModel</ID>
+    <ID>LongParameterList:AlarmPickerScreen.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun EditAlarmScreen</ID>
+    <ID>LongParameterList:AlarmPickerScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class) @Composable fun AlarmEditorBody</ID>
+    <ID>LongParameterList:AlarmPickerViewModel.kt:AlarmPickerViewModel</ID>
+    <ID>LongParameterList:PixelLockScreenPreviewScreen.kt:@Composable private fun ActiveAlarmNotificationCard</ID>
+    <ID>LongParameterList:PixelLockScreenPreviewScreen.kt:@Composable private fun AdaptivePixel10ProMockup</ID>
+    <ID>LongParameterList:PixelLockScreenPreviewScreen.kt:@Composable private fun Pixel10ProFrame</ID>
+    <ID>LongParameterList:PixelLockScreenPreviewScreen.kt:@Composable private fun PixelSingleNotificationSlot</ID>
+    <ID>LongParameterList:PixelLockScreenPreviewScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun PixelLockScreenContent</ID>
+    <ID>LongParameterList:ProblemScreen.kt:@Composable private fun CrushingAlarm</ID>
+    <ID>LongParameterList:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun SettingsCard</ID>
+    <ID>LongParameterList:TimePickerGemini.kt:@Composable @ExperimentalMaterial3Api private fun ClockText</ID>
+    <ID>LongParameterList:TimePickerGemini.kt:@Composable @ExperimentalMaterial3Api private fun PeriodToggleImpl</ID>
+    <ID>LongParameterList:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private fun timeInputOnChange</ID>
+    <ID>LongParameterList:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private suspend fun AnalogTimePickerState.onTap</ID>
+    <ID>LongParameterList:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable @ExperimentalMaterial3Api internal fun ClockFace</ID>
+    <ID>LongParameterList:TimePickerGemini.kt:ClockDialNode$fun updateNode</ID>
+    <ID>LongParameterList:UserProfileScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun ProfileCard</ID>
+    <ID>MagicNumber:AlarmActivity.kt:0.94f</ID>
+    <ID>MagicNumber:AlarmContainerViewModel.kt:AlarmContainerViewModel$4</ID>
+    <ID>MagicNumber:AlarmEntity.kt:AlarmData$30</ID>
+    <ID>MagicNumber:AlarmEntity.kt:AlarmData$60000</ID>
+    <ID>MagicNumber:AlarmEntity.kt:AlarmData$700</ID>
+    <ID>MagicNumber:AlarmPickerScreen.kt:0.04f</ID>
+    <ID>MagicNumber:AlarmPickerScreen.kt:0.44f</ID>
+    <ID>MagicNumber:AlarmPickerScreen.kt:0.45f</ID>
+    <ID>MagicNumber:AlarmPickerUiState.kt:AlarmPickerUiState$45</ID>
+    <ID>MagicNumber:AlarmResultScreen.kt:0.5f</ID>
+    <ID>MagicNumber:AlarmResultScreen.kt:120</ID>
+    <ID>MagicNumber:AlarmResultScreen.kt:24f</ID>
+    <ID>MagicNumber:AlarmResultScreen.kt:250</ID>
+    <ID>MagicNumber:AlarmResultScreen.kt:400</ID>
+    <ID>MagicNumber:AlarmResultScreen.kt:900</ID>
+    <ID>MagicNumber:AlarmsController.kt:AlarmsController$5</ID>
+    <ID>MagicNumber:CreateFirstAlarmScreen.kt:190</ID>
+    <ID>MagicNumber:CreateFirstAlarmScreen.kt:220</ID>
+    <ID>MagicNumber:CreateFirstAlarmScreen.kt:250</ID>
+    <ID>MagicNumber:CreateFirstAlarmScreen.kt:320</ID>
+    <ID>MagicNumber:InAppFeedBackPrompt.kt:5</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.08f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.16f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.1f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.28f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.30f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.36f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.42f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.56f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.72f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.84f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:0.88f</ID>
+    <ID>MagicNumber:MissionIllustrations.kt:1.12f</ID>
+    <ID>MagicNumber:NotificationDisplay.kt:NotificationHandler$100_000_000</ID>
+    <ID>MagicNumber:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Companion$11</ID>
+    <ID>MagicNumber:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Companion$12</ID>
+    <ID>MagicNumber:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Companion$19</ID>
+    <ID>MagicNumber:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Companion$5</ID>
+    <ID>MagicNumber:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Evening$5</ID>
+    <ID>MagicNumber:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Morning$3</ID>
+    <ID>MagicNumber:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Morning$4</ID>
+    <ID>MagicNumber:OnboardingScreen.kt:0.35f</ID>
+    <ID>MagicNumber:OnboardingScreen.kt:370</ID>
+    <ID>MagicNumber:OnboardingScreen2.kt:0.35f</ID>
+    <ID>MagicNumber:OnboardingScreen2.kt:370</ID>
+    <ID>MagicNumber:OnboardingScreen3.kt:0.35f</ID>
+    <ID>MagicNumber:OnboardingScreen3.kt:370</ID>
+    <ID>MagicNumber:OnboardingScreen4.kt:0.35f</ID>
+    <ID>MagicNumber:OnboardingTimeStepperAlarmScreen.kt:23</ID>
+    <ID>MagicNumber:OnboardingTimeStepperAlarmScreen.kt:59</ID>
+    <ID>MagicNumber:OnboardingUiState4.kt:OnboardingStruggle.BeingOnTime$4</ID>
+    <ID>MagicNumber:OnboardingUiState4.kt:OnboardingStruggle.ForgettingThings$5</ID>
+    <ID>MagicNumber:OnboardingUiState4.kt:OnboardingStruggle.IgnoringAlarms$3</ID>
+    <ID>MagicNumber:PermissionScreen.kt:0.2f</ID>
+    <ID>MagicNumber:PermissionScreen.kt:0.9f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0.01f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0.035f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0.065f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0.125f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0.23f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0.33f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0.45f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0.6f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF050608</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF0A0B0E</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF0D1017</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF1E2128</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF1F2B3E</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF23262D</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF232834</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF3E424B</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF4B4F58</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF4C505A</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:0xFF565A64</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:1.25f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:110</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:14f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:340</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:4</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:5.5f</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:55</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:650</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:70</ID>
+    <ID>MagicNumber:PixelLockScreenPreviewScreen.kt:80</ID>
+    <ID>MagicNumber:PlayAlarm.kt:PlayAlarm$7</ID>
+    <ID>MagicNumber:ProblemScreen.kt:0.86f</ID>
+    <ID>MagicNumber:ProblemScreen.kt:0.88f</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:0.001f</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:0.04f</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:0.5f</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:0.6f</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:1.2f</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:110</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:14f</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:3</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:340</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:5</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:60</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:650</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:7f</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:80</ID>
+    <ID>MagicNumber:RepeatAlarmDemo.kt:90</ID>
+    <ID>MagicNumber:RepeatDays.kt:RepeatDays$7</ID>
+    <ID>MagicNumber:Settings.kt:50</ID>
+    <ID>MagicNumber:Settings.kt:500</ID>
+    <ID>MagicNumber:SettingsCard.kt:3</ID>
+    <ID>MagicNumber:TimePickerGemini.kt:0.10f</ID>
+    <ID>MagicNumber:TimePickerGemini.kt:0.38f</ID>
+    <ID>MagicNumber:TimePickerGemini.kt:0.90f</ID>
+    <ID>MagicNumber:TimePickerGemini.kt:12</ID>
+    <ID>MagicNumber:TimePickerGemini.kt:23</ID>
+    <ID>MagicNumber:TimePickerGemini.kt:5f</ID>
+    <ID>MagicNumber:TimePickerGemini.kt:60</ID>
+    <ID>MagicNumber:TimePickerGemini.kt:AnalogTimePickerState$12</ID>
+    <ID>MagicNumber:TimePickerGemini.kt:AnalogTimePickerState$4</ID>
+    <ID>MagicNumber:TimeRow.kt:23</ID>
+    <ID>MagicNumber:TimeRow.kt:59</ID>
+    <ID>MagicNumber:WakeUpTimeScreen.kt:0.85f</ID>
+    <ID>MagicNumber:WakeUpTimeScreen.kt:1.35f</ID>
+    <ID>MagicNumber:alarmContainer.kt:10f</ID>
+    <ID>MagicNumber:alarmContainer.kt:5f</ID>
+    <ID>MagicNumber:listOfDates.kt:3</ID>
+    <ID>MagicNumber:listOfDates.kt:6L</ID>
+    <ID>MagicNumber:listOfDates.kt:7</ID>
+    <ID>MagicNumber:reviewAndFeedbackPopUpCard.kt:50</ID>
+    <ID>MatchingDeclarationName:AlamAppApplication.kt:AlarmApp : ApplicationProviderMetroApplication</ID>
+    <ID>MatchingDeclarationName:BannerAdCard.kt:BannerLoadState</ID>
+    <ID>MatchingDeclarationName:CheckForAppUpdate.kt:AppUpdateChecker</ID>
+    <ID>MatchingDeclarationName:EngagementWorkScheduler.kt:EngagementScheduler</ID>
+    <ID>MatchingDeclarationName:ErrorHandling.kt:ErrorHandler</ID>
+    <ID>MatchingDeclarationName:FeedbackPromptEligibility.kt:FeedbackPromptEligibilityChecker</ID>
+    <ID>MatchingDeclarationName:InAppReviewEligibility.kt:InAppReviewEligibilityChecker</ID>
+    <ID>MatchingDeclarationName:IntentDataClass.kt:AlarmActivityIntentData : Parcelable</ID>
+    <ID>MatchingDeclarationName:Iterator.kt:GenericDataIterator&lt;Input, Output : Comparable&lt;Output&gt;&gt; : Iterator</ID>
+    <ID>MatchingDeclarationName:PermissionClasses.kt:PermissionStep</ID>
+    <ID>MatchingDeclarationName:PermissionUtil.kt:PermissionUtils</ID>
+    <ID>MatchingDeclarationName:Serilizer.kt:SettingsSerializer : Serializer</ID>
+    <ID>MatchingDeclarationName:UserProfileScreen.kt:ProfileOption</ID>
+    <ID>MatchingDeclarationName:UserStrugglesScreen.kt:StruggleOption</ID>
+    <ID>MatchingDeclarationName:alarmSoundRepository.kt:AlarmSoundRepository</ID>
+    <ID>MatchingDeclarationName:listOfDates.kt:DayInWeek</ID>
+    <ID>MatchingDeclarationName:resetAlarmAfterBoot.kt:ResetAlarmAfterBoot : CoroutineWorker</ID>
+    <ID>MissingReadOnlyComposable:AlarmPickerScreen.kt:@Composable fun rememberAdaptiveHorizontalPadding: Dp</ID>
+    <ID>MissingReadOnlyComposable:HardPaywallScreen.kt:@Composable private fun formatPeriod: String</ID>
+    <ID>MissingReadOnlyComposable:HardPaywallScreen.kt:@Composable private fun periodShortUnit: String</ID>
+    <ID>MissingReadOnlyComposable:MissionIllustrations.kt:@Composable fun AlarmMission.expressiveAccentContainerColor: Color</ID>
+    <ID>MissingReadOnlyComposable:UiText.kt:UiText$@Composable fun asString: String</ID>
+    <ID>ModifierMissing:AlarmCard.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmCardContent</ID>
+    <ID>ModifierMissing:AlarmListScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun ListAlarmSoundScreen</ID>
+    <ID>ModifierMissing:AlarmMissionListScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmMissionListScreen</ID>
+    <ID>ModifierMissing:AlarmPickerScreen.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun EditAlarmScreen</ID>
+    <ID>ModifierMissing:AlarmPickerScreen.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun NewAlarmScreen</ID>
+    <ID>ModifierMissing:AlarmResultScreen.kt:@Composable fun AlarmResultScreen</ID>
+    <ID>ModifierMissing:OnboardingPaywallScreen.kt:@OptIn(ExperimentalPreviewRevenueCatUIPurchasesAPI::class) @Composable fun OnboardingPaywallScreen</ID>
+    <ID>ModifierMissing:OnboardingScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen</ID>
+    <ID>ModifierMissing:OnboardingScreen2.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen2</ID>
+    <ID>ModifierMissing:OnboardingScreen3.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class) @Composable fun OnboardingScreen3</ID>
+    <ID>ModifierMissing:OnboardingScreen4.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun OnboardingScreen4</ID>
+    <ID>ModifierMissing:PermissionScreen.kt:@OptIn(ExperimentalPermissionsApi::class) @Composable fun PermissionScreen</ID>
+    <ID>ModifierMissing:PremiumPaywallDialog.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun PremiumPaywallDialog</ID>
+    <ID>ModifierMissing:ProblemScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun ProblemScreen</ID>
+    <ID>ModifierMissing:ProblemScreen3.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun ProblemScreen3</ID>
+    <ID>ModifierMissing:RepeatAlarmDemo.kt:@Composable internal fun RepeatAlarmCard</ID>
+    <ID>ModifierMissing:Settings.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun SettingsScreen</ID>
+    <ID>ModifierMissing:SettingsCard.kt:@Composable fun RepeatDaysRow</ID>
+    <ID>ModifierMissing:SettingsCard.kt:@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun MessageRow</ID>
+    <ID>ModifierMissing:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun MinuteStepperRow</ID>
+    <ID>ModifierMissing:SettingsCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun SettingRow</ID>
+    <ID>ModifierMissing:TimeRow.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun TimeRow</ID>
+    <ID>ModifierMissing:UserProfileScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun UserProfileScreen</ID>
+    <ID>ModifierMissing:UserStrugglesScreen.kt:@Composable fun UserStrugglesScreen</ID>
+    <ID>ModifierMissing:alarmContainer.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun AlarmContainer</ID>
+    <ID>ModifierMissing:listOfDates.kt:@Composable fun DateList</ID>
+    <ID>ModifierMissing:listOfDates.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun AddMoreDatesCard</ID>
+    <ID>ModifierMissing:listOfDates.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun DateCard</ID>
+    <ID>ModifierMissing:navigation.kt:@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun NavigationStack</ID>
+    <ID>ModifierNotUsedAtRoot:AlarmActivity.kt:modifier = modifier .fillMaxSize() .padding(innerPadding) .padding(horizontal = 12.dp)</ID>
+    <ID>ModifierWithoutDefault:TimePickerGemini.kt:modifier: Modifier</ID>
+    <ID>MultilineLambdaItParameter:AlarmActivity.kt:AlarmActivity${ if (it.isHeld) { it.release() } }</ID>
+    <ID>MultilineLambdaItParameter:AlarmContainerViewModel.kt:AlarmContainerViewModel${ it.copy { lastFeedbackPromptAttemptedAt = now if (markReviewAttempted) { lastReviewAttemptedAt = now } } }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy( alarmData = it.alarmData.copy(sound = pendingSound.soundUri.toString()), soundSelectionCompletedGoBack = true ) }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy( alarmData = it.alarmData.copy(sound = sound?.soundUri?.toString()), soundSelectionCompletedGoBack = true ) }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy( alarmData = savedAlarm, initialAlarm = savedAlarm, completedAction = AlarmCompletionAction.Saved(savedAlarm), ) }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy( alarmData = updated, validationResult = updated.validate() ) }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy( paywallTriggerType = PaywallTriggerType.PremiumFeature, pendingRepeatDay = day ) }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy( paywallTriggerType = PaywallTriggerType.PremiumFeature, pendingRingDuration = newDuration ) }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy( paywallTriggerType = PaywallTriggerType.PremiumFeature, pendingSound = sound ) }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy( paywallTriggerType = null, pendingRepeatDay = null, pendingSound = null, pendingRingDuration = null ) }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy(endTime = newEndTime.apply { }.truncatedToMinute().timeInMillis) }</ID>
+    <ID>MultilineLambdaItParameter:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy(startTime = newStartTime.apply { }.truncatedToMinute().timeInMillis) }</ID>
+    <ID>MultilineLambdaItParameter:Settings.kt:{ if (it.length &lt;= 500) { feedbackText = it } }</ID>
+    <ID>MultilineLambdaItParameter:TimePickerGemini.kt:ClockDialNode${ coroutineScope.launch { state.onTap( x = it.x, y = it.y, maxDist = maxDist, autoSwitchToMinute = autoSwitchToMinute, center = center, animationSpec = animationSpec, minHour = minHour, minMinute = minMinute, onDisabledTimeSelected = onDisabledTimeSelected, ) } }</ID>
+    <ID>MultilineLambdaItParameter:TimePickerGemini.kt:ClockDialNode${ offsetX = it.x offsetY = it.y }</ID>
+    <ID>MultilineLambdaItParameter:TimePickerGemini.kt:{ i, it -&gt; val centerOffsetX = constraints.maxWidth / 2 - it.width / 2 val centerOffsetY = constraints.maxHeight / 2 - it.height / 2 val offsetX = radiusPx * cos(theta * i - QuarterCircle) + centerOffsetX val offsetY = radiusPx * sin(theta * i - QuarterCircle) + centerOffsetY it.place(x = offsetX.roundToInt(), y = offsetY.roundToInt()) }</ID>
+    <ID>MultilineLambdaItParameter:TimePickerGemini.kt:{ parentCenter = it.parentCoordinates?.size?.let { s -&gt; IntOffset(s.width / 2, s.height / 2) } ?: IntOffset.Zero boundsInParent = it.boundsInParent() center = boundsInParent.center }</ID>
+    <ID>MultipleEmitters:TimeRow.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class ) @Composable fun TimeRow</ID>
+    <ID>NestedBlockDepth:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private fun timeInputOnChange</ID>
+    <ID>NestedScopeFunctions:TimePickerGemini.kt:with(scope) { it() }</ID>
+    <ID>NewLineAtEndOfFile:AlarmControllerErrorExtensions.kt:com.coolApps.MultipleAlarmClock.presentation.util.AlarmControllerErrorExtensions.kt</ID>
+    <ID>NewLineAtEndOfFile:AlarmFormatter.kt:com.coolApps.MultipleAlarmClock.util.AlarmFormatter.kt</ID>
+    <ID>NewLineAtEndOfFile:AlarmInfoNotification.kt:com.coolApps.MultipleAlarmClock.receiver.AlarmInfoNotification.kt</ID>
+    <ID>NewLineAtEndOfFile:AlarmLocalDataSource.kt:com.coolApps.MultipleAlarmClock.data.repository.AlarmLocalDataSource.kt</ID>
+    <ID>NewLineAtEndOfFile:AlarmPickerUiState.kt:com.coolApps.MultipleAlarmClock.presentation.picker.AlarmPickerUiState.kt</ID>
+    <ID>NewLineAtEndOfFile:AlarmPickerViewModel.kt:com.coolApps.MultipleAlarmClock.presentation.picker.AlarmPickerViewModel.kt</ID>
+    <ID>NewLineAtEndOfFile:AlarmRepository.kt:com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository.kt</ID>
+    <ID>NewLineAtEndOfFile:AlarmRepositoryImpl.kt:com.coolApps.MultipleAlarmClock.data.repository.AlarmRepositoryImpl.kt</ID>
+    <ID>NewLineAtEndOfFile:AlarmSound.kt:com.coolApps.MultipleAlarmClock.presentation.picker.AlarmSound.kt</ID>
+    <ID>NewLineAtEndOfFile:AlarmsController.kt:com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController.kt</ID>
+    <ID>NewLineAtEndOfFile:BootReceiver.kt:com.coolApps.MultipleAlarmClock.receiver.BootReceiver.kt</ID>
+    <ID>NewLineAtEndOfFile:EntitlementManager.kt:com.coolApps.MultipleAlarmClock.data.billing.EntitlementManager.kt</ID>
+    <ID>NewLineAtEndOfFile:FirebaseMessagingService.kt:com.coolApps.MultipleAlarmClock.receiver.FirebaseMessagingService.kt</ID>
+    <ID>NewLineAtEndOfFile:InAppReviewEligibility.kt:com.coolApps.MultipleAlarmClock.domain.usecase.InAppReviewEligibility.kt</ID>
+    <ID>NewLineAtEndOfFile:IntentDataClass.kt:com.coolApps.MultipleAlarmClock.presentation.trigger.IntentDataClass.kt</ID>
+    <ID>NewLineAtEndOfFile:NotificationDisplay.kt:com.coolApps.MultipleAlarmClock.util.NotificationDisplay.kt</ID>
+    <ID>NewLineAtEndOfFile:OfferingState.kt:com.coolApps.MultipleAlarmClock.data.paywall.OfferingState.kt</ID>
+    <ID>NewLineAtEndOfFile:OnboardingPaywallScreen.kt:com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingPaywallScreen.kt</ID>
+    <ID>NewLineAtEndOfFile:OnboardingUiState.kt:com.coolApps.MultipleAlarmClock.presentation.onboarding.v1.OnboardingUiState.kt</ID>
+    <ID>NewLineAtEndOfFile:PermissionUtil.kt:com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionUtil.kt</ID>
+    <ID>NewLineAtEndOfFile:PlayAlarm.kt:com.coolApps.MultipleAlarmClock.receiver.PlayAlarm.kt</ID>
+    <ID>NewLineAtEndOfFile:PremiumPaywallDialog.kt:com.coolApps.MultipleAlarmClock.presentation.settings.PremiumPaywallDialog.kt</ID>
+    <ID>NewLineAtEndOfFile:RevenueCatUtils.kt:com.coolApps.MultipleAlarmClock.util.RevenueCatUtils.kt</ID>
+    <ID>NewLineAtEndOfFile:Settings.kt:com.coolApps.MultipleAlarmClock.presentation.settings.Settings.kt</ID>
+    <ID>NewLineAtEndOfFile:SettingsCard.kt:com.coolApps.MultipleAlarmClock.presentation.picker.SettingsCard.kt</ID>
+    <ID>NewLineAtEndOfFile:SettingsViewModel.kt:com.coolApps.MultipleAlarmClock.presentation.settings.SettingsViewModel.kt</ID>
+    <ID>NewLineAtEndOfFile:TimePickerChatGpt.kt:.TimePickerChatGpt.kt</ID>
+    <ID>NewLineAtEndOfFile:TimePickerClaude.kt:com.coolApps.MultipleAlarmClock.presentation.picker.TimePickerClaude.kt</ID>
+    <ID>NewLineAtEndOfFile:migration.kt:com.coolApps.MultipleAlarmClock.data.local.migration.kt</ID>
+    <ID>NewLineAtEndOfFile:reviewAndFeedbackPopUpCard.kt:com.coolApps.MultipleAlarmClock.presentation.settings.reviewAndFeedbackPopUpCard.kt</ID>
+    <ID>NoNameShadowing:AlarmPickerViewModel.kt:AlarmPickerViewModel${ it.copy(completedAction = AlarmCompletionAction.Deleted) }</ID>
+    <ID>NoNameShadowing:OnboardingScreen4.kt:{ -it }</ID>
+    <ID>NoNameShadowing:OnboardingScreen4.kt:{ buttonState = it }</ID>
+    <ID>NoNameShadowing:OnboardingScreen4.kt:{ childBackOverride = it }</ID>
+    <ID>NoNameShadowing:OnboardingScreen4.kt:{ it }</ID>
+    <ID>NoNameShadowing:TimePickerGemini.kt:selection</ID>
+    <ID>NoNameShadowing:navigation.kt:{ paywallTriggerType = it }</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:AlarmPickerViewModel.kt:AlarmPickerViewModel$val isPremium: StateFlow&lt;Boolean&gt; = entitlementManager.isPremium</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:EntitlementManager.kt:EntitlementManager$val isPremium: StateFlow&lt;Boolean&gt; = _isPremium.asStateFlow()</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:NavigationViewModel.kt:NavigationViewModel$val isFirstLaunch: StateFlow&lt;Boolean?&gt; = dataStore.data .map { it.isFirstLaunch } .stateIn( scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = null )</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:SettingsViewModel.kt:SettingsViewModel$val isPremium: StateFlow&lt;Boolean&gt; = entitlementManager.isPremium</ID>
+    <ID>NullableToStringCall:AlarmActivity.kt:AlarmActivity$$parsedIntentData</ID>
+    <ID>NullableToStringCall:AlarmActivity.kt:AlarmActivity$${e.message}</ID>
+    <ID>NullableToStringCall:AlarmActivity.kt:AlarmActivity$${exception.message}</ID>
+    <ID>NullableToStringCall:AlarmContainerViewModel.kt:AlarmContainerViewModel$$errorCode</ID>
+    <ID>NullableToStringCall:AlarmContainerViewModel.kt:AlarmContainerViewModel$${e.message}</ID>
+    <ID>NullableToStringCall:AlarmEntity.kt:AlarmData$$alarmVolume</ID>
+    <ID>NullableToStringCall:AlarmEntity.kt:AlarmData$$repeatDays</ID>
+    <ID>NullableToStringCall:AlarmEntity.kt:AlarmData$$sound</ID>
+    <ID>NullableToStringCall:AlarmEntity.kt:AlarmDataValidationResult$$err</ID>
+    <ID>NullableToStringCall:AlarmPickerViewModel.kt:AlarmPickerViewModel$$alarm</ID>
+    <ID>NullableToStringCall:AlarmPickerViewModel.kt:AlarmPickerViewModel$$oldAlarm</ID>
+    <ID>NullableToStringCall:AlarmPickerViewModel.kt:AlarmPickerViewModel$oldAlarm.toString()</ID>
+    <ID>NullableToStringCall:AlarmReceiver.kt:AlarmReceiver$${e.message}</ID>
+    <ID>NullableToStringCall:AlarmReceiver.kt:AlarmReceiver$${intent.action}</ID>
+    <ID>NullableToStringCall:AlarmService.kt:AlarmService$$intent</ID>
+    <ID>NullableToStringCall:AlarmService.kt:AlarmService$${exception.message}</ID>
+    <ID>NullableToStringCall:AlarmService.kt:AlarmService$${intent.action}</ID>
+    <ID>NullableToStringCall:AlarmsController.kt:AlarmsController$${alarmData.repeatDays}</ID>
+    <ID>NullableToStringCall:AlarmsController.kt:AlarmsController.PendingIntentCreated$$pendingIntentToGiveUserUpcomingAlarmInfoWhenAsked</ID>
+    <ID>NullableToStringCall:MainActivity.kt:MainActivity$${intent.action}</ID>
+    <ID>NullableToStringCall:MainActivity.kt:MainActivity$${intent.data}</ID>
+    <ID>NullableToStringCall:OnboardingUiState.kt:OnboardingUiState$$alarmData</ID>
+    <ID>NullableToStringCall:OnboardingUiState4.kt:OnboardingUiState4$$alarmData</ID>
+    <ID>NullableToStringCall:OnboardingUiState4.kt:OnboardingUiState4$$primaryStruggle</ID>
+    <ID>NullableToStringCall:OnboardingViewModel.kt:OnboardingViewModel$$serving</ID>
+    <ID>NullableToStringCall:OnboardingViewModel.kt:OnboardingViewModel$${analytics.featureFlagsData.value?.isHardPaywallEnabled}</ID>
+    <ID>NullableToStringCall:OnboardingViewModel2.kt:OnboardingViewModel2$$serving</ID>
+    <ID>NullableToStringCall:OnboardingViewModel2.kt:OnboardingViewModel2$${analytics.featureFlagsData.value?.isHardPaywallEnabled}</ID>
+    <ID>NullableToStringCall:OnboardingViewModel3.kt:OnboardingViewModel3$$serving</ID>
+    <ID>NullableToStringCall:OnboardingViewModel3.kt:OnboardingViewModel3$${analytics.featureFlagsData.value?.isHardPaywallEnabled}</ID>
+    <ID>NullableToStringCall:PlayAlarm.kt:PlayAlarm$${e.message}</ID>
+    <ID>NullableToStringCall:Result.kt:Result$value.toString()</ID>
+    <ID>NullableToStringCall:RevenueCatUtils.kt:$isAutoRenewing</ID>
+    <ID>NullableToStringCall:RevenueCatUtils.kt:$marketplace</ID>
+    <ID>NullableToStringCall:RevenueCatUtils.kt:$orderId</ID>
+    <ID>NullableToStringCall:RevenueCatUtils.kt:$presentedOfferingContext</ID>
+    <ID>NullableToStringCall:RevenueCatUtils.kt:$replacementMode</ID>
+    <ID>NullableToStringCall:RevenueCatUtils.kt:$storeUserID</ID>
+    <ID>NullableToStringCall:RevenueCatUtils.kt:$subscriptionOptionId</ID>
+    <ID>NullableToStringCall:Settings.kt:${packageInfo.versionName}</ID>
+    <ID>NullableToStringCall:analytics.kt:Analytics$$cooldownDays</ID>
+    <ID>NullableToStringCall:analytics.kt:Analytics$$minAlarms</ID>
+    <ID>NullableToStringCall:analytics.kt:Analytics$$minDaysSinceInstall</ID>
+    <ID>NullableToStringCall:analytics.kt:Analytics$cooldownDays.toString()</ID>
+    <ID>NullableToStringCall:analytics.kt:Analytics$minAlarms.toString()</ID>
+    <ID>NullableToStringCall:analytics.kt:Analytics$minDaysSinceInstall.toString()</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:AlarmContainerUiState.kt:AlarmContainerUiState</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:AlarmControllerError.kt:ScheduleAlarmError : AlarmControllerError</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:AlarmEntity.kt:AlarmDataValidationResult</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:AlarmPickerUiState.kt:AlarmCompletionAction</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:AppModule.kt:IoDispatcher</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:FeatureFlagData.kt:FeedbackPromptConfig</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:MetroWorkerFactory.kt:AssistedWorkerFactory</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:NotificationDisplay.kt:NotificationHandler</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:OfflinePushNotification.kt:OfflineNotificationTimeSlot</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:OnboardingUiState.kt:OnboardingUiState</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:OnboardingUiState2.kt:OnboardingUiState2</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:OnboardingUiState3.kt:OnboardingUiState3</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:OnboardingUiState4.kt:OnboardingStruggle</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:Screens.kt:AlarmFlowRoute : NavKey</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:TimePickerGemini.kt:AnalogTimePickerState : TimePickerState</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:analytics.kt:Analytics</ID>
+    <ID>OptionalUnit:AlarmPickerViewModel.kt:AlarmPickerViewModel$Unit</ID>
+    <ID>OptionalUnit:AlarmsController.kt:AlarmsController$Unit</ID>
+    <ID>OptionalUnit:ErrorHandling.kt:ErrorHandler$Unit</ID>
+    <ID>OptionalUnit:MainActivity.kt:Unit</ID>
+    <ID>OptionalUnit:SettingsViewModel.kt:SettingsViewModel$Unit</ID>
+    <ID>OptionalUnit:analytics.kt:Analytics$Unit</ID>
+    <ID>OutdatedDocumentation:Iterator.kt:GenericDataIterator&lt;Input, Output : Comparable&lt;Output&gt;&gt; : Iterator</ID>
+    <ID>ParameterNaming:AlarmActivity.kt:onAdLoaded: () -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:AlarmPickerScreen.kt:onAlarmDeleted: () -&gt; Unit</ID>
+    <ID>ParameterNaming:AlarmProgressComponenet.kt:onDisabledTimeSelected:()-&gt;Unit</ID>
+    <ID>ParameterNaming:AskForPermission.kt:onAllCriticalGranted: () -&gt; Unit</ID>
+    <ID>ParameterNaming:BannerAdCard.kt:onAdLoaded: () -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:BannerAdCard.kt:onLoadStateChanged: (BannerLoadState) -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:CreateFirstAlarmScreen.kt:onBackOverrideChanged: ((() -&gt; Unit)?) -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:CreateFirstAlarmScreen.kt:onCancelled: () -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:InAppFeedBackPrompt.kt:onFeedbackSubmitted: (String) -&gt; Unit</ID>
+    <ID>ParameterNaming:InAppFeedBackPrompt.kt:onRatingSelected: (Int) -&gt; Unit</ID>
+    <ID>ParameterNaming:OnboardingPaywallScreen.kt:onFinished: () -&gt; Unit</ID>
+    <ID>ParameterNaming:OnboardingTimeStepperAlarmScreen.kt:onBackOverrideChanged: ((() -&gt; Unit)?) -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:OnboardingTimeStepperAlarmScreen.kt:onCancelled: () -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:RepeatAlarmDemo.kt:onAlarmDismissed: (Int) -&gt; Unit = {}</ID>
+    <ID>ParameterNaming:SettingsCard.kt:onDayToggled: (DayOfWeek) -&gt; Unit</ID>
+    <ID>ParameterNaming:TimePickerGemini.kt:onDisabledTimeSelected: (() -&gt; Unit)?</ID>
+    <ID>ParameterNaming:TimePickerGemini.kt:onDisabledTimeSelected: (() -&gt; Unit)? = null</ID>
+    <ID>ParameterNaming:TimeRow.kt:onDisabledTimeSelected: () -&gt; Unit</ID>
+    <ID>ParameterNaming:UserProfileScreen.kt:onProfileSelected: (String?) -&gt; Unit</ID>
+    <ID>ParameterNaming:UserStrugglesScreen.kt:onStrugglesSelected: (Set&lt;String&gt;) -&gt; Unit</ID>
+    <ID>ParameterNaming:WakeUpTimeScreen.kt:onTimeChanged: (hour: Int, minute: Int) -&gt; Unit</ID>
+    <ID>ParameterNaming:listOfDates.kt:onDateSelected: (Long?) -&gt; Unit</ID>
+    <ID>ParameterNaming:reviewAndFeedbackPopUpCard.kt:onReviewGiven: (String) -&gt; Unit</ID>
+    <ID>PrintStackTrace:BackGroundAutostartPermissionHelper.kt:BackGroundAutostartPermissionHelper.Companion$e</ID>
+    <ID>RedundantSuspendModifier:OnboardingViewModel2.kt:OnboardingViewModel2$suspend</ID>
+    <ID>RedundantSuspendModifier:OnboardingViewModel3.kt:OnboardingViewModel3$suspend</ID>
+    <ID>RedundantSuspendModifier:OnboardingViewModel4.kt:OnboardingViewModel4$suspend</ID>
+    <ID>ReturnCount:AlarmService.kt:AlarmService$override fun onStartCommand: Int</ID>
+    <ID>ReturnCount:AlarmsController.kt:AlarmsController$suspend fun resetAlarmsHandler: ResultCustom&lt;Unit, ResetAlarmError&gt;</ID>
+    <ID>ReturnCount:AlarmsController.kt:AlarmsController$suspend fun scheduleNextAlarmInSeries</ID>
+    <ID>ReturnCount:AlarmsController.kt:AlarmsController$suspend fun startAlarmSeriesHandler: ResultCustom&lt;AlarmData, StartAlarmSeriesHandlerError&gt;</ID>
+    <ID>ReturnCount:TimePickerGemini.kt:@OptIn(ExperimentalMaterial3Api::class) private fun timeInputOnChange</ID>
+    <ID>StateParam:PixelLockScreenPreviewScreen.kt:enterProgress: State&lt;Float&gt;</ID>
+    <ID>StateParam:PixelLockScreenPreviewScreen.kt:stopPress: State&lt;Float&gt;</ID>
+    <ID>StateParam:PixelLockScreenPreviewScreen.kt:swipeX: State&lt;Float&gt;</ID>
+    <ID>StateParam:RepeatAlarmDemo.kt:press: State&lt;Float&gt;</ID>
+    <ID>StateParam:RepeatAlarmDemo.kt:spin: State&lt;Float&gt;</ID>
+    <ID>StateParam:RepeatAlarmDemo.kt:stackPos: State&lt;Float&gt;</ID>
+    <ID>StateParam:RepeatAlarmDemo.kt:swipe: State&lt;Float&gt;</ID>
+    <ID>StringLiteralDuplication:AlarmContainerViewModel.kt:AlarmContainerViewModel$"rating"</ID>
+    <ID>StringLiteralDuplication:AlarmService.kt:AlarmService$"intentData"</ID>
+    <ID>StringLiteralDuplication:MainActivity.kt:MainActivity$"alarmapp"</ID>
+    <ID>StringLiteralDuplication:TimePickerGemini.kt:"Spacer"</ID>
+    <ID>StringShouldBeRawString:MainActivity.kt:MainActivity$" \n\n\n\n\n\n [FATAL] --&gt; error occurred in the onCreate, and it is ${e}\n}"</ID>
+    <ID>StringShouldBeRawString:RevenueCatUtils.kt:"&lt;StoreTransaction\n" + " orderId: $orderId\n" + " productIds: $productIds\n" + " type: $type\n" + " purchaseTime: $formattedDate ($purchaseTime)\n" + " purchaseState: $purchaseState\n" + " purchaseType: $purchaseType\n" + " presentedOfferingContext: $presentedOfferingContext\n" + " subscriptionOptionId: $subscriptionOptionId\n" + " marketplace: $marketplace\n" + " isAutoRenewing: $isAutoRenewing\n" + " storeUserID: $storeUserID\n" + " replacementMode: $replacementMode\n" + "&gt;"</ID>
+    <ID>SuspendFunSwallowedCancellation:AlarmReceiver.kt:AlarmReceiver$catch (e: Exception) { logD("Error in onReceive: ${e.message}") analytics.captureEvent( "Error in AlarmReceiver", mapOf( "exception" to e.toString(), "stackTrace" to e.stackTraceToString() ) ) }</ID>
+    <ID>SuspendFunSwallowedCancellation:CheckForAppUpdate.kt:AppUpdateChecker$runCatching</ID>
+    <ID>SuspendFunSwallowedCancellation:EntitlementManager.kt:EntitlementManager$catch (e: Exception) { // Keep the last known state. // Log/report if appropriate. }</ID>
+    <ID>SuspendFunSwallowedCancellation:alarmContainer.kt:catch (e: CancellationException) { if (launched) { alarmContainerViewModel.setInAppReviewConsumed(isSuccessful = true, exception = null) } else { alarmContainerViewModel.dismissReviewUi() } throw e }</ID>
+    <ID>SuspendFunSwallowedCancellation:resetAlarmAfterBoot.kt:ResetAlarmAfterBoot$catch (_: Exception) { // Non-critical — if cache is empty and offline, we skip. // The reminder is a best-effort enhancement. }</ID>
+    <ID>SwallowedException:AppUtils.kt:_: ActivityNotFoundException</ID>
+    <ID>SwallowedException:CheckForAppUpdate.kt:AppUpdateChecker$e: Exception</ID>
+    <ID>SwallowedException:EntitlementManager.kt:EntitlementManager$e: Exception</ID>
+    <ID>SwallowedException:Result.kt:Result.Companion$e: Exception</ID>
+    <ID>SwallowedException:Settings.kt:e: Exception</ID>
+    <ID>SwallowedException:TimePickerGemini.kt:_: IllegalArgumentException</ID>
+    <ID>SwallowedException:resetAlarmAfterBoot.kt:ResetAlarmAfterBoot$_: Exception</ID>
+    <ID>TooGenericExceptionCaught:AlarmActivity.kt:AlarmActivity$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AlarmContainerViewModel.kt:AlarmContainerViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AlarmReceiver.kt:AlarmReceiver$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BackGroundAutostartPermissionHelper.kt:BackGroundAutostartPermissionHelper.Companion$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CheckForAppUpdate.kt:AppUpdateChecker$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:EntitlementManager.kt:EntitlementManager$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MainActivity.kt:MainActivity$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PlayAlarm.kt:PlayAlarm$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PlayAlarm.kt:PlayAlarm$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Result.kt:Result.Companion$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Settings.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:alarmContainer.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:resetAlarmAfterBoot.kt:ResetAlarmAfterBoot$_: Exception</ID>
+    <ID>TooManyFunctions:AlarmContainerViewModel.kt:AlarmContainerViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:AlarmDao.kt:AlarmDao</ID>
+    <ID>TooManyFunctions:AlarmPickerViewModel.kt:AlarmPickerViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:AlarmsController.kt:AlarmsController</ID>
+    <ID>TooManyFunctions:OnboardingViewModel.kt:OnboardingViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:OnboardingViewModel2.kt:OnboardingViewModel2 : ViewModel</ID>
+    <ID>TooManyFunctions:OnboardingViewModel3.kt:OnboardingViewModel3 : ViewModel</ID>
+    <ID>TooManyFunctions:OnboardingViewModel4.kt:OnboardingViewModel4 : ViewModel</ID>
+    <ID>TooManyFunctions:PixelLockScreenPreviewScreen.kt:com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.components.PixelLockScreenPreviewScreen.kt</ID>
+    <ID>TooManyFunctions:TimePickerGemini.kt:com.coolApps.MultipleAlarmClock.presentation.picker.TimePickerGemini.kt</ID>
+    <ID>TrailingWhitespace:OnboardingPaywallScreen.kt:com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingPaywallScreen.kt</ID>
+    <ID>TrailingWhitespace:PaywallEvent.kt:com.coolApps.MultipleAlarmClock.data.paywall.PaywallEvent.kt</ID>
+    <ID>TrailingWhitespace:PermissionScreen.kt:com.coolApps.MultipleAlarmClock.presentation.onboarding.components.PermissionScreen.kt</ID>
+    <ID>TrailingWhitespace:PlayAlarm.kt:com.coolApps.MultipleAlarmClock.receiver.PlayAlarm.kt</ID>
+    <ID>TrailingWhitespace:ProblemScreen.kt:com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ProblemScreen.kt</ID>
+    <ID>TrailingWhitespace:ScheduledNotificationReceiver.kt:com.coolApps.MultipleAlarmClock.receiver.ScheduledNotificationReceiver.kt</ID>
+    <ID>UnnamedParameterUse:AlarmActivity.kt:coerceIn</ID>
+    <ID>UnnamedParameterUse:AlarmActivity.kt:minOf</ID>
+    <ID>UnnamedParameterUse:AlarmActivity.kt:remember</ID>
+    <ID>UnnamedParameterUse:AlarmContainerViewModel.kt:AlarmContainerViewModel$minOf</ID>
+    <ID>UnnamedParameterUse:AlarmListScreen.kt:maxOf</ID>
+    <ID>UnnamedParameterUse:AlarmPickerScreen.kt:coerceIn</ID>
+    <ID>UnnamedParameterUse:AlarmPickerViewModel.kt:AlarmPickerViewModel$coerceIn</ID>
+    <ID>UnnamedParameterUse:AlarmPickerViewModel.kt:AlarmPickerViewModel$setNewOrUpdateAlarm</ID>
+    <ID>UnnamedParameterUse:AlarmProgressComponenet.kt:LaunchedEffect</ID>
+    <ID>UnnamedParameterUse:AlarmResultScreen.kt:TransformOrigin</ID>
+    <ID>UnnamedParameterUse:AlarmResultScreen.kt:lineTo</ID>
+    <ID>UnnamedParameterUse:AlarmResultScreen.kt:minOf</ID>
+    <ID>UnnamedParameterUse:AlarmResultScreen.kt:moveTo</ID>
+    <ID>UnnamedParameterUse:BannerAdCard.kt:remember</ID>
+    <ID>UnnamedParameterUse:MissionIllustrations.kt:Offset</ID>
+    <ID>UnnamedParameterUse:MissionIllustrations.kt:Pair</ID>
+    <ID>UnnamedParameterUse:MissionIllustrations.kt:Size</ID>
+    <ID>UnnamedParameterUse:MissionIllustrations.kt:coerceIn</ID>
+    <ID>UnnamedParameterUse:MissionIllustrations.kt:hypot</ID>
+    <ID>UnnamedParameterUse:MissionIllustrations.kt:lineTo</ID>
+    <ID>UnnamedParameterUse:MissionIllustrations.kt:moveTo</ID>
+    <ID>UnnamedParameterUse:MissionIllustrations.kt:quadraticTo</ID>
+    <ID>UnnamedParameterUse:NotificationDisplay.kt:NotificationHandler$nextInt</ID>
+    <ID>UnnamedParameterUse:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Evening$OfflineNotificationContent</ID>
+    <ID>UnnamedParameterUse:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Morning$OfflineNotificationContent</ID>
+    <ID>UnnamedParameterUse:OfflinePushNotification.kt:OfflineNotificationTimeSlot.Night$OfflineNotificationContent</ID>
+    <ID>UnnamedParameterUse:OnboardingScreen4.kt:LaunchedEffect</ID>
+    <ID>UnnamedParameterUse:OnboardingTimeStepperAlarmScreen.kt:remember</ID>
+    <ID>UnnamedParameterUse:OnboardingViewModel4.kt:OnboardingViewModel4$put</ID>
+    <ID>UnnamedParameterUse:PixelLockScreenPreviewScreen.kt:CubicBezierEasing</ID>
+    <ID>UnnamedParameterUse:PixelLockScreenPreviewScreen.kt:LaunchedEffect</ID>
+    <ID>UnnamedParameterUse:PixelLockScreenPreviewScreen.kt:Size</ID>
+    <ID>UnnamedParameterUse:PixelLockScreenPreviewScreen.kt:coerceIn</ID>
+    <ID>UnnamedParameterUse:PixelLockScreenPreviewScreen.kt:lerp</ID>
+    <ID>UnnamedParameterUse:PixelLockScreenPreviewScreen.kt:minOf</ID>
+    <ID>UnnamedParameterUse:PixelLockScreenPreviewScreen.kt:remember</ID>
+    <ID>UnnamedParameterUse:PlayAlarm.kt:PlayAlarm$coerceIn</ID>
+    <ID>UnnamedParameterUse:RepeatAlarmDemo.kt:CubicBezierEasing</ID>
+    <ID>UnnamedParameterUse:RepeatAlarmDemo.kt:TransformOrigin</ID>
+    <ID>UnnamedParameterUse:RepeatAlarmDemo.kt:coerceIn</ID>
+    <ID>UnnamedParameterUse:RepeatAlarmDemo.kt:lerp</ID>
+    <ID>UnnamedParameterUse:SettingsCard.kt:MultiLine</ID>
+    <ID>UnnamedParameterUse:SettingsCard.kt:coerceIn</ID>
+    <ID>UnnamedParameterUse:SettingsCard.kt:replace</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:ClockDialNode$IntOffset</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:ClockDialNode$atan</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:ClockDialNode$dist</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:ClockDialNode$isMinuteDisabled</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:ClockFaceSizeModifier$layout</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:DpOffset</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:IntOffset</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:LaunchedEffect</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:Offset</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:VisibleModifier$layout</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:atan</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:dist</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:hypot</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:isMinuteDisabled</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:layout</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:place</ID>
+    <ID>UnnamedParameterUse:TimePickerGemini.kt:size</ID>
+    <ID>UnnamedParameterUse:TimeRow.kt:LaunchedEffect</ID>
+    <ID>UnnamedParameterUse:TimeRow.kt:coerceIn</ID>
+    <ID>UnnamedParameterUse:UserProfileScreen.kt:ProfileOption</ID>
+    <ID>UnnamedParameterUse:UserProfileScreen.kt:coerceIn</ID>
+    <ID>UnnamedParameterUse:WakeUpTimeScreen.kt:LaunchedEffect</ID>
+    <ID>UnnamedParameterUse:alarmContainer.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryFullyQualifiedName:AlarmResultScreen.kt:androidx.compose.foundation.layout.PaddingValues(bottom = 100.dp)</ID>
+    <ID>UnnecessaryFullyQualifiedName:PermissionScreen.kt:android.Manifest.permission</ID>
+    <ID>UnnecessaryFullyQualifiedName:UserProfileScreen.kt:androidx.compose.foundation.BorderStroke( 1.dp, colorScheme.outlineVariant )</ID>
+    <ID>UnnecessaryFullyQualifiedName:UserStrugglesScreen.kt:androidx.compose.foundation.BorderStroke( 1.dp, MaterialTheme.colorScheme.outlineVariant )</ID>
+    <ID>UnnecessaryLaunchedEffect:AlarmActivity.kt:AlarmActivity$LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:AlarmFlowScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:AlarmListScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:AlarmMissionListScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:AlarmPickerScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:AlarmProgressComponenet.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:AskForPermission.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:BannerAdCard.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:CreateFirstAlarmScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:HardPaywallScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:InAppFeedBackPrompt.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:OnboardingPaywallScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:OnboardingScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:OnboardingScreen2.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:OnboardingScreen3.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:OnboardingScreen4.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:OnboardingTimeStepperAlarmScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:PermissionScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:PixelLockScreenPreviewScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:SettingsCard.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:TimePickerGemini.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:TimeRow.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:UserProfileScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:UserStrugglesScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:WakeUpTimeScreen.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:navigation.kt:LaunchedEffect</ID>
+    <ID>UnnecessaryLaunchedEffect:reviewAndFeedbackPopUpCard.kt:LaunchedEffect</ID>
+    <ID>UnusedImport:AlarmContainerViewModel.kt:import com.coolApps.MultipleAlarmClock.data.preferences.copy</ID>
+    <ID>UnusedImport:AlarmReceiver.kt:import com.coolApps.MultipleAlarmClock.receiver.AlarmService</ID>
+    <ID>UnusedImport:AlarmRepositoryImpl.kt:import com.coolApps.MultipleAlarmClock.data.repository.AlarmLocalDataSource</ID>
+    <ID>UnusedImport:ErrorHandling.kt:import com.coolApps.MultipleAlarmClock.domain.model.toDebugString</ID>
+    <ID>UnusedImport:HardPaywallScreen.kt:import androidx.compose.foundation.layout.Box</ID>
+    <ID>UnusedImport:NavigationViewModel.kt:import com.coolApps.MultipleAlarmClock.data.preferences.copy</ID>
+    <ID>UnusedImport:OnboardingViewModel.kt:import com.coolApps.MultipleAlarmClock.data.preferences.copy</ID>
+    <ID>UnusedImport:OnboardingViewModel2.kt:import com.coolApps.MultipleAlarmClock.data.preferences.copy</ID>
+    <ID>UnusedImport:OnboardingViewModel3.kt:import com.coolApps.MultipleAlarmClock.data.preferences.copy</ID>
+    <ID>UnusedImport:OnboardingViewModel4.kt:import com.coolApps.MultipleAlarmClock.data.preferences.copy</ID>
+    <ID>UnusedImport:UserProfileScreen.kt:import androidx.compose.material3.MaterialTheme</ID>
+    <ID>UnusedParameter:AlarmsController.kt:AlarmsController$action:String = ALARM_ACTION</ID>
+    <ID>UnusedParameter:FirebaseMessagingService.kt:FirebaseMessagingService$data: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:TimePickerGemini.kt:is24Hour: Boolean</ID>
+    <ID>UnusedPrivateFunction:InAppFeedBackPrompt.kt:@Composable private fun PromptHeroIcon</ID>
+    <ID>UnusedPrivateProperty:AlarmPickerViewModel.kt:AlarmPickerViewModel$val</ID>
+    <ID>UnusedPrivateProperty:AlarmReceiver.kt:AlarmReceiver$private val errorHandler: ErrorHandler</ID>
+    <ID>UnusedPrivateProperty:EngagementWorker.kt:private val Long.hoursToMillis: Long get() = this.hours.inWholeMilliseconds</ID>
+    <ID>UnusedPrivateProperty:SettingsCard.kt:private val SegmentedBottomShape = RoundedCornerShape( topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp )</ID>
+    <ID>UnusedPrivateProperty:SettingsViewModel.kt:SettingsViewModel$val</ID>
+    <ID>UnusedVariable:MainActivity.kt:MainActivity$val splashScreen = installSplashScreen()</ID>
+    <ID>UnusedVariable:PlayAlarm.kt:PlayAlarm$attempt</ID>
+    <ID>UnusedVariable:Settings.kt:val backCorner by animateDpAsState( targetValue = if (isBackPressed) 8.dp else 14.dp, animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(), label = "backCorner" )</ID>
+    <ID>UnusedVariable:Settings.kt:val backScale by animateFloatAsState( targetValue = if (isBackPressed) 0.92f else 1f, animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(), label = "backScale" )</ID>
+    <ID>UnusedVariable:analytics.kt:Analytics$val cooldownDays = getIntFeatureFlag( FeatureFlagKeys.PUSH_NOTIFICATION_COOLDOWN_DAYS )?.toLong() ?: 7L</ID>
+    <ID>UseEmptyCounterpart:AlarmContainerViewModel.kt:AlarmContainerViewModel$mapOf()</ID>
+    <ID>UseOrEmpty:AlarmContainerViewModel.kt:AlarmContainerViewModel$errorCode?.toString() ?: ""</ID>
+    <ID>UseOrEmpty:AlarmContainerViewModel.kt:AlarmContainerViewModel$exception?.cause?.toString() ?: ""</ID>
+    <ID>UseOrEmpty:AlarmContainerViewModel.kt:AlarmContainerViewModel$exception?.message ?: ""</ID>
+    <ID>UseOrEmpty:AlarmContainerViewModel.kt:AlarmContainerViewModel$exception?.stackTraceToString()?.take(2000) ?: ""</ID>
+    <ID>UseOrEmpty:AlarmContainerViewModel.kt:AlarmContainerViewModel$reviewException?.status?.toString() ?: ""</ID>
+    <ID>UseOrEmpty:AlarmContainerViewModel.kt:AlarmContainerViewModel$reviewException?.statusCode?.toString() ?: ""</ID>
+    <ID>UseOrEmpty:AlarmPickerViewModel.kt:AlarmPickerViewModel$current.repeatDays?.toSet() ?: emptySet()</ID>
+    <ID>UseOrEmpty:SettingsCard.kt:uiState.alarmData.repeatDays?.toSet() ?: emptySet()</ID>
+    <ID>UselessCallOnNotNull:TimeRow.kt:errorMessage.orEmpty()</ID>
+    <ID>UtilityClassWithPublicConstructor:BackGroundAutostartPermissionHelper.kt:BackGroundAutostartPermissionHelper</ID>
+    <ID>VarCouldBeVal:AlarmActivity.kt:AlarmActivity$private var wakeLock: PowerManager.WakeLock? = null</ID>
+    <ID>VarCouldBeVal:NotificationDisplay.kt:NotificationHandler$private var notificationManager: NotificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager</ID>
+    <ID>ViewModelForwarding:CreateFirstAlarmScreen.kt:ListAlarmSoundScreen( alarmPickerViewModel, previewingUri = previewing?.soundUri, selectedUri = selected?.soundUri, onBack = { currentStep = CreateFirstAlarmStep.Picker }, onProceed = { sound -&gt; alarmPickerViewModel.onAlarmSoundSelected(sound) }, showTopBar = false, onShowPaywall = onShowPaywall )</ID>
+    <ID>ViewModelForwarding:CreateFirstAlarmScreen.kt:NewAlarmScreen( alarmSetProceed = onAlarmSetProceed, viewModel = alarmPickerViewModel, onNavigateToSoundList = { currentStep = CreateFirstAlarmStep.SoundList }, onNavigateToMissionList = { currentStep = CreateFirstAlarmStep.MissionList }, settingAlarmCancelled = onCancelled, onShowPaywall = onShowPaywall, showTopBar = false, cancelLabel = stringResource(R.string.alarm_picker_previous), )</ID>
+    <ID>ViewModelInjection:OnboardingScreen.kt:val viewModel : OnboardingViewModel = metroViewModel()</ID>
+    <ID>ViewModelInjection:OnboardingScreen2.kt:val viewModel : OnboardingViewModel2 = metroViewModel()</ID>
+    <ID>ViewModelInjection:OnboardingScreen3.kt:val viewModel : OnboardingViewModel3 = metroViewModel()</ID>
+    <ID>ViewModelInjection:OnboardingScreen4.kt:val viewModel: OnboardingViewModel4 = metroViewModel()</ID>
+    <ID>ViewModelInjection:Settings.kt:val settingsViewModel: SettingsViewModel = metroViewModel()</ID>
+    <ID>ViewModelInjection:alarmContainer.kt:val alarmContainerViewModel: AlarmContainerViewModel = metroViewModel()</ID>
+  </CurrentIssues>
+</SmellBaseline>

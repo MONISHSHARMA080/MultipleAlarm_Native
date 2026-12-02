@@ -1,0 +1,1163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.3.3" type="baseline" client="gradle" dependencies="false" name="AGP (9.3.3)" variant="all" version="9.3.3">
+
+    <issue
+        id="EmptySuperCall"
+        message="No need to call `super.onCleared`; the super method is defined to be empty"
+        errorLine1="  super.onCleared()"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/picker/AlarmPickerViewModel.kt"
+            line="590"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="The indentation string here is different from on the previous line (`&quot; &quot;` vs `\t`)"
+        errorLine1="  this.intentReceived = intent"
+        errorLine2="~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="122"
+            column="1"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="121"
+            column="1"
+            message="Previous line indentation here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="The indentation string here is different from on the previous line (`&quot; &quot;` vs `\t`)"
+        errorLine1=" val colorScheme = MaterialTheme.colorScheme"
+        errorLine2="~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="249"
+            column="1"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="248"
+            column="1"
+            message="Previous line indentation here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="The indentation string here is different from on the previous line (`&quot; &quot;` vs `\t`)"
+        errorLine1="   val textMeasurer = rememberTextMeasurer()"
+        errorLine2="~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="335"
+            column="1"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="334"
+            column="1"
+            message="Previous line indentation here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="The indentation string here is different from on the previous line (`&quot; &quot;` vs `\t`)"
+        errorLine1="      Box(modifier = Modifier.weight(1f).fillMaxWidth()) {"
+        errorLine2="~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="423"
+            column="1"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="421"
+            column="1"
+            message="Previous line indentation here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="Suspicious indentation: This is indented but is not continuing the previous expression (`val scope = Coroutin`...)"
+        errorLine1="        logD(&quot;onReceive: intent action = ${intent.action}&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/receiver/AlarmReceiver.kt"
+            line="37"
+            column="9"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/receiver/AlarmReceiver.kt"
+            line="36"
+            column="3"
+            message="Previous statement here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="The indentation string here is different from on the previous line (`&quot; &quot;` vs `\t`)"
+        errorLine1="  ServiceCompat.startForeground(this, alarmIntentData.alarmIdInDb, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)"
+        errorLine2="~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/receiver/AlarmService.kt"
+            line="96"
+            column="1"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/receiver/AlarmService.kt"
+            line="94"
+            column="1"
+            message="Previous line indentation here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="The indentation string here is different from on the previous line (`&quot; &quot;` vs `\t`)"
+        errorLine1="  logD(&quot;the alarm action in the service is ${intent.action} and he hashMap size is ${intentHashMap.size}&quot;)"
+        errorLine2="~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/receiver/AlarmService.kt"
+            line="129"
+            column="1"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/receiver/AlarmService.kt"
+            line="128"
+            column="1"
+            message="Previous line indentation here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="Suspicious indentation: This is indented but is not continuing the previous expression (`val view = LocalView`...)"
+        errorLine1="    Surface("
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/onboarding/components/PermissionScreen.kt"
+            line="334"
+            column="5"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/onboarding/components/PermissionScreen.kt"
+            line="333"
+            column="2"
+            message="Previous statement here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="The indentation string here is different from on the previous line (`&quot; &quot;` vs `\t`)"
+        errorLine1=" moveSelector(x, y, maxDist, center)"
+        errorLine2="~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/picker/TimePickerGemini.kt"
+            line="556"
+            column="1"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/picker/TimePickerGemini.kt"
+            line="532"
+            column="1"
+            message="Previous line indentation here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="The indentation string here is different from on the previous line (`&quot; &quot;` vs `\t`)"
+        errorLine1=" val amDisabled = false"
+        errorLine2="~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/picker/TimePickerGemini.kt"
+            line="1027"
+            column="1"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/picker/TimePickerGemini.kt"
+            line="1024"
+            column="1"
+            message="Previous line indentation here"/>
+    </issue>
+
+    <issue
+        id="SuspiciousIndentation"
+        message="The indentation string here is different from on the previous line (`&quot; &quot;` vs `\t`)"
+        errorLine1="      if (selection == TimePickerSelectionMode.Hour) {"
+        errorLine2="~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/picker/TimePickerGemini.kt"
+            line="1290"
+            column="1"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/picker/TimePickerGemini.kt"
+            line="1288"
+            column="1"
+            message="Previous line indentation here"/>
+    </issue>
+
+    <issue
+        id="BatteryLife"
+        message="Use of `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` violates the Play Store Content Policy regarding acceptable use cases, as described in https://developer.android.com/training/monitoring-device-state/doze-standby.html"
+        errorLine1="                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/util/BackGroundAutostartPermissionHelper.kt"
+            line="83"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="VectorRaster"
+        message="Limit vector icons sizes to 200×200 to keep icon drawing fast; see https://developer.android.com/studio/write/vector-asset-studio#when for more"
+        errorLine1="    android:width=&quot;288dp&quot;"
+        errorLine2="                   ~~~~~">
+        <location
+            file="src/main/res/drawable/ic_splash_logo.xml"
+            line="2"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of Gradle than 9.8.0 is available: 9.9.3"
+        errorLine1="distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.0-bin.zip"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/wrapper/gradle-wrapper.properties"
+            line="3"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of com.android.application than 9.3.3 is available: 9.5.3"
+        errorLine1="agp = &quot;9.3.3&quot;"
+        errorLine2="      ~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="3"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="AndroidGradlePluginVersion"
+        message="A newer version of com.android.test than 9.3.3 is available: 9.5.3"
+        errorLine1="agp = &quot;9.3.3&quot;"
+        errorLine2="      ~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="3"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.posthog.android than 1.8.1 is available: 1.9.0"
+        errorLine1="    id(&quot;com.posthog.android&quot;) version &quot;1.8.1&quot;"
+        errorLine2="                                      ~~~~~~~">
+        <location
+            file="build.gradle.kts"
+            line="9"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.revenuecat.purchases:purchases than 11.4.3 is available: 11.5.0"
+        errorLine1="purchases = &quot;11.4.3&quot;"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="23"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.revenuecat.purchases:purchases-admob-next-gen than 11.4.3 is available: 11.5.0"
+        errorLine1="purchases = &quot;11.4.3&quot;"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="23"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.revenuecat.purchases:purchases-ui than 11.4.3 is available: 11.5.0"
+        errorLine1="purchasesUi = &quot;11.4.3&quot;"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="24"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of io.mockk:mockk than 1.14.12 is available: 1.14.13"
+        errorLine1="mockk = &quot;1.14.12&quot;"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="59"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NewerVersionAvailable"
+        message="A newer version of com.posthog:posthog-android than 3.72.8 is available: 4.2.3"
+        errorLine1="posthog-android = { module = &quot;com.posthog:posthog-android&quot;, version = &quot;3.72.8&quot; }"
+        errorLine2="                                                                      ~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="106"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="SimilarGradleDependency"
+        message="There are multiple dependencies androidx.test.uiautomator:uiautomator but with different version"
+        errorLine1="androidx-uiautomator-v240alpha05 = { module = &quot;androidx.test.uiautomator:uiautomator&quot;, version.ref = &quot;uiautomatorVersion&quot; }"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="81"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="SimilarGradleDependency"
+        message="There are multiple dependencies androidx.core:core-ktx but with different version"
+        errorLine1="androidx-core-ktx = { group = &quot;androidx.core&quot;, name = &quot;core-ktx&quot;, version.ref = &quot;coreKtx&quot; }"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="89"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="SimilarGradleDependency"
+        message="There are multiple dependencies androidx.test.uiautomator:uiautomator but with different version"
+        errorLine1="androidx-uiautomator = { group = &quot;androidx.test.uiautomator&quot;, name = &quot;uiautomator&quot;, version.ref = &quot;uiautomator&quot; }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="116"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="SimilarGradleDependency"
+        message="There are multiple dependencies androidx.core:core-ktx but with different version"
+        errorLine1="core-ktx = { group = &quot;androidx.core&quot;, name = &quot;core-ktx&quot;, version.ref = &quot;coreKtxVersion&quot; }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="119"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="SimilarGradleDependency"
+        message="There are multiple dependencies androidx.compose.ui:ui but with different version"
+        errorLine1="androidx-compose-ui = { group = &quot;androidx.compose.ui&quot;, name = &quot;ui&quot;, version.ref = &quot;ui&quot; }"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="125"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="SimilarGradleDependency"
+        message="There are multiple dependencies androidx.compose.ui:ui but with different version"
+        errorLine1="ui = { group = &quot;androidx.compose.ui&quot;, name = &quot;ui&quot;, version.ref = &quot;uiVersion&quot; }"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="$HOME/MONISHSHARMA080/MultipleAlarm_Native/gradle/libs.versions.toml"
+            line="141"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        message="Modifier parameter should be the first optional parameter"
+        errorLine1=" modifier: Modifier = Modifier,"
+        errorLine2=" ~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/onboarding/components/RepeatAlarmDemo.kt"
+            line="137"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;out&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;in_app_review_star_description&quot;>%1$d out of 5 stars&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="122"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;minutes&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;onboarding_result_every_min&quot;>Every %1$d minutes&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="239"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;more&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;onboarding_result_show_more&quot;>Show %1$d more&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="240"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;more&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;onboarding_result_more_notifications&quot;>%1$d more notifications&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="242"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;alarms&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;paywall_demo_every_min&quot;>Every 1 min · %1$d alarms&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="258"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;alarms&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;onboarding_v4_preview_every_min&quot;>Every %1$d min · %2$d alarms&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="337"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component com.coolApps.MultipleAlarmClock.presentation.trigger.AlarmActivity. You could either make the component com.coolApps.MultipleAlarmClock.presentation.trigger.AlarmActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        errorLine1="    override fun onNewIntent(intent: Intent) {"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="179"
+            column="30"/>
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="189"
+            column="3"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="Wakelock"
+        message="Wakelocks should be released in `onPause`, not `onDestroy`"
+        errorLine1="                        it.release()"
+        errorLine2="                        ~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/trigger/AlarmActivity.kt"
+            line="198"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 33. Merge all the resources in this folder into `mipmap-anydpi`.">
+        <location
+            file="src/main/res/mipmap-anydpi-v26"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="This folder configuration (`v31`) is unnecessary; `minSdkVersion` is 33. Merge all the resources in this folder into `values-night`.">
+        <location
+            file="src/main/res/values-night-v31"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        message="This folder configuration (`v31`) is unnecessary; `minSdkVersion` is 33. Merge all the resources in this folder into `values`.">
+        <location
+            file="src/main/res/values-v31"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.purple_200` appears to be unused"
+        errorLine1="    &lt;color name=&quot;purple_200&quot;>#FFBB86FC&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="3"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.purple_500` appears to be unused"
+        errorLine1="    &lt;color name=&quot;purple_500&quot;>#FF6200EE&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="4"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.purple_700` appears to be unused"
+        errorLine1="    &lt;color name=&quot;purple_700&quot;>#FF3700B3&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="5"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.teal_200` appears to be unused"
+        errorLine1="    &lt;color name=&quot;teal_200&quot;>#FF03DAC5&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="6"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.teal_700` appears to be unused"
+        errorLine1="    &lt;color name=&quot;teal_700&quot;>#FF018786&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="7"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.black` appears to be unused"
+        errorLine1="    &lt;color name=&quot;black&quot;>#FF000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="8"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.white` appears to be unused"
+        errorLine1="    &lt;color name=&quot;white&quot;>#FFFFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="9"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.splash_icon_background` appears to be unused"
+        errorLine1="    &lt;color name=&quot;splash_icon_background&quot;>#00000000&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="11"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.splash_clock_rim` appears to be unused"
+        errorLine1="    &lt;color name=&quot;splash_clock_rim&quot;>#FF212121&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="13"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.splash_clock_face` appears to be unused"
+        errorLine1="    &lt;color name=&quot;splash_clock_face&quot;>#FF141414&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="14"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.splash_clock_hands` appears to be unused"
+        errorLine1="    &lt;color name=&quot;splash_clock_hands&quot;>#FFFFFFFF&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="15"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.splash_clock_pivot_rim` appears to be unused"
+        errorLine1="    &lt;color name=&quot;splash_clock_pivot_rim&quot;>#FF8E8E93&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="16"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.splash_clock_pivot_core` appears to be unused"
+        errorLine1="    &lt;color name=&quot;splash_clock_pivot_core&quot;>#FF1C1C1E&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/colors.xml"
+            line="17"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.ic_splash_logo` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_splash_logo.xml"
+            line="1"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.msg_copied_clipboard` appears to be unused"
+        errorLine1="    &lt;string name=&quot;msg_copied_clipboard&quot;>Message copied to clipboard&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="4"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.msg_not_present` appears to be unused"
+        errorLine1="    &lt;string name=&quot;msg_not_present&quot;>Alarm message not present&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="5"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.clip_data_label` appears to be unused"
+        errorLine1="    &lt;string name=&quot;clip_data_label&quot;>alarm message&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="15"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_error_frequency_range` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_error_frequency_range&quot;>Enter a value between 1 and 700 minutes&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="20"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_error_date_mismatch` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_error_date_mismatch&quot;>Start and end times must be on the same day&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="21"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_error_past_date` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_error_past_date&quot;>Date value must be today or in the future.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="22"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_error_no_changes` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_error_no_changes&quot;>No changes made. Change something to update the alarm.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="23"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_picker_frequency_preview` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_picker_frequency_preview&quot;>alarm will ring on &lt;xliff:g id=&quot;days&quot;>%1$s&lt;/xliff:g>&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="26"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.permission_dialog_description` appears to be unused"
+        errorLine1="    &lt;string name=&quot;permission_dialog_description&quot;>To ensure your alarm works, the following permissions are needed:&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="30"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.permission_dialog_autostart_advisory` appears to be unused"
+        errorLine1="    &lt;string name=&quot;permission_dialog_autostart_advisory&quot;>Autostart is advisory. Your alarm will still work, but may not survive a reboot on Xiaomi devices.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="31"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_picker_title_set` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_picker_title_set&quot;>New alarm&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="39"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_picker_title_edit` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_picker_title_edit&quot;>Edit alarm&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="40"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_picker_btn_change` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_picker_btn_change&quot;>Change something&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="43"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_picker_repeat_days` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_picker_repeat_days&quot;>Repeat&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="47"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_picker_alarm_volume_system` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_picker_alarm_volume_system&quot;>Play alarm at custom volume regardless of the system volume&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="53"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.alarm_picker_alarm_volume_value` appears to be unused"
+        errorLine1="    &lt;string name=&quot;alarm_picker_alarm_volume_value&quot;>alarm will ring at %1$d%%. click x to cancel&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="54"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.permission_grant_permissions` appears to be unused"
+        errorLine1="    &lt;string name=&quot;permission_grant_permissions&quot;>Grant permissions&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="70"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.settings_back_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;settings_back_desc&quot;>Back&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="81"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.perm_xiaomi_title` appears to be unused"
+        errorLine1="    &lt;string name=&quot;perm_xiaomi_title&quot;>Autostart (Xiaomi)&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="102"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.perm_xiaomi_rationale` appears to be unused"
+        errorLine1="    &lt;string name=&quot;perm_xiaomi_rationale&quot;>Xiaomi devices require Autostart to schedule alarms; without this, the app will not function properly&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="103"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.Sound_screen_Random_sound_choosen` appears to be unused"
+        errorLine1="    &lt;string name=&quot;Sound_screen_Random_sound_choosen&quot;>Plays a different sound for each alarm.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="130"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.error_title_internal` appears to be unused"
+        errorLine1="    &lt;string name=&quot;error_title_internal&quot;>Error&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="165"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.error_alarm_not_found` appears to be unused"
+        errorLine1="    &lt;string name=&quot;error_alarm_not_found&quot;>The alarm was not found.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="170"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.error_internal` appears to be unused"
+        errorLine1="    &lt;string name=&quot;error_internal&quot;>An internal error occurred. Please try again.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="172"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.error_invalid_settings` appears to be unused"
+        errorLine1="    &lt;string name=&quot;error_invalid_settings&quot;>The alarm settings are invalid.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="173"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_problem_btn_set` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_problem_btn_set&quot;>Set my own&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="202"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_problem_btn_fix` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_problem_btn_fix&quot;>Fix this&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="203"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_create_alarm_step_flexible_title` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_create_alarm_step_flexible_title&quot;>Full flexibility&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="223"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_create_alarm_step_flexible_desc` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_create_alarm_step_flexible_desc&quot;>you could change this later.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="224"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_create_alarm_btn_continue` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_create_alarm_btn_continue&quot;>Get started&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="225"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_create_alarm_opal_step_1` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_create_alarm_opal_step_1&quot;>let\&apos;s create your first alarm&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="228"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_create_alarm_opal_step_2` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_create_alarm_opal_step_2&quot;>select when do you wake up, and when do you want the alarm to stop , we\&apos;ll send you an aalrm every some min of your choosing&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="229"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_result_finish` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_result_finish&quot;>Finish&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="232"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_result_done` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_result_done&quot;>Done&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="233"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_result_scheduled_subtitle` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_result_scheduled_subtitle&quot;>Your alarm is scheduled.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="236"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_result_notifications_on` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_result_notifications_on&quot;>You\&apos;ll receive notifications at&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="238"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_result_more_notifications` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_result_more_notifications&quot;>%1$d more notifications&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="242"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_result_time_range` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_result_time_range&quot;>%1$s - %2$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="243"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.onboarding_result_time_range_arrow` appears to be unused"
+        errorLine1="    &lt;string name=&quot;onboarding_result_time_range_arrow&quot;>%1$s → %2$s&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="244"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.paywall_demo_repeat_badge` appears to be unused"
+        errorLine1="    &lt;string name=&quot;paywall_demo_repeat_badge&quot;>Repeat alarm&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="257"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        errorLine1="    .offset(y = (-progress * 3f).dp)"
+        errorLine2="     ~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/picker/missions/MissionIllustrations.kt"
+            line="367"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        errorLine1="    .offset(y = (progress * 3f).dp)"
+        errorLine2="     ~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/presentation/picker/missions/MissionIllustrations.kt"
+            line="386"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                    intent.data = Uri.parse(&quot;package:${context.packageName}&quot;)"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/util/BackGroundAutostartPermissionHelper.kt"
+            line="65"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                    intent.data = Uri.parse(&quot;package:${context.packageName}&quot;)"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/util/BackGroundAutostartPermissionHelper.kt"
+            line="65"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                    data = Uri.parse(&quot;package:${context.packageName}&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/util/BackGroundAutostartPermissionHelper.kt"
+            line="84"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        message="Use the KTX extension function `String.toUri` instead?"
+        errorLine1="                    data = Uri.parse(&quot;package:${context.packageName}&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/coolApps/MultipleAlarmClock/util/BackGroundAutostartPermissionHelper.kt"
+            line="84"
+            column="28"/>
+    </issue>
+
+</issues>

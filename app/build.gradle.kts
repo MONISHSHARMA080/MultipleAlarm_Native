@@ -12,6 +12,7 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.serialization)
 	id("com.google.protobuf") version "0.10.1"
     alias(libs.plugins.metro)
+	alias(libs.plugins.detekt)
 	id("androidx.room3")
 //	id("com.android.application")
 	id("com.google.gms.google-services")
@@ -170,7 +171,60 @@ fun Project.configureAndroid() {
 
             }
         }
+        lint {
+            lintConfig = file("lint.xml")
+            baseline = file("lint-baseline.xml")
+            abortOnError = true
+            checkReleaseBuilds = true
+            explainIssues = true
+        }
     }
+}
+
+detekt {
+	buildUponDefaultConfig = true
+	parallel = true
+	config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+	baseline = rootProject.file("config/detekt/baseline.xml")
+	basePath.set(rootDir)
+}
+
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
+	jvmTarget.set("21")
+	baseline.set(rootProject.file("config/detekt/baseline.xml"))
+	exclude("**/generated/**", "**/build/**")
+	reports {
+		checkstyle.required.set(true)
+		html.required.set(true)
+		sarif.required.set(true)
+		markdown.required.set(true)
+	}
+}
+
+tasks.withType<dev.detekt.gradle.DetektCreateBaselineTask>().configureEach {
+	jvmTarget.set("21")
+	baseline.set(rootProject.file("config/detekt/baseline.xml"))
+	exclude("**/generated/**", "**/build/**")
+}
+
+tasks.matching { it.name == "detektDebug" || it.name == "detektBaselineDebug" }.configureEach {
+	dependsOn("kspDebugKotlin", "generateDebugProto", "generateDebugBuildConfig")
+}
+
+tasks.matching { it.name == "detektRelease" || it.name == "detektBaselineRelease" }.configureEach {
+	dependsOn("kspReleaseKotlin", "generateReleaseProto", "generateReleaseBuildConfig")
+}
+
+tasks.matching { it.name == "assembleDebug" }.configureEach {
+	dependsOn("detektDebug")
+}
+
+tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
+	dependsOn("detektRelease")
+}
+
+tasks.matching { it.name == "check" }.configureEach {
+	dependsOn("detektDebug")
 }
 
 room3 {
@@ -290,4 +344,5 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
     androidTestImplementation(libs.androidx.uiautomator.v240alpha05)
+    detektPlugins(libs.compose.rules.detekt)
 }

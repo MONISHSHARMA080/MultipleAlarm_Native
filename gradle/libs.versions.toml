@@ -62,8 +62,11 @@ animation = "1.13.0"
 runtime = "1.13.0"
 foundation = "1.13.0"
 uiVersion = "1.13.0"
+detekt = "2.0.0-alpha.7"
+composeRules = "0.6.10"
 
 [libraries]
+compose-rules-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "composeRules" }
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "uiTestJunit4" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
@@ -145,3 +148,4 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 android-test = { id = "com.android.test", version.ref = "agp" }
 baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
 metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }

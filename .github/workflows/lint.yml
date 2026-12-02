@@ -1,0 +1,73 @@
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Detekt & Android Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'jetbrains'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run Detekt and Android Lint
+        run: ./gradlew lintCheck --stacktrace
+
+      - name: Annotate Detekt findings on PR
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          report = "app/build/reports/detekt/debug.xml"
+          if not os.path.exists(report):
+              raise SystemExit(0)
+          tree = ET.parse(report)
+          for file_el in tree.getroot().findall("file"):
+              path = file_el.attrib.get("name", "")
+              if os.path.isabs(path):
+                  path = os.path.relpath(path, os.getcwd())
+              for err in file_el.findall("error"):
+                  line = err.attrib.get("line", "1")
+                  col = err.attrib.get("column", "1")
+                  rule = err.attrib.get("source", "detekt").removeprefix("detekt.")
+                  msg = err.attrib.get("message", "").replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                  print(f"::error file={path},line={line},col={col},title=Detekt ({rule})::{msg}")
+          PY
+
+      - name: Publish Detekt Markdown summary
+        if: always()
+        run: |
+          if [ -f app/build/reports/detekt/debug.md ]; then
+            cat app/build/reports/detekt/debug.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Lint Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: |
+            app/build/reports/detekt/
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.sarif
+          if-no-files-found: ignore
+          retention-days: 14
