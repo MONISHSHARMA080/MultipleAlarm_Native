@@ -1,6 +1,5 @@
 package com.coolApps.MultipleAlarmClock.presentation.picker
 
-import android.app.AlarmManager
 import android.content.Context
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
@@ -10,7 +9,9 @@ import com.coolApps.MultipleAlarmClock.data.billing.EntitlementManager
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
 import com.coolApps.MultipleAlarmClock.data.repository.AlarmSoundRepository
 import com.coolApps.MultipleAlarmClock.di.TestAlarmApp
-import com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController
+import com.coolApps.MultipleAlarmClock.data.model.AlarmSound
+import com.coolApps.MultipleAlarmClock.domain.usecase.DeleteAlarmUseCase
+import com.coolApps.MultipleAlarmClock.domain.usecase.StartAlarmSeriesUseCase
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.FeatureFlagsData
 import com.google.common.truth.Truth.assertThat
@@ -68,9 +69,8 @@ class AlarmPickerViewModelFlagsTest {
 			every { captureEvent(any(), any()) } just Runs
 			every { screen(any(), any()) } just Runs
 		}
-		val alarmsController: AlarmsController = mockk {
-			every { getTimeInHumanReadableFormatProtectFrom0Included(any()) } returns "12:00"
-		}
+		val startAlarmSeries: StartAlarmSeriesUseCase = mockk(relaxed = true)
+		val deleteAlarm: DeleteAlarmUseCase = mockk(relaxed = true)
 		val entitlementManager: EntitlementManager = mockk {
 			every { isPremium } returns premium
 		}
@@ -82,8 +82,8 @@ class AlarmPickerViewModelFlagsTest {
 		}
 		val viewModel = AlarmPickerViewModel(
 			analytics = analytics,
-			alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager,
-			alarmsController = alarmsController,
+			startAlarmSeries = startAlarmSeries,
+			deleteAlarm = deleteAlarm,
 			entitlementManager = entitlementManager,
 			adManager = adManager,
 			errorHandler = mockk(),

@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import com.coolApps.MultipleAlarmClock.data.background.EngagementScheduler
 import com.coolApps.MultipleAlarmClock.presentation.navigation.NavigationStack
 import com.coolApps.MultipleAlarmClock.presentation.navigation.NavigationViewModel
@@ -24,8 +25,6 @@ import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.android.ActivityKey
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Inject
@@ -38,14 +37,13 @@ class MainActivity(
 ) : ComponentActivity() {
 
 	private val navViewModel: NavigationViewModel by viewModels { metroViewModelFactory }
-	private val coroutineScope = CoroutineScope(Dispatchers.Main)
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		val splashScreen = installSplashScreen()
 		super.onCreate(savedInstanceState)
 		val deepLinkScreen: Screen? = parseDeepLinkIntent(intent)
 
-		coroutineScope.launch(Dispatchers.Main) {
+		lifecycleScope.launch {
 			notificationHandler.createNotificationChannels()
 			EngagementScheduler.ensureScheduled(this@MainActivity, analytics.getEngagementConfig())
 		}
@@ -82,9 +80,6 @@ class MainActivity(
 		logD("Deep link is data:$data and intent.data:${intent.data} intent.action: ${intent.action} and intent:$intent")
 		return when (data.scheme) {
 			"alarmapp" if data.host == "home" -> Screen.AlarmContainer
-			"alarmapp" if data.host == "settings" -> Screen.SettingsScreen
-			"alarmapp" if data.host == "create" -> Screen.AlarmCreateRoute
-			"alarmapp" if data.host == "onboarding" -> Screen.OnboardingScreen
 			"alarmapp" if data.host == "settings" -> Screen.SettingsScreen
 			"alarmapp" if data.host == "create" -> Screen.AlarmCreateRoute
 			"alarmapp" if data.host == "onboarding" -> Screen.OnboardingScreen

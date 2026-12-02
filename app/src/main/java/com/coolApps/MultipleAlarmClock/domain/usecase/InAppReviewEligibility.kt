@@ -1,9 +1,9 @@
 package com.coolApps.MultipleAlarmClock.domain.usecase
 
 import com.coolApps.MultipleAlarmClock.util.FeatureFlagsData
+import dev.zacsweers.metro.Inject
 
-
-// we could unit test this, as this is imp
+@Inject
 class InAppReviewEligibilityChecker {
 	fun evaluate(
 			nowEpochMs: Long = System.currentTimeMillis(),
@@ -19,7 +19,6 @@ class InAppReviewEligibilityChecker {
 			)
 		}
 
-		// this should not happen as we are initialising it
 		if (installEpochTimeMs <= 0L) {
 			return Result.NotEligible(Reason.INSTALL_DATE_UNKNOWN)
 		}

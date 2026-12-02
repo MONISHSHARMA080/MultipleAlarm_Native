@@ -14,7 +14,8 @@ import com.coolApps.MultipleAlarmClock.data.preferences.Settings
 import com.coolApps.MultipleAlarmClock.data.preferences.SettingsSerializer
 import com.coolApps.MultipleAlarmClock.data.repository.AlarmRepositoryImpl
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
-import com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController
+import com.coolApps.MultipleAlarmClock.domain.usecase.RescheduleAlarmUseCase
+import com.coolApps.MultipleAlarmClock.domain.usecase.StartAlarmSeriesUseCase
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
@@ -24,6 +25,8 @@ import dev.zacsweers.metrox.android.MetroAppComponentProviders
 import dev.zacsweers.metrox.android.MetroApplication
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 
@@ -32,7 +35,8 @@ import kotlinx.coroutines.test.TestDispatcher
 	excludes = [StorageModule::class, DispatcherModule::class, AlarmRepositoryImpl::class],
 )
 interface TestAppGraph : MetroAppComponentProviders, ViewModelGraph {
-	val alarmsController: AlarmsController
+	val startAlarmSeriesUseCase: StartAlarmSeriesUseCase
+	val rescheduleAlarmUseCase: RescheduleAlarmUseCase
 
 	@Provides
 	@SingleIn(AppScope::class)
@@ -54,6 +58,19 @@ interface TestAppGraph : MetroAppComponentProviders, ViewModelGraph {
 			produceFile = { context.dataStoreFile("test_user_settings.pb") },
 			corruptionHandler = ReplaceFileCorruptionHandler { Settings.getDefaultInstance() },
 		)
+
+	@Provides
+	@DefaultDispatcher
+	fun provideDefaultDispatcher(
+		@IoDispatcher testDispatcher: CoroutineDispatcher,
+	): CoroutineDispatcher = testDispatcher
+
+	@Provides
+	@SingleIn(AppScope::class)
+	@ApplicationScope
+	fun provideApplicationScope(
+		@IoDispatcher testDispatcher: CoroutineDispatcher,
+	): CoroutineScope = CoroutineScope(SupervisorJob() + testDispatcher)
 
 	@DependencyGraph.Factory
 	fun interface Factory {

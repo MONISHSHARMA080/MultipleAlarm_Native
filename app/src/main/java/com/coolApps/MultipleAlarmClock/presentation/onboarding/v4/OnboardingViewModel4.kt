@@ -1,9 +1,7 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.v4
 
-import android.app.AlarmManager
 import android.content.Context
 import android.util.Log
-import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
@@ -11,30 +9,26 @@ import com.coolApps.MultipleAlarmClock.data.paywall.OfferingState
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallEvent
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
 import com.coolApps.MultipleAlarmClock.data.preferences.OnboardingFlow
-import com.coolApps.MultipleAlarmClock.data.preferences.Settings
-import com.coolApps.MultipleAlarmClock.data.preferences.copy
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
-import com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController
+import com.coolApps.MultipleAlarmClock.domain.repository.BillingRepository
+import com.coolApps.MultipleAlarmClock.domain.repository.UserPreferencesRepository
+import com.coolApps.MultipleAlarmClock.domain.usecase.CancelAlarmUseCase
+import com.coolApps.MultipleAlarmClock.domain.usecase.RescheduleAlarmUseCase
 import com.coolApps.MultipleAlarmClock.presentation.picker.AlarmEditorMode
 import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionUtils
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.TrialReminderScheduler
-import com.revenuecat.purchases.Purchases
-import com.revenuecat.purchases.PurchasesException
-import com.revenuecat.purchases.awaitOfferings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import com.coolApps.MultipleAlarmClock.di.ApplicationContext
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.Dispatchers
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -50,9 +44,10 @@ import java.time.ZoneId
 class OnboardingViewModel4(
 	val analytics: Analytics,
 	alarmRepository: AlarmRepository,
-	private val settingsDataStore: DataStore<Settings>,
-	private val alarmsController: AlarmsController,
-	private val alarmManager: AlarmManager,
+	private val userPreferencesRepository: UserPreferencesRepository,
+	private val billingRepository: BillingRepository,
+	private val cancelAlarm: CancelAlarmUseCase,
+	private val rescheduleAlarm: RescheduleAlarmUseCase,
 	@ApplicationContext val context: Context,
 ) : ViewModel() {
 
@@ -79,31 +74,17 @@ class OnboardingViewModel4(
 		viewModelScope.launch {
 			assignOnboardingFlow()
 			refreshPermissions()
-		}
-		viewModelScope.launch(Dispatchers.IO) {
-			fetchOnboardingEndOffering()
+			_onboardingOffering.value = billingRepository.getOfferingForPlacement(
+				PaywallTriggerType.OnboardingEnd.placementId
+			)
 		}
 	}
 
 	private suspend fun assignOnboardingFlow() {
-		val stored = settingsDataStore.data.first().onboardingFlow
+		val stored = userPreferencesRepository.getSettings().onboardingFlow
 		if (stored == OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED) return
 		logD("onboarding flow: assigned $stored")
 		_displayState.update { it.copy(onboardingFlow = stored) }
-	}
-
-	private suspend fun fetchOnboardingEndOffering() {
-		try {
-			val offerings = Purchases.sharedInstance.awaitOfferings()
-			val serving = offerings
-				.getCurrentOfferingForPlacement(PaywallTriggerType.OnboardingEnd.placementId)
-				?: offerings.current
-			logD("Paywall: offering(${PaywallTriggerType.OnboardingEnd.placementId}) = ${serving?.identifier ?: "none"}")
-			_onboardingOffering.value = OfferingState.Loaded(serving)
-		} catch (e: PurchasesException) {
-			logD("Paywall: failed to fetch offerings for ${PaywallTriggerType.OnboardingEnd.placementId}: $e")
-			_onboardingOffering.value = OfferingState.Failed
-		}
 	}
 
 	fun refreshPermissions() {
@@ -241,7 +222,7 @@ class OnboardingViewModel4(
 
 	fun stopAlarm(alarmData: AlarmData) {
 		viewModelScope.launch {
-			alarmsController.cancelAlarmHandler(alarmData, context, alarmManager)
+			cancelAlarm(alarmData)
 		}
 	}
 
@@ -249,27 +230,11 @@ class OnboardingViewModel4(
 		analytics.captureEvent("onboarding_finished", emptyMap())
 		viewModelScope.launch {
 			if (restoreAlarm != null) {
-				// Re-schedule before flipping isFirstLaunch so navigation pop cannot cancel ViewModelScope mid-save.
 				withContext(NonCancellable) {
-					alarmsController.resetAlarmsHandler(
-						alarmData = restoreAlarm,
-						alarmManager = alarmManager,
-						activityContext = context,
-					)
+					rescheduleAlarm(restoreAlarm)
 				}
 			}
-			settingsDataStore.updateData { data ->
-				if (data.installEpochTimeMs == 0L) {
-					data.copy {
-						isFirstLaunch = false
-						installEpochTimeMs = System.currentTimeMillis()
-					}
-				} else {
-					data.copy {
-						isFirstLaunch = false
-					}
-				}
-			}
+			userPreferencesRepository.markOnboardingFinished(System.currentTimeMillis())
 		}
 	}
 

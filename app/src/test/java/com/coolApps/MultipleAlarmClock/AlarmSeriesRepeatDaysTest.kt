@@ -10,7 +10,8 @@ import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.local.RepeatDays
 import com.coolApps.MultipleAlarmClock.di.TestAlarmApp
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
-import com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController
+import com.coolApps.MultipleAlarmClock.domain.usecase.RescheduleAlarmUseCase
+import com.coolApps.MultipleAlarmClock.domain.usecase.StartAlarmSeriesUseCase
 import com.coolApps.MultipleAlarmClock.util.Result
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.TestDispatcher
@@ -39,7 +40,8 @@ class AlarmSeriesRepeatDaysTest {
 
 	private lateinit var testDispatcher: TestDispatcher
 
-	lateinit var controller: AlarmsController
+	lateinit var startAlarmSeries: StartAlarmSeriesUseCase
+	lateinit var rescheduleAlarm: RescheduleAlarmUseCase
 
 	private lateinit var context: Context
 	private lateinit var alarmManager: AlarmManager
@@ -54,7 +56,8 @@ class AlarmSeriesRepeatDaysTest {
 		context = app
 		fakeAlarmRepository = app.fakeAlarmRepository
 		testDispatcher = app.testDispatcher
-		controller = app.testGraph.alarmsController
+		startAlarmSeries = app.testGraph.startAlarmSeriesUseCase
+		rescheduleAlarm = app.testGraph.rescheduleAlarmUseCase
 		alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 		shadowAlarmManager = shadowOf(alarmManager)
 		ShadowAlarmManager.setAutoSchedule(true)
@@ -159,7 +162,7 @@ class AlarmSeriesRepeatDaysTest {
 	}
 
 	@Test
-	fun `start alarm series form beginning`() = runTest {
+	fun `start alarm series form beginning`() = runTest(testDispatcher) {
 		val repeatDays = generateRandomRepeatDays()
 		val startCal = getNextValidStartCalendar(repeatDays, 17) // 5:00 PM
 		
@@ -184,11 +187,7 @@ class AlarmSeriesRepeatDaysTest {
 		SystemClock.setCurrentTimeMillis(now)
 		logD("test AlarmData:$alarm, expectedAlarms:${expectedAlarmList.size}")
 
-		val result = controller.startAlarmSeriesHandler(
-			alarm = alarm,
-			alarmManager = alarmManager,
-			activityContext = context
-		)
+		val result = startAlarmSeries(alarm)
 		assertThat(result).isInstanceOf(Result.Success::class.java)
 
 		val storedAlarm = fakeAlarmRepository.getAllAlarms().single()
@@ -202,7 +201,7 @@ class AlarmSeriesRepeatDaysTest {
 	}
 	
 	@Test
-	fun `start alarm series form the middle`() = runTest {
+	fun `start alarm series form the middle`() = runTest(testDispatcher) {
 		val repeatDays = generateRandomRepeatDays()
 		val startCal = getNextValidStartCalendar(repeatDays, 5) // 5:00 AM
 
@@ -231,11 +230,7 @@ class AlarmSeriesRepeatDaysTest {
 
 		SystemClock.setCurrentTimeMillis(now)
 
-		val result = controller.startAlarmSeriesHandler(
-			alarm = alarm,
-			alarmManager = alarmManager,
-			activityContext = context,
-			now = nowCalendar
+		val result = startAlarmSeries(alarm, nowEpochMillis = nowCalendar.timeInMillis
 		)
 		assertThat(result).isInstanceOf(Result.Success::class.java)
 
@@ -248,7 +243,7 @@ class AlarmSeriesRepeatDaysTest {
 	}
 
 	@Test
-	fun `resetAlarmsHandler when current time is before alarm series start`() = runTest {
+	fun `resetAlarmsHandler when current time is before alarm series start`() = runTest(testDispatcher) {
 		val repeatDays = generateRandomRepeatDays()
 		val startCal = getNextValidStartCalendar(repeatDays, 10)
 
@@ -270,7 +265,7 @@ class AlarmSeriesRepeatDaysTest {
 		SystemClock.setCurrentTimeMillis(now)
 		val nowCalendar = Calendar.getInstance().apply { timeInMillis = now }
 
-		val result = controller.resetAlarmsHandler(savedAlarm, alarmManager, context, nowCalendar)
+		val result = rescheduleAlarm(savedAlarm, nowEpochMillis = nowCalendar.timeInMillis)
 		assertThat(result).isInstanceOf(Result.Success::class.java)
 
 		val startDate = LocalDate.of(startCal.get(Calendar.YEAR), startCal.get(Calendar.MONTH) + 1, startCal.get(Calendar.DAY_OF_MONTH))
@@ -278,7 +273,7 @@ class AlarmSeriesRepeatDaysTest {
 	}
 
 	@Test
-	fun `resetAlarmsHandler when current time is in the middle of alarm series`() = runTest {
+	fun `resetAlarmsHandler when current time is in the middle of alarm series`() = runTest(testDispatcher) {
 		val repeatDays = generateRandomRepeatDays()
 		val startCal = getNextValidStartCalendar(repeatDays, 10)
 
@@ -303,7 +298,7 @@ class AlarmSeriesRepeatDaysTest {
 		
 		val expectedAlarmList = generateExpectedAlarms(startTime, endTime, frequency, repeatDays, testWeeks, now)
 
-		val result = controller.resetAlarmsHandler(savedAlarm, alarmManager, context, nowCalendar)
+		val result = rescheduleAlarm(savedAlarm, nowEpochMillis = nowCalendar.timeInMillis)
 		assertThat(result).isInstanceOf(Result.Success::class.java)
 
 		val startDate = LocalDate.of(startCal.get(Calendar.YEAR), startCal.get(Calendar.MONTH) + 1, startCal.get(Calendar.DAY_OF_MONTH))
@@ -311,7 +306,7 @@ class AlarmSeriesRepeatDaysTest {
 	}
 
 	@Test
-	fun `resetAlarmsHandler when current time is past the end time`() = runTest {
+	fun `resetAlarmsHandler when current time is past the end time`() = runTest(testDispatcher) {
 		val repeatDays = generateRandomRepeatDays()
 		val startCal = getNextValidStartCalendar(repeatDays, 10)
 
@@ -333,7 +328,7 @@ class AlarmSeriesRepeatDaysTest {
 		SystemClock.setCurrentTimeMillis(now)
 		val nowCalendar = Calendar.getInstance().apply { timeInMillis = now }
 
-		val result = controller.resetAlarmsHandler(savedAlarm, alarmManager, context, nowCalendar)
+		val result = rescheduleAlarm(savedAlarm, nowEpochMillis = nowCalendar.timeInMillis)
 		assertThat(result).isInstanceOf(Result.Success::class.java)
 
 		val startDate = LocalDate.of(startCal.get(Calendar.YEAR), startCal.get(Calendar.MONTH) + 1, startCal.get(Calendar.DAY_OF_MONTH))

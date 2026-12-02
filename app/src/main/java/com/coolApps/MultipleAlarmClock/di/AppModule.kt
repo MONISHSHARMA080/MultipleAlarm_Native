@@ -25,7 +25,9 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.Qualifier
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
@@ -34,6 +36,14 @@ annotation class ApplicationContext
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class IoDispatcher
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class DefaultDispatcher
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ApplicationScope
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -92,4 +102,18 @@ object DispatcherModule {
 	@IoDispatcher
 	fun provideIoDispatcher(): CoroutineDispatcher =
 		Dispatchers.IO
+
+	@Provides
+	@DefaultDispatcher
+	@Suppress("InjectDispatcher")
+	fun provideDefaultDispatcher(): CoroutineDispatcher =
+		Dispatchers.Default
+
+	@Provides
+	@SingleIn(AppScope::class)
+	@ApplicationScope
+	fun provideApplicationScope(
+		@DefaultDispatcher defaultDispatcher: CoroutineDispatcher,
+	): CoroutineScope =
+		CoroutineScope(SupervisorJob() + defaultDispatcher)
 }

@@ -54,7 +54,7 @@ import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable fun NavigationStack(navViewModel: NavigationViewModel, deepLinkScreen: Screen?) {
-	val isFirstLaunch by navViewModel.isFirstLaunch.collectAsStateWithLifecycle()
+	val isFirstLaunch by navViewModel.firstLaunchState.collectAsStateWithLifecycle()
 	val onboardingFlow by navViewModel.onboardingFlow.collectAsStateWithLifecycle()
 	if (isFirstLaunch == null) return
 	if (isFirstLaunch == true && onboardingFlow == OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED) return
