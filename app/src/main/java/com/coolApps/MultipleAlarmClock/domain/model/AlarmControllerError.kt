@@ -1,3 +1,5 @@
+@file:Suppress("OneTopLevelClassOrObjectPerFile")
+
 package com.coolApps.MultipleAlarmClock.domain.model
 
 import com.coolApps.MultipleAlarmClock.R

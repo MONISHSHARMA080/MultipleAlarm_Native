@@ -711,7 +711,6 @@
     <ID>NullableToStringCall:analytics.kt:Analytics$minAlarms.toString()</ID>
     <ID>NullableToStringCall:analytics.kt:Analytics$minDaysSinceInstall.toString()</ID>
     <ID>OneTopLevelClassOrObjectPerFile:AlarmContainerUiState.kt:AlarmContainerUiState</ID>
-    <ID>OneTopLevelClassOrObjectPerFile:AlarmControllerError.kt:ScheduleAlarmError : StartAlarmSeriesHandlerError, ResetAlarmError</ID>
     <ID>OneTopLevelClassOrObjectPerFile:AlarmEntity.kt:AlarmDataValidationResult</ID>
     <ID>OneTopLevelClassOrObjectPerFile:AlarmPickerUiState.kt:AlarmCompletionAction</ID>
     <ID>OneTopLevelClassOrObjectPerFile:AppModule.kt:IoDispatcher</ID>
