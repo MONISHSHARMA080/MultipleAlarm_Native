@@ -1,0 +1,492 @@
+config:
+  validation: true
+  warningsAsErrors: true
+  checkExhaustiveness: false
+
+comments:
+  active: true
+  DeprecatedBlockTag:
+    active: true
+  DocumentationOverPrivateFunction:
+    active: true
+  DocumentationOverPrivateProperty:
+    active: true
+  OutdatedDocumentation:
+    active: true
+
+complexity:
+  active: true
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 12
+  ComplexCondition:
+    active: true
+    allowedConditions: 3
+  ComplexInterface:
+    active: true
+    allowedDefinitions: 10
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 12
+  LargeClass:
+    active: true
+    allowedLines: 350
+  LongMethod:
+    active: true
+    allowedLines: 60
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 6
+    allowedConstructorParameters: 7
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+  MethodOverloading:
+    active: true
+    allowedOverloads: 3
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 3
+  StringLiteralDuplication:
+    active: true
+    allowedDuplications: 3
+    ignoreAnnotation: true
+    allowedWithLengthLessThan: 5
+  TooManyFunctions:
+    active: true
+    allowedFunctionsPerFile: 10
+    allowedFunctionsPerClass: 10
+    allowedFunctionsPerInterface: 10
+    allowedFunctionsPerObject: 10
+    allowedFunctionsPerEnum: 10
+    ignoreAnnotatedFunctions:
+      - 'Preview'
+      - 'PreviewFontScale'
+      - 'PreviewLightDark'
+      - 'PreviewScreenSizes'
+      - 'PreviewDynamicColors'
+
+coroutines:
+  active: true
+  GlobalCoroutineUsage:
+    active: true
+  InjectDispatcher:
+    active: true
+  MissingStackTraceRecoverable:
+    active: true
+  RedundantSuspendModifier:
+    active: true
+  SleepInsteadOfDelay:
+    active: true
+  SuspendFunInFinallySection:
+    active: true
+  SuspendFunSwallowedCancellation:
+    active: true
+  SuspendFunWithCoroutineScopeReceiver:
+    active: true
+  SuspendFunWithFlowReturnType:
+    active: true
+
+empty-blocks:
+  active: true
+
+exceptions:
+  active: true
+  InstanceOfCheckForException:
+    active: true
+  NotImplementedDeclaration:
+    active: true
+  ObjectExtendsThrowable:
+    active: true
+  PrintStackTrace:
+    active: true
+  RethrowCaughtException:
+    active: true
+  ReturnFromFinally:
+    active: true
+  SwallowedException:
+    active: true
+    allowedExceptionNameRegex: '^$'
+  ThrowingExceptionFromFinally:
+    active: true
+  ThrowingExceptionsWithoutMessageOrCause:
+    active: true
+  TooGenericExceptionCaught:
+    active: true
+    allowedExceptionNameRegex: '^$'
+  TooGenericExceptionThrown:
+    active: true
+
+naming:
+  active: true
+  BooleanPropertyNaming:
+    active: true
+    allowedPattern: '^(is|has|are|should|can)'
+  FunctionNaming:
+    active: true
+    ignoreAnnotated:
+      - 'Composable'
+  NoNameShadowing:
+    active: true
+  NonBooleanPropertyPrefixedWithIs:
+    active: true
+  PackageNaming:
+    active: true
+    packagePattern: '[a-z]+(\.[a-zA-Z][A-Za-z0-9]*)*'
+  TopLevelPropertyNaming:
+    active: true
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
+
+performance:
+  active: true
+  SpreadOperator:
+    active: false
+  UnnecessaryTypeCasting:
+    active: true
+
+potential-bugs:
+  active: true
+  AvoidReferentialEquality:
+    active: true
+  CastNullableToNonNullableType:
+    active: true
+  CastToNullableType:
+    active: true
+  Deprecation:
+    active: true
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
+  HasPlatformType:
+    active: true
+  IgnoredReturnValue:
+    active: true
+  ImplicitDefaultLocale:
+    active: true
+  LateinitUsage:
+    active: true
+  NullCheckOnMutableProperty:
+    active: true
+  NullableToStringCall:
+    active: true
+  UnnamedParameterUse:
+    active: true
+    allowAdjacentDifferentTypeParams: true
+    allowSingleParamUse: true
+    ignoreArgumentsMatchingNames: true
+  UnnecessaryNotNullCheck:
+    active: true
+  UnnecessaryNotNullOperator:
+    active: true
+  UnnecessarySafeCall:
+    active: true
+  UnreachableCatchBlock:
+    active: true
+  UnreachableCode:
+    active: true
+  UnsafeCallOnNullableType:
+    active: true
+  UnsafeCast:
+    active: true
+
+standard-library:
+  active: true
+  DontDowncastCollectionTypes:
+    active: true
+  DoubleMutabilityForCollection:
+    active: true
+  MapGetWithNotNullAssertionOperator:
+    active: true
+  MissingUseCall:
+    active: true
+  NestedScopeFunctions:
+    active: true
+    allowedDepth: 1
+  UnnecessaryAny:
+    active: true
+  UnnecessaryApply:
+    active: true
+  UnnecessaryFilter:
+    active: true
+  UnnecessaryLet:
+    active: true
+  UseIfEmptyOrIfBlank:
+    active: true
+  UseIsNullOrEmpty:
+    active: true
+  UseOrEmpty:
+    active: true
+  UselessCallOnNotNull:
+    active: true
+
+style:
+  active: true
+  CanBeNonNullable:
+    active: true
+  CollapsibleIfStatements:
+    active: true
+  DataClassContainsFunctions:
+    active: true
+  DataClassShouldBeImmutable:
+    active: true
+  DoubleNegativeExpression:
+    active: true
+  DoubleNegativeLambda:
+    active: true
+  ForbiddenComment:
+    active: true
+    comments:
+      - value: 'FIXME:'
+        reason: 'Resolve FIXME before merging or track it in an issue instead of a comment.'
+      - value: 'STOPSHIP:'
+        reason: 'Resolve STOPSHIP before shipping.'
+      - value: 'TODO:'
+        reason: 'Resolve TODO before merging or track it in an issue instead of a comment.'
+      - value: 'HACK:'
+        reason: 'Fix the root cause instead of leaving a HACK comment.'
+      - value: 'XXX:'
+        reason: 'Fix the root cause instead of leaving an XXX comment.'
+      - value: '(?m)^[ \t]*[-=*#]{3,}'
+        reason: 'Remove decorative banner/divider comments; structure code with clear declarations instead.'
+      - value: '(?i)\b(do not remove|do not delete|do not change|don''t remove|don''t delete|fine for now|too risky|temporary workaround)\b'
+        reason: 'Encode invariants as types, lint rules, or tests instead of warning comments.'
+      - value: '(?i)^\s*(step\s+\d+\s*:|helper (function|method) (to|for)|this (function|method|class)\b)'
+        reason: 'Remove narrating comments; let clear symbol names and code structure speak for itself.'
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'androidx.compose.runtime.collectAsState'
+        reason: 'Use collectAsStateWithLifecycle() from androidx.lifecycle.compose instead of collectAsState().'
+      - value: 'androidx.navigation.*'
+        reason: 'Use Navigation 3 (androidx.navigation3.*) instead of legacy Navigation 2.'
+      - value: 'androidx.room.*'
+        reason: 'Use Room 3 (androidx.room3.*) instead of legacy Room 2.'
+      - value: 'dagger.*'
+        reason: 'Use Metro DI (dev.zacsweers.metro.*) instead of Dagger/Hilt.'
+      - value: 'javax.inject.*'
+        reason: 'Use Metro DI (dev.zacsweers.metro.Inject) instead of javax.inject.'
+      - value: 'jakarta.inject.*'
+        reason: 'Use Metro DI (dev.zacsweers.metro.Inject) instead of jakarta.inject.'
+      - value: 'kotlinx.coroutines.GlobalScope'
+        reason: 'Use viewModelScope, lifecycleScope, or an injected CoroutineScope instead of GlobalScope.'
+      - value: 'java.util.Date'
+        reason: 'Use java.time.* (minSdk is 33) instead of legacy java.util.Date.'
+      - value: 'java.util.Calendar'
+        reason: 'Use java.time.* (minSdk is 33) instead of legacy java.util.Calendar.'
+      - value: 'java.text.SimpleDateFormat'
+        reason: 'Use java.time.format.DateTimeFormatter instead of non-thread-safe SimpleDateFormat.'
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'kotlin.io.print'
+        reason: 'Remove stdout print() calls from app code.'
+      - value: 'kotlin.io.println'
+        reason: 'Remove stdout println() calls from app code.'
+      - value: 'kotlin.runCatching'
+        reason: 'kotlin.runCatching catches CancellationException and breaks structured concurrency. Catch specific exceptions or use ResultCustom.runCatching.'
+      - value: 'kotlinx.coroutines.runBlocking'
+        reason: 'Use suspend functions and structured concurrency instead of blocking threads with runBlocking.'
+      - value: 'java.lang.Thread.sleep'
+        reason: 'Use kotlinx.coroutines.delay() instead of blocking with Thread.sleep.'
+      - value: 'kotlin.TODO'
+        reason: 'Do not leave TODO() calls in app code; they throw NotImplementedError at runtime.'
+      - value: 'kotlin.system.measureTimeMillis'
+        reason: 'Use kotlin.time.measureTime instead of measureTimeMillis.'
+  ForbiddenSuppress:
+    active: true
+    rules:
+      - 'UNCHECKED_CAST'
+      - 'DEPRECATION'
+      - 'Deprecation'
+      - 'UnsafeCast'
+      - 'UnsafeCallOnNullableType'
+      - 'CastNullableToNonNullableType'
+      - 'ElseCaseInsteadOfExhaustiveWhen'
+      - 'SwallowedException'
+      - 'TooGenericExceptionCaught'
+      - 'SuspendFunSwallowedCancellation'
+      - 'GlobalCoroutineUsage'
+      - 'MissingUseCall'
+      - 'LateinitUsage'
+      - 'NotImplementedDeclaration'
+      - 'PrintStackTrace'
+      - 'ForbiddenImport'
+      - 'ForbiddenMethodCall'
+      - 'ForbiddenComment'
+      - 'TooManyFunctions'
+      - 'LargeClass'
+      - 'LongMethod'
+      - 'CognitiveComplexMethod'
+      - 'CyclomaticComplexMethod'
+      - 'NestedBlockDepth'
+      - 'ComposableNestingDepth'
+      - 'ComposableParamOrder'
+      - 'RememberMissing'
+      - 'MutableStateParam'
+      - 'ModifierClickableOrder'
+      - 'ModifierComposed'
+      - 'ModifierMissing'
+      - 'ModifierNotUsedAtRoot'
+      - 'ModifierReused'
+      - 'ModifierShouldBeForwardedToEveryBranch'
+      - 'ModifierWithoutDefault'
+      - 'UnnecessaryLaunchedEffect'
+      - 'VarsWithoutStateBacking'
+      - 'ViewModelForwarding'
+      - 'Material2'
+  FunctionOnlyReturningConstant:
+    active: true
+  MagicNumber:
+    active: true
+    ignorePropertyDeclaration: true
+    ignoreLocalVariableDeclaration: true
+    ignoreConstantDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreNamedArgument: true
+    ignoreExtensionFunctions: true
+  MaxLineLength:
+    active: false
+  ModifierOrder:
+    active: true
+  MultilineLambdaItParameter:
+    active: true
+  NoTabs:
+    active: false
+  NullableBooleanCheck:
+    active: true
+  OneTopLevelClassOrObjectPerFile:
+    active: true
+  OptionalUnit:
+    active: true
+  RangeUntilInsteadOfRangeTo:
+    active: true
+  RedundantExplicitType:
+    active: true
+  RedundantVisibilityModifier:
+    active: true
+  ReturnCount:
+    active: true
+    max: 3
+    excludeGuardClauses: true
+    excludeReturnFromLambda: true
+  SafeCast:
+    active: true
+  TrailingWhitespace:
+    active: true
+  UnnecessaryFullyQualifiedName:
+    active: true
+  UnusedImport:
+    active: true
+  UnusedParameter:
+    active: true
+  UnusedPrivateClass:
+    active: true
+  UnusedPrivateFunction:
+    active: true
+    ignoreAnnotated:
+      - 'Preview'
+      - 'PreviewFontScale'
+      - 'PreviewLightDark'
+      - 'PreviewScreenSizes'
+      - 'PreviewDynamicColors'
+  UnusedPrivateProperty:
+    active: true
+  UnusedVariable:
+    active: true
+  VarCouldBeVal:
+    active: true
+  WildcardImport:
+    active: true
+
+Compose:
+  ComposableAnnotationNaming:
+    active: true
+  ComposableNaming:
+    active: true
+  ComposableNestingDepth:
+    active: true
+    composableNestingDepthThreshold: 4
+  ComposableParamOrder:
+    active: true
+  CompositionLocalAllowlist:
+    active: true
+  CompositionLocalNaming:
+    active: true
+  ComputedStateNeverEqualPolicy:
+    active: true
+  ComputedStateWrite:
+    active: true
+  ConditionHoist:
+    active: true
+  ContentEmitterReturningValues:
+    active: true
+  ContentSlotReused:
+    active: true
+  ContentTrailingLambda:
+    active: true
+  DefaultsVisibility:
+    active: true
+  InvalidReadOnlyComposable:
+    active: true
+  LambdaParameterEventTrailing:
+    active: true
+  LambdaParameterInRestartableEffect:
+    active: true
+  Material2:
+    active: true
+    allowedFromM2: 'icons'
+  MissingNonRestartableComposable:
+    active: true
+  MissingReadOnlyComposable:
+    active: true
+  ModifierClickableOrder:
+    active: true
+  ModifierComposed:
+    active: true
+  ModifierMissing:
+    active: true
+    checkModifiersForVisibility: 'public_and_internal'
+  ModifierNaming:
+    active: true
+  ModifierNotUsedAtRoot:
+    active: true
+  ModifierReused:
+    active: true
+  ModifierShouldBeForwardedToEveryBranch:
+    active: true
+  ModifierWithoutDefault:
+    active: true
+  MultipleEmitters:
+    active: true
+  MutableParams:
+    active: true
+  MutableStateAutoboxing:
+    active: true
+  MutableStateParam:
+    active: true
+  ParameterNaming:
+    active: true
+  PreviewAnnotationNaming:
+    active: true
+  PreviewNaming:
+    active: true
+    previewNamingStrategy: 'suffix'
+  PreviewPublic:
+    active: true
+  RememberContentMissing:
+    active: true
+  RememberMissing:
+    active: true
+  StaleRememberUpdatedStateInRemember:
+    active: true
+  StateParam:
+    active: true
+  UnnecessaryComposable:
+    active: true
+  UnnecessaryLaunchedEffect:
+    active: true
+  VarsWithoutStateBacking:
+    active: true
+  ViewModelForwarding:
+    active: true
+  ViewModelInjection:
+    active: true
+    viewModelFactories: 'metroViewModel'
