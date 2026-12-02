@@ -19,16 +19,16 @@ sealed interface AlarmControllerError {
 // =============================================================================
 
 /** Legal failures for [AlarmScheduler.schedule]. */
-sealed interface ScheduleAlarmError : AlarmControllerError
+sealed interface ScheduleAlarmError : StartAlarmSeriesHandlerError, ResetAlarmError
 
 /** Legal failures for [AndroidAlarmScheduler]. */
-sealed interface GetPendingIntentForAlarmError : AlarmControllerError
+sealed interface GetPendingIntentForAlarmError : ScheduleAlarmError
 
 /** Legal failures for [StartAlarmSeriesUseCase]. */
 sealed interface StartAlarmSeriesHandlerError : AlarmControllerError
 
 /** Legal failures for a cancelAlarm-style function. */
-sealed interface CancelAlarmError : AlarmControllerError
+sealed interface CancelAlarmError : CancelAlarmHandlerError, DeleteAlarmHandlerError
 
 /** Legal failures for [CancelAlarmUseCase]. */
 sealed interface CancelAlarmHandlerError : AlarmControllerError
@@ -66,10 +66,8 @@ object AlarmControllerErrorSet {
 			override val messageToDisplayUser: UiText = defaultErrorToDisplayUser,
 			override val titleToDisplayUser: UiText = defaultErrorTitle,
 			override val internalErrorMessage: String = ""
-	) : ScheduleAlarmError, GetPendingIntentForAlarmError,
-		StartAlarmSeriesHandlerError, CancelAlarmError, CancelAlarmHandlerError,
-		DeleteAlarmHandlerError, UpdateAlarmInDbError, RescheduleAlarmError,
-		ResetAlarmError, CalculateNextAlarmInfo {
+	) : GetPendingIntentForAlarmError, CancelAlarmError,
+		UpdateAlarmInDbError, RescheduleAlarmError, CalculateNextAlarmInfo {
 		override fun toString() = toDebugString()
 	}
 
@@ -86,9 +84,8 @@ object AlarmControllerErrorSet {
 			override val messageToDisplayUser: UiText = defaultErrorToDisplayUser,
 			override val titleToDisplayUser: UiText = alarmErrorTitle,
 			override val internalErrorMessage: String = ""
-	) : ScheduleAlarmError, ResetAlarmError,
-		StartAlarmSeriesHandlerError, CancelAlarmError, CancelAlarmHandlerError,
-		DeleteAlarmHandlerError, RescheduleAlarmError, CalculateNextAlarmInfo {
+	) : ScheduleAlarmError, CancelAlarmError,
+		RescheduleAlarmError, CalculateNextAlarmInfo {
 		override fun toString() = toDebugString()
 	}
 
@@ -96,8 +93,7 @@ object AlarmControllerErrorSet {
 			override val messageToDisplayUser: UiText = UiText.StringResource(R.string.error_alarm_schedule_failed),
 			override val titleToDisplayUser: UiText = alarmErrorTitle,
 			override val internalErrorMessage: String = ""
-	) : ScheduleAlarmError,  StartAlarmSeriesHandlerError,
-		RescheduleAlarmError, ResetAlarmError {
+	) : ScheduleAlarmError, RescheduleAlarmError {
 		override fun toString() = toDebugString()
 	}
 
@@ -105,8 +101,7 @@ object AlarmControllerErrorSet {
 			override val messageToDisplayUser: UiText = UiText.StringResource(R.string.error_alarm_already_exists),
 			override val titleToDisplayUser: UiText = alarmErrorTitle,
 			override val internalErrorMessage: String = ""
-	) : GetPendingIntentForAlarmError, ScheduleAlarmError,
-		StartAlarmSeriesHandlerError, RescheduleAlarmError, ResetAlarmError {
+	) : GetPendingIntentForAlarmError, RescheduleAlarmError {
 		override fun toString() = toDebugString()
 	}
 
@@ -114,8 +109,8 @@ object AlarmControllerErrorSet {
 			override val messageToDisplayUser: UiText = UiText.StringResource(R.string.error_alarm_schedule_failed),
 			override val titleToDisplayUser: UiText = alarmErrorTitle,
 			override val internalErrorMessage: String = ""
-	) : CancelAlarmError, CancelAlarmHandlerError, DeleteAlarmHandlerError,
-		StartAlarmSeriesHandlerError, RescheduleAlarmError, ResetAlarmError {
+	) : CancelAlarmError, StartAlarmSeriesHandlerError,
+		RescheduleAlarmError, ResetAlarmError {
 		override fun toString() = toDebugString()
 	}
 }

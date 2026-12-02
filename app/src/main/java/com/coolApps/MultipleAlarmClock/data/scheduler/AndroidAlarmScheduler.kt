@@ -58,12 +58,7 @@ class AndroidAlarmScheduler(
 				alarmData = alarm,
 			).fold(
 				onSuccess = { it },
-				onError = { failure ->
-					return when (failure) {
-						is AlarmControllerErrorSet.Unknown -> Result.Failure(errorClass = failure)
-						is AlarmControllerErrorSet.PendingIntentAlreadyExist -> Result.Failure(errorClass = failure)
-					}
-				}
+				onError = { failure -> return Result.Failure(failure) }
 			)
 			val alarmClockInfo = AlarmManager.AlarmClockInfo(
 				triggerTimeMillis,

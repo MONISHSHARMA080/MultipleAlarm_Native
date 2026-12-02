@@ -5,7 +5,6 @@ import com.coolApps.MultipleAlarmClock.data.local.AlarmDataValidationResult
 import com.coolApps.MultipleAlarmClock.di.IoDispatcher
 import com.coolApps.MultipleAlarmClock.domain.model.AlarmControllerErrorSet
 import com.coolApps.MultipleAlarmClock.domain.model.ResetAlarmError
-import com.coolApps.MultipleAlarmClock.domain.model.ScheduleAlarmError
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
 import com.coolApps.MultipleAlarmClock.domain.scheduler.AlarmScheduler
 import com.coolApps.MultipleAlarmClock.util.Result
@@ -61,15 +60,8 @@ class RescheduleAlarmUseCase(
 				updateJob.cancel()
 				alarmRepository.updateAlarm(newAlarm.copy(isReadyToUse = false))
 				alarmScheduler.cancel(newAlarm)
-				failure.toResetAlarmError()
+				failure
 			}
 		)
-	}
-
-	private fun ScheduleAlarmError.toResetAlarmError(): ResetAlarmError = when (this) {
-		is AlarmControllerErrorSet.Unknown -> this
-		is AlarmControllerErrorSet.ValidationFailed -> this
-		is AlarmControllerErrorSet.PendingIntentNotFound -> this
-		is AlarmControllerErrorSet.PendingIntentAlreadyExist -> this
 	}
 }

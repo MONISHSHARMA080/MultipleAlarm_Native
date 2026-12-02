@@ -29,13 +29,7 @@ class CancelAlarmUseCase(
 				onSuccess = {},
 				onError = { failure ->
 					alarmRepository.upsertAlarm(alarm.copy(isReadyToUse = false))
-					return Result.Failure(
-						when (failure) {
-							is AlarmControllerErrorSet.Unknown -> failure
-							is AlarmControllerErrorSet.CancellingAlarmError -> failure
-							is AlarmControllerErrorSet.ValidationFailed -> failure
-						}
-					)
+					return Result.Failure(failure)
 				}
 			)
 		}

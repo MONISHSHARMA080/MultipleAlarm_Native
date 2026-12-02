@@ -3,7 +3,6 @@ package com.coolApps.MultipleAlarmClock.domain.usecase
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDataValidationResult
 import com.coolApps.MultipleAlarmClock.domain.model.AlarmControllerErrorSet
-import com.coolApps.MultipleAlarmClock.domain.model.ScheduleAlarmError
 import com.coolApps.MultipleAlarmClock.domain.model.StartAlarmSeriesHandlerError
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
 import com.coolApps.MultipleAlarmClock.domain.scheduler.AlarmScheduler
@@ -46,31 +45,15 @@ class StartAlarmSeriesUseCase(
 				)
 			)
 
-		val scheduleFailure = scheduleOrRollback(insertedAlarm, triggerTime)
-		if (scheduleFailure != null) return Result.Failure(scheduleFailure)
-		insertedAlarm
-	}
-
-	private suspend fun scheduleOrRollback(
-		insertedAlarm: AlarmData,
-		triggerTime: Long,
-	): StartAlarmSeriesHandlerError? {
-		return alarmScheduler.schedule(insertedAlarm, triggerTime).fold(
-			onSuccess = { null },
+		alarmScheduler.schedule(insertedAlarm, triggerTime).fold(
+			onSuccess = { insertedAlarm },
 			onError = { failure ->
 				if (failure is AlarmControllerErrorSet.ValidationFailed) {
 					alarmRepository.deleteAlarm(insertedAlarm)
 				}
 				cancelAlarmUseCase(insertedAlarm)
-				failure.toStartSeriesError()
+				return Result.Failure(failure)
 			}
 		)
-	}
-
-	private fun ScheduleAlarmError.toStartSeriesError(): StartAlarmSeriesHandlerError = when (this) {
-		is AlarmControllerErrorSet.Unknown -> this
-		is AlarmControllerErrorSet.ValidationFailed -> this
-		is AlarmControllerErrorSet.PendingIntentNotFound -> this
-		is AlarmControllerErrorSet.PendingIntentAlreadyExist -> this
 	}
 }
