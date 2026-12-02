@@ -53,7 +53,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,7 +90,7 @@ fun SettingsScreen(
 	var feedbackText by rememberSaveable { mutableStateOf("") }
 
 	val settingsViewModel: SettingsViewModel = metroViewModel()
-	val isPro by settingsViewModel.isPremium.collectAsState()
+	val isPro by settingsViewModel.isPremium.collectAsStateWithLifecycle()
 	val context = LocalContext.current
 	val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 	val view = LocalView.current

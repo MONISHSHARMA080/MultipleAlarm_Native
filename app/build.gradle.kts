@@ -297,8 +297,8 @@ dependencies {
 
     implementation(libs.kotlinx.serialization.json)
 
-    implementation(libs.androidx.espresso.contrib)
-    implementation(libs.androidx.ui.test.junit4.android)
+    androidTestImplementation(libs.androidx.espresso.contrib)
+    androidTestImplementation(libs.androidx.ui.test.junit4.android)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.foundation.layout)
 	implementation(libs.androidx.navigation3.runtime)
@@ -308,12 +308,13 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     "baselineProfile"(project(":baselineprofile"))
-    implementation(libs.androidx.junit.ktx)
-    implementation(libs.androidx.navigation.compose)
+    androidTestImplementation(libs.androidx.junit.ktx)
     implementation(libs.androidx.work.runtime.ktx)
 
     // -- robolectric tests ---
     testImplementation(libs.junit)
+    testImplementation(libs.androidx.junit.ktx)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.mockk)
     testImplementation(libs.truth)
@@ -323,7 +324,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
 
     implementation(libs.androidx.material.icons.extended)
-    implementation(libs.androidx.ui.test.android)
+    androidTestImplementation(libs.androidx.ui.test.android)
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.androidx.room3.runtime)

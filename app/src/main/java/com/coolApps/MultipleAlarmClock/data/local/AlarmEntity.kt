@@ -36,9 +36,6 @@ data class AlarmData(
 	@ColumnInfo(name = "is_force_loud_volume", defaultValue = "0")
 	var legacyForceLoudVolume: Boolean = false
 
-	private fun getDateTimeFormatted(time:Long):String{
-		return SimpleDateFormat("hh:mm a dd/MM/yyyy", Locale.getDefault()).format(time)
-	}
 	override fun toString(): String {
 		return "AlarmData: startTime:${getDateTimeFormatted(startTime)}, endTime:${getDateTimeFormatted(endTime)}, message:$message freqGottenAfterCallback:$frequencyInMin ringDurationInMin:$ringDurationInMin alarmSoundUri:$sound repeatDays:$repeatDays, id:$id, isREadyToUse:$isReadyToUse, alarmVolume:$alarmVolume"
 	}
@@ -46,6 +43,9 @@ data class AlarmData(
 	val startTimeCalendar: Calendar get() = Calendar.getInstance().apply { timeInMillis = startTime }
 
 	val endTimeCalendar: Calendar get() = Calendar.getInstance().apply { timeInMillis = endTime }
+
+	fun rollOverIfTimeIntervalPassed(nowEpochMillis: Long): AlarmData =
+		rollOverIfTimeIntervalPassed(Calendar.getInstance().apply { timeInMillis = nowEpochMillis })
 
 	fun rollOverIfTimeIntervalPassed(now: Calendar = Calendar.getInstance()): AlarmData{
 		// Keep advancing a full day at a time until the interval's end is no longer in the past.
@@ -85,8 +85,6 @@ data class AlarmData(
 		)
 	}
 
-	private fun Calendar.toLocalDate(): LocalDate = LocalDate.of(get(Calendar.YEAR), get(Calendar.MONTH) + 1, get(Calendar.DAY_OF_MONTH))
-
 	fun alarmTimeSequence(): Sequence<Long> = sequence {
 		var current = startTime
 		while (current <= endTime) {
@@ -96,6 +94,9 @@ data class AlarmData(
 	}
 
 	// long means that the time is not found
+	fun getNextAlarmTriggerTime(nowEpochMillis: Long): Long? =
+		getNextAlarmTriggerTime(Calendar.getInstance().apply { timeInMillis = nowEpochMillis })
+
 	fun getNextAlarmTriggerTime(now: Calendar = Calendar.getInstance()): Long? {
 		return alarmTimeSequence().firstOrNull{ it > now.timeInMillis }
 
@@ -145,14 +146,22 @@ data class AlarmData(
 
 		return AlarmDataValidationResult.Success
 	}
-	private fun formatTimeForUserDisplay(x: Long): String {
-		return SimpleDateFormat("h:mm:ss a", Locale.getDefault()).format(Date(x))
-	}
 
-	private fun timeFormatted(x: Long): String {
-		return SimpleDateFormat("h:mm:ss a yyyy-MM-dd", Locale.getDefault()).format(Date(x))
-	}
+}
 
+private fun getDateTimeFormatted(time: Long): String {
+	return SimpleDateFormat("hh:mm a dd/MM/yyyy", Locale.getDefault()).format(time)
+}
+
+private fun Calendar.toLocalDate(): LocalDate =
+	LocalDate.of(get(Calendar.YEAR), get(Calendar.MONTH) + 1, get(Calendar.DAY_OF_MONTH))
+
+private fun formatTimeForUserDisplay(x: Long): String {
+	return SimpleDateFormat("h:mm:ss a", Locale.getDefault()).format(Date(x))
+}
+
+private fun timeFormatted(x: Long): String {
+	return SimpleDateFormat("h:mm:ss a yyyy-MM-dd", Locale.getDefault()).format(Date(x))
 }
 
 

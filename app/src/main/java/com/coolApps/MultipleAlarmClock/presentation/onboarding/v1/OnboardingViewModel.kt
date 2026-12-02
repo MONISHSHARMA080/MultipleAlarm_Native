@@ -1,31 +1,25 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.v1
 
-import android.app.AlarmManager
 import android.content.Context
-import android.util.Log
-import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.paywall.OfferingState
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallEvent
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
-import com.coolApps.MultipleAlarmClock.data.preferences.Settings
-import com.coolApps.MultipleAlarmClock.data.preferences.copy
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
-import com.coolApps.MultipleAlarmClock.domain.usecase.AlarmsController
+import com.coolApps.MultipleAlarmClock.domain.repository.BillingRepository
+import com.coolApps.MultipleAlarmClock.domain.repository.UserPreferencesRepository
+import com.coolApps.MultipleAlarmClock.domain.usecase.CancelAlarmUseCase
+import com.coolApps.MultipleAlarmClock.domain.usecase.RescheduleAlarmUseCase
 import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionUtils
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.TrialReminderScheduler
-import com.revenuecat.purchases.Purchases
-import com.revenuecat.purchases.PurchasesException
-import com.revenuecat.purchases.awaitOfferings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import com.coolApps.MultipleAlarmClock.di.ApplicationContext
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.Dispatchers
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,63 +29,45 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
 class OnboardingViewModel(
 	val analytics: Analytics,
 	alarmRepository: AlarmRepository,
-	private val settingsDataStore: DataStore<Settings>,
-	private val alarmsController: AlarmsController,
-	private val alarmManager: AlarmManager,
-	@ApplicationContext val context: Context
+	private val userPreferencesRepository: UserPreferencesRepository,
+	private val billingRepository: BillingRepository,
+	private val cancelAlarm: CancelAlarmUseCase,
+	private val rescheduleAlarm: RescheduleAlarmUseCase,
+	@ApplicationContext val context: Context,
 ) : ViewModel() {
 
 	private val _displayState = MutableStateFlow(OnboardingUiState())
 
-	val displayState = combine(_displayState, alarmRepository.getAlarmsStream()){ uiState, alarmList ->
-		uiState.copy(alarmData = alarmList.firstOrNull(),)
+	val displayState = combine(_displayState, alarmRepository.getAlarmsStream()) { uiState, alarmList ->
+		uiState.copy(alarmData = alarmList.firstOrNull())
 	}.stateIn(
 		scope = viewModelScope,
 		started = SharingStarted.WhileSubscribed(5_000),
 		initialValue = OnboardingUiState()
 	)
 
+	private val _onboardingOffering = MutableStateFlow<OfferingState>(OfferingState.Loading)
+	val onboardingOffering: StateFlow<OfferingState> = _onboardingOffering.asStateFlow()
+
 	init {
 		viewModelScope.launch {
 			refreshPermissions()
-		}
-		viewModelScope.launch(Dispatchers.IO) {
-			fetchOnboardingEndOffering()
-		}
-	}
-
-
-	private val _onboardingOffering = MutableStateFlow<OfferingState>(OfferingState.Loading)
-
-	val onboardingOffering: StateFlow<OfferingState> = _onboardingOffering.asStateFlow()
-
-	private suspend fun fetchOnboardingEndOffering() {
-		try {
-			val offerings = Purchases.sharedInstance.awaitOfferings()
-			// Placement offering first; `current` as fallback (covers the
-			// case before the placement has any "for all other cases" rule).
-			val serving = offerings
-				.getCurrentOfferingForPlacement(PaywallTriggerType.OnboardingEnd.placementId)
-				?: offerings.current
-			logD("Paywall: offering(${PaywallTriggerType.OnboardingEnd.placementId}) = ${serving?.identifier ?: "none"}, serving:$serving, offerings:$offerings")
-			_onboardingOffering.value = OfferingState.Loaded(serving)
-		} catch (e: PurchasesException) {
-			logD("Paywall: failed to fetch offerings for ${PaywallTriggerType.OnboardingEnd.placementId}: $e")
-			_onboardingOffering.value = OfferingState.Failed
+			_onboardingOffering.value = billingRepository.getOfferingForPlacement(
+				PaywallTriggerType.OnboardingEnd.placementId
+			)
 		}
 	}
 
 	fun refreshPermissions() {
 		val missing = PermissionUtils.getRequiredPermissionSteps(context)
 		val allCriticalGranted = PermissionUtils.allCriticalPermissionsGranted(context)
-		_displayState.update { it.copy(missingSteps = missing, allCriticalGranted = allCriticalGranted ) }
+		_displayState.update { it.copy(missingSteps = missing, allCriticalGranted = allCriticalGranted) }
 	}
 
 	private var selectedStruggles = emptySet<String>()
@@ -106,15 +82,15 @@ class OnboardingViewModel(
 		selectedProfile = profile
 	}
 
-	fun onNextClicked()  {
+	fun onNextClicked() {
 		val currentStep = _displayState.value.displaySate.name
-		analytics.captureEvent("onboarding_next_clicked", mapOf("step" to currentStep, "onBoardingUiState" to displayState.value.toString() ))
+		analytics.captureEvent("onboarding_next_clicked", mapOf("step" to currentStep, "onBoardingUiState" to displayState.value.toString()))
 
 		if (_displayState.value.displaySate == DisplaySate.UserStruggles && selectedStruggles.isNotEmpty()) {
 			analytics.captureEvent("onboarding_struggles_submitted", mapOf("struggles" to selectedStruggles.toList()))
 		}
 		if (_displayState.value.displaySate == DisplaySate.UserProfile) {
-			selectedProfile?.let {analytics.captureEvent("onboarding_profile_submitted", mapOf("profile" to it))   }
+			selectedProfile?.let { analytics.captureEvent("onboarding_profile_submitted", mapOf("profile" to it)) }
 		}
 		dispatchNavigationAction(OnboardingNavigationAction.Next)
 	}
@@ -123,7 +99,7 @@ class OnboardingViewModel(
 		dispatchNavigationAction(OnboardingNavigationAction.SkipAlarmCreation)
 	}
 
-	fun onPreviousClicked()  {
+	fun onPreviousClicked() {
 		val currentStep = _displayState.value.displaySate.name
 		analytics.captureEvent("onboarding_previous_clicked", mapOf("step" to currentStep))
 		dispatchNavigationAction(OnboardingNavigationAction.Back)
@@ -141,7 +117,6 @@ class OnboardingViewModel(
 					hasAlarm = displayState.value.alarmData != null,
 					isHardPaywallEnabled = analytics.featureFlagsData.value?.isHardPaywallEnabled == true,
 				)
-				logD("hard paywall enabled ${analytics.featureFlagsData.value?.isHardPaywallEnabled}  hasAlarm = ${displayState.value.alarmData != null} nextStep: $nextStep")
 				if (nextStep != currentStep) {
 					navigationBackStack += currentStep
 					_displayState.update { it.copy(displaySate = nextStep) }
@@ -188,7 +163,6 @@ class OnboardingViewModel(
 		data object SkipAlarmCreation : OnboardingNavigationAction
 	}
 
-
 	fun onPaywallEvent(event: PaywallEvent) {
 		viewModelScope.launch {
 			analytics.captureEvent(event.eventName, event.eventParams)
@@ -204,52 +178,23 @@ class OnboardingViewModel(
 		}
 	}
 
-
-
 	fun stopAlarm(alarmData: AlarmData) {
 		viewModelScope.launch {
-			alarmsController.cancelAlarmHandler(alarmData, context, alarmManager).fold(
-				onSuccess = {},
-				onError = { error ->
-					// Handle error if needed
-				}
-			)
+			cancelAlarm(alarmData)
 		}
 	}
 
 	fun resetAlarm(alarmData: AlarmData) {
 		viewModelScope.launch {
-			alarmsController.resetAlarmsHandler(
-				alarmData = alarmData,
-				alarmManager = alarmManager,
-				activityContext = context,
-			).fold(
-				onSuccess = {},
-				onError = { error ->
-					// Handle error if needed
-				}
-			)
+			rescheduleAlarm(alarmData)
 		}
 	}
 
-	  fun finishedOnboarding(){
-		 analytics.captureEvent("onboarding_finished", emptyMap())
-		 viewModelScope.launch {
-			 settingsDataStore.updateData { data ->
-				 if (data.installEpochTimeMs == 0L){
-					 data.copy {
-						 isFirstLaunch = false
-						 installEpochTimeMs = System.currentTimeMillis()
-					 }
-				 }else{
-					 data.copy {
-						 isFirstLaunch = false
-					 }
-				 }
-			 }
-		 }
+	fun finishedOnboarding() {
+		analytics.captureEvent("onboarding_finished", emptyMap())
+		viewModelScope.launch {
+			userPreferencesRepository.markOnboardingFinished(System.currentTimeMillis())
+		}
 	}
-	private fun logD(msg: String){
-		Log.d("AAAAA", "[OnboardingViewModel] $msg")
-	}
+
 }

@@ -1,113 +1,90 @@
 package com.coolApps.MultipleAlarmClock.presentation.navigation
 
 import android.content.Context
-import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.coolApps.MultipleAlarmClock.data.paywall.OfferingState
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallEvent
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
 import com.coolApps.MultipleAlarmClock.data.preferences.OnboardingFlow
-import com.coolApps.MultipleAlarmClock.data.preferences.Settings
-import com.coolApps.MultipleAlarmClock.data.preferences.copy
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import com.coolApps.MultipleAlarmClock.domain.repository.BillingRepository
+import com.coolApps.MultipleAlarmClock.domain.repository.UserPreferencesRepository
 import com.coolApps.MultipleAlarmClock.presentation.logD
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.TrialReminderScheduler
-import com.revenuecat.purchases.Purchases
-import com.revenuecat.purchases.PurchasesException
-import com.revenuecat.purchases.awaitOfferings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import com.coolApps.MultipleAlarmClock.di.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import dev.zacsweers.metro.Inject
 import kotlin.random.Random
 
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
 class NavigationViewModel(
-	private val dataStore: DataStore<Settings>,
+	private val userPreferencesRepository: UserPreferencesRepository,
+	private val billingRepository: BillingRepository,
 	private val analytics: Analytics,
 	@ApplicationContext private val context: Context,
 ) : ViewModel() {
 
-	val isFirstLaunch: StateFlow<Boolean?> = dataStore.data
-		.map { it.isFirstLaunch }
+	val firstLaunchState: StateFlow<Boolean?> = userPreferencesRepository.firstLaunchStream
 		.stateIn(
 			scope = viewModelScope,
 			started = SharingStarted.WhileSubscribed(5_000),
-			initialValue = null
+			initialValue = null,
 		)
 
 	private val _onboardingFlow = MutableStateFlow(OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED)
-
 	val onboardingFlow: StateFlow<OnboardingFlow> = _onboardingFlow.asStateFlow()
 
 	init {
 		viewModelScope.launch {
-			if (dataStore.data.first().isFirstLaunch) selectOnboardingFlow()
+			if (userPreferencesRepository.getSettings().isFirstLaunch) selectOnboardingFlow()
 		}
 	}
 
 	suspend fun selectOnboardingFlow(): OnboardingFlow {
-		val stored = dataStore.data.first().onboardingFlow
+		val stored = userPreferencesRepository.getSettings().onboardingFlow
 		if (stored != OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED) {
 			_onboardingFlow.value = stored
 			return stored
 		}
-		val flow = when (Random.nextInt(4)) {
+		val candidate = when (Random.nextInt(4)) {
 			0 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_LONG
 			1 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_SHORT
 			2 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3
 			else -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_V4
 		}
-		_onboardingFlow.value = flow
-		logD("onboarding flow: assigned $flow")
-		analytics.captureEvent("onboarding_variant_assigned", mapOf("variant" to flow.name))
-		dataStore.updateData { prefs ->
-			if (prefs.onboardingFlow == OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED) {
-				prefs.copy { onboardingFlow = flow }
-			} else prefs
-		}
-		return flow
+		val assigned = userPreferencesRepository.assignOnboardingFlowIfUnset(candidate)
+		_onboardingFlow.value = assigned
+		logD("onboarding flow: assigned $assigned")
+		analytics.captureEvent("onboarding_variant_assigned", mapOf("variant" to assigned.name))
+		return assigned
 	}
 
 	private val _offeringsByPlacement = MutableStateFlow<Map<String, OfferingState>>(emptyMap())
-
 	val offeringsByPlacement: StateFlow<Map<String, OfferingState>> = _offeringsByPlacement.asStateFlow()
 
 	fun requestPaywallOffering(trigger: PaywallTriggerType) {
 		when (_offeringsByPlacement.value[trigger.placementId]) {
 			is OfferingState.Loaded, OfferingState.Loading -> return
-			else -> Unit // absent or Failed — (re)start the fetch
+			OfferingState.Failed, null -> Unit
 		}
 		viewModelScope.launch {
 			_offeringsByPlacement.update { it + (trigger.placementId to OfferingState.Loading) }
-			try {
-				val offerings = Purchases.sharedInstance.awaitOfferings()
-				// Placement offering first; `current` as fallback (covers the
-				// case before the placement has any "for all other cases" rule).
-				val serving = offerings.getCurrentOfferingForPlacement(trigger.placementId)
-					?: offerings.current
-				logD("Paywall: offering(${trigger.placementId}) = ${serving?.identifier ?: "none"}")
-				_offeringsByPlacement.update { it + (trigger.placementId to OfferingState.Loaded(serving)) }
-			} catch (e: PurchasesException) {
-				logD("Paywall: failed to fetch offerings for ${trigger.placementId}: $e")
-				_offeringsByPlacement.update { it + (trigger.placementId to OfferingState.Failed) }
-			}
+			val state = billingRepository.getOfferingForPlacement(trigger.placementId)
+			_offeringsByPlacement.update { it + (trigger.placementId to state) }
 		}
 	}
-
 
 	fun captureEvent(eventName: String, properties: Map<String, Any>) {
 		viewModelScope.launch {
@@ -135,5 +112,4 @@ class NavigationViewModel(
 			analytics.screen(screenName, properties)
 		}
 	}
-
 }

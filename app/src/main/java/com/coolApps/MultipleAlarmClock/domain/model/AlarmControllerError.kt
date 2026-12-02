@@ -18,37 +18,33 @@ sealed interface AlarmControllerError {
 // instead of over every error your app has ever defined.
 // =============================================================================
 
-/** Legal failures for [AlarmsController.scheduleAlarm]. */
+/** Legal failures for [AlarmScheduler.schedule]. */
 sealed interface ScheduleAlarmError : AlarmControllerError
 
-/** Legal failures for [AlarmsController.getPendingIntentForAlarm]. */
+/** Legal failures for [AndroidAlarmScheduler]. */
 sealed interface GetPendingIntentForAlarmError : AlarmControllerError
 
-///** Legal failures for [AlarmsController]. */
-//sealed interface StartAlarmSeriesError : AlarmControllerError
-
-/** Legal failures for [AlarmsController.startAlarmSeriesHandler]. */
+/** Legal failures for [StartAlarmSeriesUseCase]. */
 sealed interface StartAlarmSeriesHandlerError : AlarmControllerError
 
 /** Legal failures for a cancelAlarm-style function. */
 sealed interface CancelAlarmError : AlarmControllerError
 
-/** Legal failures for [AlarmsController.cancelAlarmHandler]. */
+/** Legal failures for [CancelAlarmUseCase]. */
 sealed interface CancelAlarmHandlerError : AlarmControllerError
 
-/** Legal failures for [AlarmsController.deleteAlarmHandler]. */
+/** Legal failures for [DeleteAlarmUseCase]. */
 sealed interface DeleteAlarmHandlerError : AlarmControllerError
 
-/** Legal failures for [AlarmsController.updateAlarmStateInDb]. */
+/** Legal failures for [AlarmRepository.updateAlarm]. */
 sealed interface UpdateAlarmInDbError : AlarmControllerError
 
-///** Legal failures for [AlarmsController.rescheduleAlarm]. */
 sealed interface RescheduleAlarmError : AlarmControllerError
 
-/** Legal failures for [AlarmsController.resetAlarmsHandler]. */
+/** Legal failures for [RescheduleAlarmUseCase]. */
 sealed interface ResetAlarmError : AlarmControllerError
 
-/** Legal failures for [AlarmsController.calculateNextAlarmInfo]. */
+/** Legal failures for calculating next alarm info. */
 sealed interface CalculateNextAlarmInfo : AlarmControllerError
 
 

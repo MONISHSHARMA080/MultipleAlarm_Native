@@ -1,7 +1,8 @@
 package com.coolApps.MultipleAlarmClock.util
-import com.coolApps.MultipleAlarmClock.domain.model.toDebugString
-import com.coolApps.MultipleAlarmClock.domain.model.AlarmControllerError
 
+import com.coolApps.MultipleAlarmClock.domain.model.AlarmControllerError
+import com.coolApps.MultipleAlarmClock.domain.model.toDebugString
+import kotlinx.coroutines.CancellationException
 
 sealed class Result<out SuccessType, out ErrorType : AlarmControllerError> {
 
@@ -11,11 +12,9 @@ sealed class Result<out SuccessType, out ErrorType : AlarmControllerError> {
 	fun isOk(): Boolean = this is Success
 	fun isErr(): Boolean = this is Failure
 
-	override fun toString(): String {
-		return  when(this){
-			is Failure -> "Result_Failure: errorClass:${errorClass.toDebugString()}"
-			is Success -> "Result_Success: value:${value.toString()}"
-		}
+	override fun toString(): String = when (this) {
+		is Failure -> "Result_Failure: errorClass:${errorClass.toDebugString()}"
+		is Success -> "Result_Success: value:${value.toString()}"
 	}
 
 	inline fun <R> map(transform: (SuccessType) -> R): Result<R, ErrorType> = when (this) {
@@ -24,34 +23,35 @@ sealed class Result<out SuccessType, out ErrorType : AlarmControllerError> {
 	}
 
 	inline fun <R> fold(
-			onSuccess: (SuccessType) -> R,
-			onError: (ErrorType) -> R          // <-- one param, not two
+		onSuccess: (SuccessType) -> R,
+		onError: (ErrorType) -> R,
 	): R = when (this) {
 		is Success -> onSuccess(value)
 		is Failure -> onError(errorClass)
 	}
 
 	companion object {
-		/** [makeError] builds the ErrorType from the caught Throwable, so the
-		 *  cause ends up living *inside* the error object, where it belongs. */
 		inline fun <SuccessType, ErrorType : AlarmControllerError> runCatching(
-				makeError: (Throwable) -> ErrorType,
-				codeBlock: () -> SuccessType
+			makeError: (Throwable) -> ErrorType,
+			codeBlock: () -> SuccessType,
 		): Result<SuccessType, ErrorType> {
 			return try {
 				Success(codeBlock())
+			} catch (e: CancellationException) {
+				throw e
 			} catch (e: Exception) {
 				Failure(makeError(e))
 			}
 		}
 
-		/** convenience overload when you just want a fixed error instance with no per-throw info */
 		inline fun <SuccessType, ErrorType : AlarmControllerError> runCatching(
-				defaultError: ErrorType,
-				codeBlock: () -> SuccessType
+			defaultError: ErrorType,
+			codeBlock: () -> SuccessType,
 		): Result<SuccessType, ErrorType> {
 			return try {
 				Success(codeBlock())
+			} catch (e: CancellationException) {
+				throw e
 			} catch (e: Exception) {
 				Failure(defaultError)
 			}
