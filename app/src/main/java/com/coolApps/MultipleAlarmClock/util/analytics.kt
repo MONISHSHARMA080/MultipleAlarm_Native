@@ -11,7 +11,7 @@ import com.google.android.gms.appset.AppSet
 import com.google.android.gms.appset.AppSetIdInfo
 import com.posthog.PersonProfiles
 import com.posthog.PostHog
-import com.posthog.PostHogOnFeatureFlags
+import com.posthog.PostHogFeatureFlagsCallback
 import com.posthog.android.PostHogAndroid
 import com.posthog.android.PostHogAndroidConfig
 import com.posthog.logs.PostHogLogSeverity
@@ -106,17 +106,18 @@ class Analytics(
 				sessionReplayConfig.maskAllImages = false
 				sessionReplayConfig.captureLogcat = true
 				sessionReplay = true
-				sessionReplayConfig.screenshot = true
-				onFeatureFlags = PostHogOnFeatureFlags {
+			}
+			PostHogAndroid.setup(context, postHogConfig)
+			PostHog.optIn()
+			config = postHogConfig
+			PostHog.onFeatureFlags(
+				PostHogFeatureFlagsCallback {
 					isFeatureFlagsLoaded = true
 					coroutineScope.launch {
 						loadFeatureFlagsFromPostHog()
 					}
 				}
-			}
-			PostHogAndroid.setup(context, postHogConfig)
-			PostHog.optIn()
-			config = postHogConfig
+			)
 			coroutineScope.launch {
 				identifyAnonymousUser()
 			}

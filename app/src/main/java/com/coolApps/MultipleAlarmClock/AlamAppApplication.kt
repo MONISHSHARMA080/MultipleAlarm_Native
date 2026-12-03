@@ -6,14 +6,9 @@ import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.android.MetroAppComponentProviders
 import dev.zacsweers.metrox.android.MetroApplication
 import androidx.work.Configuration
-import com.google.android.libraries.ads.mobile.sdk.MobileAds
-import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
 import com.revenuecat.purchases.LogLevel
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.PurchasesConfiguration
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import java.util.Locale
 
 class AlarmApp : Application(), Configuration.Provider, MetroApplication {
@@ -27,18 +22,15 @@ class AlarmApp : Application(), Configuration.Provider, MetroApplication {
 
 	override fun onCreate() {
 		super.onCreate()
-		CoroutineScope(Dispatchers.Main).launch {
+		if (!Purchases.isConfigured) {
 			Purchases.logLevel = if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.WARN
 			Purchases.configure(
-				PurchasesConfiguration.Builder(this@AlarmApp, BuildConfig.REVENUECAT_API_KEY)
+				PurchasesConfiguration.Builder(this, BuildConfig.REVENUECAT_API_KEY)
 					.preferredUILocaleOverride(Locale.getDefault().language)
 					.build()
 			)
-			MobileAds.initialize(
-				this@AlarmApp,
-				InitializationConfig.Builder(BuildConfig.ADMOB_APP_ID).build(),
-			)
 		}
+		appGraph.mobileAdsInitializer.initialize()
 	}
 
 	override val workManagerConfiguration: Configuration get() = Configuration.Builder()

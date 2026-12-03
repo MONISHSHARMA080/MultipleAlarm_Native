@@ -4,9 +4,9 @@ import com.android.build.api.dsl.ApplicationExtension
 plugins {
     alias(libs.plugins.android.application)
 
-    id("com.google.devtools.ksp") version "2.3.12"
+    id("com.google.devtools.ksp") version "2.3.15"
     id ("kotlin-parcelize")
-    id("com.posthog.android") version "1.8.1"
+    id("com.posthog.android") version "1.9.0"
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.jetbrains.kotlin.serialization)
@@ -239,7 +239,7 @@ kotlin {
 
 protobuf {
 	protoc {
-		artifact = "com.google.protobuf:protoc:4.34.1"
+		artifact = "com.google.protobuf:protoc:4.36.2"
 	}
 	generateProtoTasks {
 		all().forEach { task ->
