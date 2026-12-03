@@ -33,6 +33,7 @@ import kotlin.time.Duration.Companion.minutes
 class AdManager(
 	entitlementManager: EntitlementManager,
 	private val analytics: Analytics,
+	mobileAdsInitializer: MobileAdsInitializer,
 ) {
 	companion object {
 		const val PLACEMENT_HOME_LIST = "home_alarm_list_banner"
@@ -46,15 +47,17 @@ class AdManager(
 	val shouldShowBannerAds: StateFlow<Boolean> = combine(
 		entitlementManager.isPremium,
 		analytics.featureFlagsData,
-	) { isPremium, flags ->
-		!isPremium && flags?.isBannerAdsEnabled == true
+		mobileAdsInitializer.adsInitialized,
+	) { isPremium, flags, adsReady ->
+		adsReady && !isPremium && flags?.isBannerAdsEnabled == true
 	}.stateIn(scope, SharingStarted.Eagerly, false)
 
 	val shouldShowInterstitialAds: StateFlow<Boolean> = combine(
 		entitlementManager.isPremium,
 		analytics.featureFlagsData,
-	) { isPremium, flags ->
-		!isPremium && flags?.isInterstitialAdsEnabled == true
+		mobileAdsInitializer.adsInitialized,
+	) { isPremium, flags, adsReady ->
+		adsReady && !isPremium && flags?.isInterstitialAdsEnabled == true
 	}.stateIn(scope, SharingStarted.Eagerly, false)
 
 	private var setAlarmInterstitial: InterstitialAd? = null
