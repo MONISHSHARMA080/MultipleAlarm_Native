@@ -2,20 +2,18 @@
 import com.android.build.api.dsl.ApplicationExtension
 
 plugins {
-    alias(libs.plugins.android.application)
-
-    id("com.google.devtools.ksp") version "2.3.12"
-    id ("kotlin-parcelize")
-    id("com.posthog.android") version "1.8.1"
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.baselineprofile)
-    alias(libs.plugins.jetbrains.kotlin.serialization)
-	id("com.google.protobuf") version "0.10.1"
-    alias(libs.plugins.metro)
+	alias(libs.plugins.android.application)
+	alias(libs.plugins.ksp)
+	alias(libs.plugins.kotlin.parcelize)
+	alias(libs.plugins.posthog)
+	alias(libs.plugins.kotlin.compose)
+	alias(libs.plugins.baselineprofile)
+	alias(libs.plugins.jetbrains.kotlin.serialization)
+	alias(libs.plugins.protobuf)
+	alias(libs.plugins.metro)
 	alias(libs.plugins.detekt)
-	id("androidx.room3")
-//	id("com.android.application")
-	id("com.google.gms.google-services")
+	alias(libs.plugins.room3)
+	alias(libs.plugins.google.services)
 }
 
 val myAppName="Clock It"
@@ -148,11 +146,6 @@ fun Project.configureAndroid() {
                 excludes += "/META-INF/{AL2.0,LGPL2.1}"
             }
         }
-        configurations.all {
-            resolutionStrategy {
-                force("androidx.test.espresso:espresso-core:3.6.1")
-            }
-        }
         testOptions {
             unitTests {
                 isIncludeAndroidResources = true
@@ -160,7 +153,7 @@ fun Project.configureAndroid() {
                 all {
                     it.systemProperty("robolectric.logging", "stdout")
                     it.systemProperty("robolectric.graphicsMode", "NATIVE")
-                    it.jvmArgs("-noverify", "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
+                    it.jvmArgs("-XX:+EnableDynamicAgentLoading", "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
                     it.testLogging {
                         events("passed", "skipped", "failed")
                         showStandardStreams = true
@@ -239,7 +232,7 @@ kotlin {
 
 protobuf {
 	protoc {
-		artifact = "com.google.protobuf:protoc:4.34.1"
+		artifact = "com.google.protobuf:protoc:${libs.versions.googleProtobufKotlinLite.get()}"
 	}
 	generateProtoTasks {
 		all().forEach { task ->
@@ -253,97 +246,89 @@ protobuf {
 	}
 }
 
-
-
 dependencies {
 	configurations.configureEach {
 		exclude(group = "com.google.protobuf", module = "protobuf-lite")
 		exclude(group = "com.google.android.gms", module = "play-services-ads")
 		exclude(group = "com.google.android.gms", module = "play-services-ads-lite")
 	}
+
+	val composeBom = platform(libs.androidx.compose.bom)
+	implementation(composeBom)
+	androidTestImplementation(composeBom)
 	implementation(platform(libs.firebase.bom))
+
+	implementation(libs.androidx.core.ktx)
+	implementation(libs.androidx.core.splashscreen)
+	implementation(libs.androidx.lifecycle.runtime.ktx)
+	implementation(libs.androidx.activity.compose)
+	implementation(libs.androidx.work.runtime.ktx)
+	implementation(libs.androidx.profileinstaller)
+
+	implementation(libs.androidx.ui)
+	implementation(libs.androidx.ui.graphics)
+	implementation(libs.androidx.ui.text)
+	implementation(libs.androidx.ui.tooling.preview)
 	implementation(libs.androidx.compose.animation)
+	implementation(libs.androidx.compose.animation.core)
 	implementation(libs.androidx.compose.foundation)
+	implementation(libs.androidx.compose.foundation.layout)
+	implementation(libs.androidx.compose.material3)
 	implementation(libs.androidx.compose.runtime)
 	implementation(libs.androidx.compose.runtime.saveable)
-	implementation(libs.firebase.messaging)
+	implementation(libs.androidx.material.icons.extended)
+
+	implementation(libs.androidx.navigation3.runtime)
+	implementation(libs.androidx.navigation3.ui)
+	implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+	implementation(libs.androidx.material3.adaptive.navigation3)
+
 	implementation(libs.metrox.android)
 	implementation(libs.metrox.viewmodel.compose)
+	implementation(libs.kotlinx.coroutines.android)
+	implementation(libs.kotlinx.serialization.core)
+	implementation(libs.kotlinx.serialization.json)
+
+	implementation(libs.androidx.room3.runtime)
+	ksp(libs.androidx.room3.compiler)
+	implementation(libs.androidx.datastore)
+	implementation(libs.androidx.datastore.core)
+	implementation(libs.protobuf.kotlin.lite)
+
+	implementation(libs.firebase.messaging)
+	implementation(libs.play.services.appset)
+	implementation(libs.ads.mobile.sdk)
 	implementation(libs.purchases)
 	implementation(libs.purchases.ui)
 	implementation(libs.purchases.admob.next.gen)
-	implementation(libs.ads.mobile.sdk)
-	implementation(libs.androidx.compose.animation.core)
-	implementation(libs.androidx.compose.ui)
-	implementation(libs.androidx.datastore.core)
-	implementation(libs.play.services.appset)
-	implementation(libs.ui)
-
 	implementation(libs.review)
 	implementation(libs.review.ktx)
 	implementation(libs.app.update)
 	implementation(libs.app.update.ktx)
+	implementation(libs.accompanist.permissions)
+	implementation(libs.posthog.android)
 
+	"baselineProfile"(project(":baselineprofile"))
 
-    implementation(libs.accompanist.permissions)
+	testImplementation(libs.junit)
+	testImplementation(libs.androidx.junit.ktx)
+	testImplementation(libs.kotlinx.coroutines.test)
+	testImplementation(libs.robolectric)
+	testImplementation(libs.mockk)
+	testImplementation(libs.truth)
+	testImplementation(libs.androidx.room3.testing)
 
-    implementation (libs.posthog.android)
-    implementation(libs.androidx.core.splashscreen)
+	androidTestImplementation(libs.androidx.junit)
+	androidTestImplementation(libs.androidx.junit.ktx)
+	androidTestImplementation(libs.androidx.espresso.core)
+	androidTestImplementation(libs.androidx.espresso.contrib)
+	androidTestImplementation(libs.androidx.ui.test.junit4)
+	androidTestImplementation(libs.androidx.ui.test.junit4.android)
+	androidTestImplementation(libs.androidx.ui.test.android)
+	androidTestImplementation(libs.androidx.uiautomator)
 
-	implementation(libs.androidx.media3.common)
+	debugImplementation(libs.androidx.ui.tooling)
+	debugImplementation(libs.androidx.ui.test.manifest)
 
-    implementation(libs.androidx.datastore)
-	implementation(libs.protobuf.kotlin.lite.v4321)
-
-    implementation(libs.kotlinx.serialization.json)
-
-    androidTestImplementation(libs.androidx.espresso.contrib)
-    androidTestImplementation(libs.androidx.ui.test.junit4.android)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.foundation.layout)
-	implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.navigation3.ui)
-	implementation(libs.androidx.ui.text)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.profileinstaller)
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    "baselineProfile"(project(":baselineprofile"))
-    androidTestImplementation(libs.androidx.junit.ktx)
-    implementation(libs.androidx.work.runtime.ktx)
-
-    // -- robolectric tests ---
-    testImplementation(libs.junit)
-    testImplementation(libs.androidx.junit.ktx)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.mockk)
-    testImplementation(libs.truth)
-
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-    implementation(libs.androidx.material3.adaptive.navigation3)
-    implementation(libs.kotlinx.serialization.core)
-
-    implementation(libs.androidx.material.icons.extended)
-    androidTestImplementation(libs.androidx.ui.test.android)
-    implementation(libs.kotlinx.coroutines.android)
-
-    implementation(libs.androidx.room3.runtime)
-    ksp(libs.androidx.room3.compiler)
-    testImplementation(libs.androidx.room3.testing)
-	testImplementation(libs.androidx.multidex)
-    implementation(libs.androidx.material.icons.core)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.activity.compose)
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.ui.test.junit4)
-    debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
-    androidTestImplementation(libs.androidx.uiautomator.v240alpha05)
-    detektPlugins(libs.compose.rules.detekt)
+	detektPlugins(libs.compose.rules.detekt)
 }

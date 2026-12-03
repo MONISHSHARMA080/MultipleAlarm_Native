@@ -9,6 +9,8 @@ import androidx.datastore.dataStoreFile
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.coolApps.MultipleAlarmClock.FakeAlarmRepository
+import com.coolApps.MultipleAlarmClock.data.background.EngagementWorker
+import com.coolApps.MultipleAlarmClock.data.background.ResetAlarmAfterBoot
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDatabase
 import com.coolApps.MultipleAlarmClock.data.preferences.Settings
 import com.coolApps.MultipleAlarmClock.data.preferences.SettingsSerializer
@@ -32,7 +34,13 @@ import kotlinx.coroutines.test.TestDispatcher
 
 @DependencyGraph(
 	scope = AppScope::class,
-	excludes = [StorageModule::class, DispatcherModule::class, AlarmRepositoryImpl::class],
+	excludes = [
+		StorageModule::class,
+		DispatcherModule::class,
+		AlarmRepositoryImpl::class,
+		EngagementWorker.Factory::class,
+		ResetAlarmAfterBoot.Factory::class,
+	],
 )
 interface TestAppGraph : MetroAppComponentProviders, ViewModelGraph {
 	val startAlarmSeriesUseCase: StartAlarmSeriesUseCase

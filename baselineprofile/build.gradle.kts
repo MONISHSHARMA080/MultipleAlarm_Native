@@ -2,8 +2,7 @@
 plugins {
 	alias(libs.plugins.android.test)
 	alias(libs.plugins.baselineprofile)
-
-	id("kotlin-parcelize")
+	alias(libs.plugins.kotlin.parcelize)
 }
 
 android {
@@ -37,12 +36,6 @@ android {
 	}
 }
 
-kotlin {
-	compilerOptions {
-//		jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
-	}
-}
-
 // Baseline Profile plugin configuration
 baselineProfile {
 	// Use Gradle Managed Device for CI (better than useConnectedDevices)
@@ -57,7 +50,7 @@ dependencies {
 	implementation(libs.androidx.espresso.core)
 	implementation(libs.androidx.uiautomator)
 	implementation(libs.androidx.benchmark.macro.junit4)
-	implementation(libs.core.ktx)
+	implementation(libs.androidx.core.ktx)
 }
 
 androidComponents {
