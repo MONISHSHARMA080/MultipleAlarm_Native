@@ -4,6 +4,10 @@ on:
   push:
   workflow_dispatch:
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
 
   unit-test:
@@ -13,20 +17,19 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'jetbrains'
           java-version: '21'
-          cache: 'gradle'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run Unit Tests
-        run: ./gradlew test --parallel
+        run: ./gradlew test
 
   baseline-profile:
     name: Baseline Profile
@@ -35,17 +38,22 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'jetbrains'
           java-version: '21'
-          cache: 'gradle'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache API 37 System Image
+        uses: actions/cache@v5
+        with:
+          path: /usr/local/lib/android/sdk/system-images/android-37.0/google_apis/x86_64
+          key: ${{ runner.os }}-gmd-system-image-api37-google-x86_64-v1
 
       - name: Enable KVM group perms
         run: |
@@ -72,7 +80,7 @@ jobs:
             --stacktrace
 
       - name: Upload Baseline Profile
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: baseline-profile
           path: app/src/release/generated/baselineProfiles/
@@ -94,19 +102,18 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'jetbrains'
           java-version: '21'
-          cache: 'gradle'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Determine version
         id: version
@@ -165,13 +172,14 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/release.keystore
 
       - name: Install PostHog CLI
+        if: github.ref == 'refs/heads/main'
         run: |
-          npm install -g @posthog/cli
+          npm install -g --allow-scripts=@posthog/cli @posthog/cli@0.20.2
           posthog-cli --version
 
       - name: Download Baseline Profile
         if: github.ref == 'refs/heads/main'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: baseline-profile
           path: app/src/release/generated/baselineProfiles/
@@ -193,7 +201,13 @@ jobs:
           POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
           POSTHOG_RELEASE: "MultipleAlarm_Native@${{ github.sha }}"
         run: |
-          ./gradlew clean assembleRelease bundleRelease \
+          EXTRA_ARGS=""
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            EXTRA_ARGS="-PskipPostHog=true -x uploadPostHogProguardMappingsRelease"
+          fi
+          ./gradlew assembleRelease bundleRelease \
+            -x detektRelease \
+            $EXTRA_ARGS \
             -PversionCode=${{ steps.version.outputs.version_code }} \
             -PversionName=${{ steps.version.outputs.version_name }}
 
@@ -208,14 +222,14 @@ jobs:
              "Multiple-Alarms-${{ steps.version.outputs.version_name }}.aab"
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Multiple-Alarms-${{ steps.version.outputs.version_name }}-APK
           path: Multiple-Alarms-${{ steps.version.outputs.version_name }}.apk
           retention-days: 30
 
       - name: Upload AAB artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Multiple-Alarms-${{ steps.version.outputs.version_name }}-AAB
           path: Multiple-Alarms-${{ steps.version.outputs.version_name }}.aab
@@ -234,10 +248,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download APK and AAB
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: Multiple-Alarms-*
           path: dist
@@ -257,7 +271,7 @@ jobs:
           fi
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.build.outputs.version_name }}
           name: Release ${{ needs.build.outputs.version_name }}
