@@ -23,6 +23,7 @@ class BillingRepositoryImpl(
 
 	override suspend fun getOfferingForPlacement(placementId: String): OfferingState =
 		withContext(ioDispatcher) {
+			if (!Purchases.isConfigured) return@withContext OfferingState.Failed
 			try {
 				val offerings = Purchases.sharedInstance.awaitOfferings()
 				val serving = offerings.getCurrentOfferingForPlacement(placementId)
