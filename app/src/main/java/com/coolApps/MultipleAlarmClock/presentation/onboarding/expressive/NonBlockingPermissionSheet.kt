@@ -24,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -227,11 +226,6 @@ private fun PermissionSheetFooter(
 				text = stringResource(if (isAllReady) R.string.onb_b_perm_continue else R.string.onb_b_perm_skip),
 				style = MaterialTheme.typography.titleMedium,
 			)
-		}
-		if (!isAllReady) {
-			TextButton(onClick = onDismiss) {
-				Text(text = stringResource(R.string.onb_b_perm_continue))
-			}
 		}
 	}
 }

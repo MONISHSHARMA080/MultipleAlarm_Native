@@ -38,17 +38,17 @@ import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.Expres
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.HoldToArmPill
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.SoliMascot
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formatMinutesOfDay
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MAX_WAKE_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MIN_WAKE_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MIN_WAKE_WINDOW_MINUTES
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formattedWindow
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.snapWakeFractionToMinutes
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ringCount
 import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import kotlin.math.roundToInt
 
-private const val MIN_WAKE_MINUTES = 300
-private const val MAX_WAKE_MINUTES = 600
 private const val WAKE_SPAN_MINUTES = (MAX_WAKE_MINUTES - MIN_WAKE_MINUTES).toFloat()
-private const val MINUTE_SNAP_STEP = 5
-private const val MIN_WINDOW_SPAN = 15
 private const val CALIBRATION_DELAY_MS = 1_200L
 private const val PERCENT_SCALE = 100
 private const val SOLI_WAKE_DEFAULT = 0.45f
@@ -136,10 +136,10 @@ private fun RunwayRangeCard(
 			RangeSlider(
 				state = rangeState,
 				onValueChange = { fractionRange ->
-					val snappedStart = snapFractionToMinutes(fractionRange.start)
-						.coerceIn(minimumValue = MIN_WAKE_MINUTES, maximumValue = MAX_WAKE_MINUTES - MIN_WINDOW_SPAN)
-					val snappedEnd = snapFractionToMinutes(fractionRange.endInclusive)
-						.coerceIn(minimumValue = snappedStart + MIN_WINDOW_SPAN, maximumValue = MAX_WAKE_MINUTES)
+					val snappedStart = snapWakeFractionToMinutes(fractionRange.start)
+						.coerceIn(minimumValue = MIN_WAKE_MINUTES, maximumValue = MAX_WAKE_MINUTES - MIN_WAKE_WINDOW_MINUTES)
+					val snappedEnd = snapWakeFractionToMinutes(fractionRange.endInclusive)
+						.coerceIn(minimumValue = snappedStart + MIN_WAKE_WINDOW_MINUTES, maximumValue = MAX_WAKE_MINUTES)
 					if (snappedStart != state.startMinutesOfDay || snappedEnd != state.endMinutesOfDay) {
 						onWindowChange(snappedStart, snappedEnd)
 					}
@@ -387,9 +387,4 @@ private fun BlueprintRow(
 			style = MaterialTheme.typography.titleSmall,
 		)
 	}
-}
-
-private fun snapFractionToMinutes(fraction: Float): Int {
-	val rawMinutes = MIN_WAKE_MINUTES + fraction * WAKE_SPAN_MINUTES
-	return (rawMinutes / MINUTE_SNAP_STEP).roundToInt() * MINUTE_SNAP_STEP
 }

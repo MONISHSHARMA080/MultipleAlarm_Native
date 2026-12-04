@@ -31,17 +31,16 @@ import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveChoiceCard
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MAX_WAKE_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MIN_WAKE_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MIN_WAKE_WINDOW_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.snapWakeFractionToMinutes
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.HorizonWakeArc
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ScallopedSunBadge
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.TenAlarmCrushCard
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.archetype
-import kotlin.math.roundToInt
 
-private const val MIN_WAKE_MINUTES = 300
-private const val MAX_WAKE_MINUTES = 600
 private const val WAKE_SPAN_MINUTES = (MAX_WAKE_MINUTES - MIN_WAKE_MINUTES).toFloat()
-private const val MINUTE_SNAP_STEP = 5
-private const val MIN_WINDOW_SPAN = 15
 private val V5_INTERVALS = listOf(3L, 5L, 10L)
 
 @Composable
@@ -143,10 +142,10 @@ internal fun V5SculptWindowStep(
 		RangeSlider(
 			state = rangeState,
 			onValueChange = { fractionRange ->
-				val snappedStart = snapFractionToMinutes(fractionRange.start)
-					.coerceIn(minimumValue = MIN_WAKE_MINUTES, maximumValue = MAX_WAKE_MINUTES - MIN_WINDOW_SPAN)
-				val snappedEnd = snapFractionToMinutes(fractionRange.endInclusive)
-					.coerceIn(minimumValue = snappedStart + MIN_WINDOW_SPAN, maximumValue = MAX_WAKE_MINUTES)
+				val snappedStart = snapWakeFractionToMinutes(fractionRange.start)
+					.coerceIn(minimumValue = MIN_WAKE_MINUTES, maximumValue = MAX_WAKE_MINUTES - MIN_WAKE_WINDOW_MINUTES)
+				val snappedEnd = snapWakeFractionToMinutes(fractionRange.endInclusive)
+					.coerceIn(minimumValue = snappedStart + MIN_WAKE_WINDOW_MINUTES, maximumValue = MAX_WAKE_MINUTES)
 				if (snappedStart != state.startMinutesOfDay || snappedEnd != state.endMinutesOfDay) {
 					onUpdateState { current ->
 						current.copy(startMinutesOfDay = snappedStart, endMinutesOfDay = snappedEnd)
@@ -314,9 +313,4 @@ internal fun V5StepHeader(
 			color = MaterialTheme.colorScheme.onSurfaceVariant,
 		)
 	}
-}
-
-private fun snapFractionToMinutes(fraction: Float): Int {
-	val rawMinutes = MIN_WAKE_MINUTES + fraction * WAKE_SPAN_MINUTES
-	return (rawMinutes / MINUTE_SNAP_STEP).roundToInt() * MINUTE_SNAP_STEP
 }

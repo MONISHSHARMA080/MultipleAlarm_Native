@@ -7,6 +7,7 @@ import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private const val MINUTES_PER_HOUR = 60
 private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
@@ -93,4 +94,15 @@ private fun computeNextTriggerDateTime(
 		}
 	}
 	return ZonedDateTime.of(today.plusDays(1L), targetTime, zone)
+}
+
+const val MIN_WAKE_MINUTES = 300
+const val MAX_WAKE_MINUTES = 600
+const val MIN_WAKE_WINDOW_MINUTES = 15
+private const val WAKE_SPAN_MINUTES = (MAX_WAKE_MINUTES - MIN_WAKE_MINUTES).toFloat()
+private const val MINUTE_SNAP_STEP = 5
+
+fun snapWakeFractionToMinutes(fraction: Float): Int {
+	val rawMinutes = MIN_WAKE_MINUTES + fraction * WAKE_SPAN_MINUTES
+	return (rawMinutes / MINUTE_SNAP_STEP).roundToInt() * MINUTE_SNAP_STEP
 }

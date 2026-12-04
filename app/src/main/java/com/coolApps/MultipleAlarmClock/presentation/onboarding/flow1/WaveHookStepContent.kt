@@ -21,7 +21,7 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -191,7 +191,7 @@ internal fun WaveHookPipMirrorStep(
 	modifier: Modifier = Modifier,
 ) {
 	val haptics = LocalHapticFeedback.current
-	var tapStage by remember { mutableIntStateOf(0) }
+	var tapStage by rememberSaveable { mutableIntStateOf(0) }
 	val wakefulness = when (tapStage) {
 		0 -> PIP_SLEEPY_WAKEFULNESS
 		1 -> PIP_SQUINT_WAKEFULNESS

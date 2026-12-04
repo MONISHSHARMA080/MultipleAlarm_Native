@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -78,7 +78,7 @@ private fun QuickSetV5OnboardingContent(
 	onNavigateHome: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	var currentStep by remember { mutableStateOf(QuickSetV5Step.INSTANT_SETUP) }
+	var currentStep by rememberSaveable { mutableStateOf(QuickSetV5Step.INSTANT_SETUP) }
 	val latestOnAction by rememberUpdatedState(onAction)
 
 	DisposableEffect(currentStep) {

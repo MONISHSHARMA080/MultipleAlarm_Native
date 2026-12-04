@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -47,7 +47,7 @@ fun WaveHookOnboardingScreen(
 	viewModel: OnboardingSharedViewModel = metroViewModel(),
 ) {
 	val state by viewModel.uiState.collectAsStateWithLifecycle()
-	var step by remember { mutableStateOf(WaveHookStep.HOOK) }
+	var step by rememberSaveable { mutableStateOf(WaveHookStep.HOOK) }
 
 	DisposableEffect(step) {
 		viewModel.onAction(
