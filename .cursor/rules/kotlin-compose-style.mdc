@@ -1,0 +1,60 @@
+---
+description: Kotlin, Jetpack Compose, Metro DI, and typed Result coding conventions for Clock It
+globs:
+  - "app/src/**/*.kt"
+alwaysApply: false
+---
+
+# Kotlin & Compose Style Guide (Clock It)
+
+Follow the codebase's existing idioms so generated code matches hand-written files:
+
+## Formatting & comments
+- Use tabs for indentation and trailing commas on multi-line parameter/argument lists.
+- Do not add narrating comments (`// validate alarm`, `// schedule next`). Only comment non-obvious Android OS quirks, intent-action constraints, or external SDK workarounds.
+
+## Error handling (typed Result over exceptions)
+Return `com.coolApps.MultipleAlarmClock.util.Result<Success, Error>` with sealed errors from `domain/model/` instead of throwing or returning nullable booleans.
+
+```kotlin
+// Good: typed Result with explicit error mapping
+override fun schedule(
+	alarm: AlarmData,
+	triggerTimeMillis: Long,
+): Result<Unit, ScheduleAlarmError> {
+	return Result.runCatching(
+		{ exception -> AlarmControllerErrorSet.Unknown(internalErrorMessage = exception.toString()) },
+	) {
+		val validation = alarm.validate()
+		if (validation != AlarmDataValidationResult.Success) {
+			return Result.Failure(
+				errorClass = AlarmControllerErrorSet.ValidationFailed(
+					internalErrorMessage = "AlarmData validation failed: $validation",
+				),
+			)
+		}
+		alarmManager.setAlarmClock(alarmClockInfo, alarmPendingIntent)
+	}
+}
+
+// Bad: swallowing errors or throwing generic exceptions
+override fun schedule(alarm: AlarmData, triggerTimeMillis: Long): Boolean {
+	return try {
+		alarmManager.setAlarmClock(alarmClockInfo, alarmPendingIntent)
+		true
+	} catch (e: Exception) {
+		false
+	}
+}
+```
+
+## Dependency injection (Metro DI)
+- Use `dev.zacsweers.metro.*` (`@Inject`, `@SingleIn(AppScope::class)`, `@ContributesBinding(AppScope::class)`, `@ContributesIntoMap(AppScope::class)`). Never introduce Hilt/Dagger annotations.
+
+## Compose & state
+- Keep screens stateless where possible: pass immutable `UiState` down and event lambdas up (UDF).
+- Use Material 3 Expressive components (`ExpressiveAlarmTheme`) and adaptive layouts (see `.agents/skills/adaptive/SKILL.md` and `.agents/skills/material-3-skill/SKILL.md`).
+
+## Personal function-writing preferences
+<!-- Add 2-3 Good vs. Bad examples of your own preferred function style here,
+     or run pstack's /correct and /automate-me to populate this section from real PR feedback. -->

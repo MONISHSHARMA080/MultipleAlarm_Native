@@ -94,3 +94,6 @@ node_modules/
 .dataconnect
 .kotlin/*
 .gplay/
+
+# Local Cursor verification proof artifacts
+.cursor/verification-evidence/
