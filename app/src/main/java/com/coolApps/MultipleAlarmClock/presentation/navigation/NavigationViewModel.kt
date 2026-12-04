@@ -58,12 +58,14 @@ class NavigationViewModel(
 			_onboardingFlow.value = stored
 			return stored
 		}
-		val candidate = when (Random.nextInt(4)) {
-			0 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_LONG
-			1 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_SHORT
-			2 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3
-			else -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_V4
-		}
+		val variants = listOf(
+			OnboardingFlow.ONBOARDING_FLOW_VARIANT_LONG,
+			OnboardingFlow.ONBOARDING_FLOW_VARIANT_SHORT,
+			OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3,
+			OnboardingFlow.ONBOARDING_FLOW_VARIANT_V4,
+			OnboardingFlow.ONBOARDING_FLOW_VARIANT_V5,
+		)
+		val candidate = variants[Random.nextInt(variants.size)]
 		val assigned = userPreferencesRepository.assignOnboardingFlowIfUnset(candidate)
 		_onboardingFlow.value = assigned
 		logD("onboarding flow: assigned $assigned")
