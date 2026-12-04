@@ -1,5 +1,4 @@
 package com.coolApps.MultipleAlarmClock.util
-import com.coolApps.MultipleAlarmClock.presentation.MainActivity
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -13,10 +12,29 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.navigation.Screen
 import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import com.coolApps.MultipleAlarmClock.presentation.MainActivity
+import com.coolApps.MultipleAlarmClock.presentation.navigation.Screen
 import dev.zacsweers.metro.Inject
 import kotlin.random.Random
+
+private val SCREEN_DEEP_LINKS: Map<Screen, String> = mapOf(
+	Screen.AlarmContainer to "alarmapp://home",
+	Screen.SettingsScreen to "alarmapp://settings",
+	Screen.AlarmCreateRoute to "alarmapp://create",
+	Screen.OnboardingScreen to "alarmapp://onboarding/a1",
+	Screen.OnboardingScreen2 to "alarmapp://onboarding/a2",
+	Screen.OnboardingScreen3 to "alarmapp://onboarding/a3",
+	Screen.OnboardingScreen4 to "alarmapp://onboarding/a4",
+	Screen.OnboardingScreen5 to "alarmapp://onboarding/a5",
+	Screen.OnboardingScreenB1 to "alarmapp://onboarding/v1",
+	Screen.OnboardingScreenB2 to "alarmapp://onboarding/v2",
+	Screen.OnboardingScreenB3 to "alarmapp://onboarding/v3",
+	Screen.OnboardingScreenB4 to "alarmapp://onboarding/v4",
+	Screen.OnboardingScreenB5 to "alarmapp://onboarding/v5",
+	Screen.Paywall to "alarmapp://paywall",
+	Screen.CustomerCenter to "alarmapp://customercenter",
+)
 
 enum class NotificationChannelType(
 		val channelId: String,
@@ -55,10 +73,11 @@ enum class NotificationChannelType(
 		description = "Re-engagement reminders when you haven't used alarms recently"
 	);
 }
+
 @Inject
 class NotificationHandler(@ApplicationContext val context: Context) {
 
-	 private var notificationManager: NotificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+	private var notificationManager: NotificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
 	fun build(
 		notificationChannel: NotificationChannelType,
@@ -84,14 +103,12 @@ class NotificationHandler(@ApplicationContext val context: Context) {
 	}
 
 	private fun getDeepLinkUriForScreen(screen: Screen): Uri {
-		return when (screen) {
-			is Screen.AlarmContainer -> "alarmapp://home".toUri()
-			is Screen.SettingsScreen -> "alarmapp://settings".toUri()
-			is Screen.AlarmEditRoute, is Screen.AlarmCreateRoute -> "alarmapp://create".toUri()
-			is Screen.OnboardingScreen, is Screen.OnboardingScreen2, is Screen.OnboardingScreen3, is Screen.OnboardingScreen4 -> "alarmapp://onboarding".toUri()
-			is Screen.Paywall -> "alarmapp://paywall".toUri()
-			is Screen.CustomerCenter -> "alarmapp://customercenter".toUri()
+		val uriString = if (screen is Screen.AlarmEditRoute) {
+			"alarmapp://create"
+		} else {
+			SCREEN_DEEP_LINKS[screen] ?: "alarmapp://home"
 		}
+		return uriString.toUri()
 	}
 
 	private fun createPendingIntent(uri: Uri): PendingIntent {
@@ -107,23 +124,23 @@ class NotificationHandler(@ApplicationContext val context: Context) {
 		)
 	}
 
-	private fun createNotificationChannel(notificationChannelDetail: NotificationChannelType){
+	private fun createNotificationChannel(notificationChannelDetail: NotificationChannelType) {
 		val channel = NotificationChannel(
-			 notificationChannelDetail.channelId, notificationChannelDetail.channelName,  notificationChannelDetail.importance
+			notificationChannelDetail.channelId, notificationChannelDetail.channelName, notificationChannelDetail.importance
 		).apply {
 			description = notificationChannelDetail.description
 		}
 		notificationManager.createNotificationChannel(channel)
 	}
+
 	/** call this function when you start your app on the coroutine to create all the notification channel*/
-	 fun createNotificationChannels(){
+	fun createNotificationChannels() {
 		NotificationChannelType.entries.forEach {
 			createNotificationChannel(it)
 		}
 	}
 
-	fun show(notification: Notification){
+	fun show(notification: Notification) {
 		notificationManager.notify(Random.nextInt(1, 100_000_000), notification)
 	}
-
 }

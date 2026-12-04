@@ -26,6 +26,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
+private val ONBOARDING_VARIANTS = listOf(
+	OnboardingFlow.ONBOARDING_FLOW_VARIANT_LONG,
+	OnboardingFlow.ONBOARDING_FLOW_VARIANT_SHORT,
+	OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3,
+	OnboardingFlow.ONBOARDING_FLOW_VARIANT_V4,
+	OnboardingFlow.ONBOARDING_FLOW_VARIANT_V5,
+)
+
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppScope::class)
@@ -58,12 +66,7 @@ class NavigationViewModel(
 			_onboardingFlow.value = stored
 			return stored
 		}
-		val candidate = when (Random.nextInt(4)) {
-			0 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_LONG
-			1 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_SHORT
-			2 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3
-			else -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_V4
-		}
+		val candidate = ONBOARDING_VARIANTS[Random.nextInt(ONBOARDING_VARIANTS.size)]
 		val assigned = userPreferencesRepository.assignOnboardingFlowIfUnset(candidate)
 		_onboardingFlow.value = assigned
 		logD("onboarding flow: assigned $assigned")
