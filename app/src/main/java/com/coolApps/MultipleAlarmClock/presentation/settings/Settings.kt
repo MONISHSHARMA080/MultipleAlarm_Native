@@ -53,7 +53,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,18 +73,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.zacsweers.metrox.viewmodel.metroViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.coolApps.MultipleAlarmClock.BuildConfig
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
-import com.coolApps.MultipleAlarmClock.presentation.logD
 import com.coolApps.MultipleAlarmClock.util.openPlayStore
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsScreen(
-		onNavigateBack: () -> Unit,
-		onShowPaywall: (PaywallTriggerType) -> Unit,
-		onNavigateToCustomerCenter: () -> Unit,
+	onNavigateBack: () -> Unit,
+	onShowPaywall: (PaywallTriggerType) -> Unit,
+	onNavigateToCustomerCenter: () -> Unit,
+	modifier: Modifier = Modifier,
 ) {
 	var feedbackText by rememberSaveable { mutableStateOf("") }
 
@@ -96,23 +97,10 @@ fun SettingsScreen(
 	val view = LocalView.current
 
 	Scaffold(
-		modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+		modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
 		containerColor = MaterialTheme.colorScheme.surface,
 		contentWindowInsets = WindowInsets.safeDrawing,
 		topBar = {
-			val backInteractionSource = remember { MutableInteractionSource() }
-			val isBackPressed by backInteractionSource.collectIsPressedAsState()
-			val backCorner by animateDpAsState(
-				targetValue = if (isBackPressed) 8.dp else 14.dp,
-				animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-				label = "backCorner"
-			)
-			val backScale by animateFloatAsState(
-				targetValue = if (isBackPressed) 0.92f else 1f,
-				animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-				label = "backScale"
-			)
-
 			TopAppBar(
 				title = {
 					Text(
@@ -133,7 +121,6 @@ fun SettingsScreen(
 							contentDescription = stringResource(R.string.alarm_picker_back_desc)
 						)
 					}
-
 				},
 				colors = TopAppBarDefaults.topAppBarColors(
 					containerColor = Color.Transparent,
@@ -161,11 +148,6 @@ fun SettingsScreen(
 				),
 				verticalArrangement = Arrangement.spacedBy(24.dp)
 			) {
-
-				// ---------------------------------------------------------
-				// PREMIUM
-				// ---------------------------------------------------------
-
 				item {
 					SettingsSection(
 						title = stringResource(R.string.settings_section_premium)
@@ -214,10 +196,6 @@ fun SettingsScreen(
 						)
 					}
 				}
-
-				// ---------------------------------------------------------
-				// FEEDBACK
-				// ---------------------------------------------------------
 
 				item {
 					SettingsSection(
@@ -282,9 +260,7 @@ fun SettingsScreen(
 										.heightIn(min = 120.dp),
 									placeholder = {
 										Text(
-											text = stringResource(
-												R.string.feedback_placeholder
-											)
+											text = stringResource(R.string.feedback_placeholder)
 										)
 									},
 									shape = RoundedCornerShape(16.dp),
@@ -301,14 +277,10 @@ fun SettingsScreen(
 										)
 									},
 									colors = OutlinedTextFieldDefaults.colors(
-										focusedContainerColor =
-											MaterialTheme.colorScheme.surfaceContainerLowest,
-										unfocusedContainerColor =
-											MaterialTheme.colorScheme.surfaceContainerLowest,
-										focusedBorderColor =
-											MaterialTheme.colorScheme.primary,
-										unfocusedBorderColor =
-											MaterialTheme.colorScheme.outlineVariant
+										focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+										unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+										focusedBorderColor = MaterialTheme.colorScheme.primary,
+										unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
 									)
 								)
 
@@ -331,9 +303,7 @@ fun SettingsScreen(
 
 									FilledTonalButton(
 										onClick = {
-											settingsViewModel.submitFeedback(
-												feedbackText
-											)
+											settingsViewModel.submitFeedback(feedbackText)
 											feedbackText = ""
 										},
 										interactionSource = sendInteractionSource,
@@ -350,9 +320,7 @@ fun SettingsScreen(
 											modifier = Modifier.size(18.dp)
 										)
 
-										Spacer(
-											modifier = Modifier.width(8.dp)
-										)
+										Spacer(modifier = Modifier.width(8.dp))
 
 										Text(
 											text = stringResource(R.string.settings_feedback_send),
@@ -365,48 +333,27 @@ fun SettingsScreen(
 					}
 				}
 
-				// ---------------------------------------------------------
-				// ABOUT
-				// ---------------------------------------------------------
-
 				item {
 					SettingsSection(
 						title = stringResource(R.string.about_section_title)
 					) {
-
-						val appName =
-							stringResource(R.string.app_name)
-
-						val rateAppTitle =
-							stringResource(
-								R.string.rate_app_title,
-								appName
-							)
-
-						val appVersion =
-							remember(context) {
-								getAppVersion(context)
-							}
+						val appName = stringResource(R.string.app_name)
+						val rateAppTitle = stringResource(R.string.rate_app_title, appName)
+						val appVersion = remember(context) { getAppVersion(context) }
 
 						Column(
 							modifier = Modifier.fillMaxWidth(),
 							verticalArrangement = Arrangement.spacedBy(3.dp)
 						) {
-
 							SettingsListItem(
 								icon = Icons.Outlined.Star,
 								title = rateAppTitle,
-								subtitle = stringResource(
-									R.string.rate_app_subtitle
-								),
+								subtitle = stringResource(R.string.rate_app_subtitle),
 								onClick = {
 									openPlayStore(context)
-
 									settingsViewModel.captureEvent(
 										"Rate App Clicked",
-										mapOf(
-											"screen" to "Setting"
-										)
+										mapOf("screen" to "Setting")
 									)
 								},
 								trailing = {
@@ -430,9 +377,7 @@ fun SettingsScreen(
 
 							SettingsListItem(
 								icon = Icons.Outlined.Info,
-								title = stringResource(
-									R.string.about_version_title
-								),
+								title = stringResource(R.string.about_version_title),
 								subtitle = appVersion,
 								onClick = null,
 								trailing = {
@@ -460,30 +405,20 @@ fun SettingsScreen(
 	}
 }
 
-
-private fun getAppVersion(context: Context): String {
-	return try {
-		val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-		logD("app version is ${packageInfo.versionName}")
-		val versionName = packageInfo.versionName
-		val versionCode = packageInfo.longVersionCode
-		context.getString(R.string.settings_version_format, versionName, versionCode)
-	} catch (e: Exception) {
-		"v1.0.0"
-	}
-}
+private fun getAppVersion(context: Context): String =
+	context.getString(R.string.settings_version_format, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SettingsListItem(
-		icon: ImageVector,
-		title: String,
-		subtitle: String,
-		onClick: (() -> Unit)?,
-		trailing: @Composable (() -> Unit)? = null,
-		emphasized: Boolean = false,
-		topCorner: Dp = 24.dp,
-		bottomCorner: Dp = 24.dp,
+	icon: ImageVector,
+	title: String,
+	subtitle: String,
+	onClick: (() -> Unit)?,
+	trailing: @Composable (() -> Unit)? = null,
+	emphasized: Boolean = false,
+	topCorner: Dp = 24.dp,
+	bottomCorner: Dp = 24.dp,
 ) {
 	val interactionSource = remember { MutableInteractionSource() }
 	val isPressed by interactionSource.collectIsPressedAsState()
@@ -569,7 +504,6 @@ private fun SettingsListItem(
 				),
 			verticalAlignment = Alignment.CenterVertically
 		) {
-
 			Box(
 				modifier = Modifier
 					.size(46.dp)
@@ -595,13 +529,9 @@ private fun SettingsListItem(
 				)
 			}
 
-			Spacer(
-				modifier = Modifier.width(16.dp)
-			)
+			Spacer(modifier = Modifier.width(16.dp))
 
-			Column(
-				modifier = Modifier.weight(1f)
-			) {
+			Column(modifier = Modifier.weight(1f)) {
 				Text(
 					text = title,
 					style = MaterialTheme.typography.titleMedium,
@@ -609,9 +539,7 @@ private fun SettingsListItem(
 					fontWeight = if (emphasized) FontWeight.ExtraBold else FontWeight.Bold
 				)
 
-				Spacer(
-					modifier = Modifier.height(3.dp)
-				)
+				Spacer(modifier = Modifier.height(3.dp))
 
 				Text(
 					text = subtitle,
@@ -621,13 +549,9 @@ private fun SettingsListItem(
 			}
 
 			if (trailing != null) {
-				Spacer(
-					modifier = Modifier.width(12.dp)
-				)
+				Spacer(modifier = Modifier.width(12.dp))
 
-				CompositionLocalProvider(
-					LocalContentColor provides contentColor
-				) {
+				CompositionLocalProvider(LocalContentColor provides contentColor) {
 					trailing()
 				}
 			}
@@ -637,8 +561,8 @@ private fun SettingsListItem(
 
 @Composable
 private fun SettingsSection(
-		title: String,
-		content: @Composable ColumnScope.() -> Unit
+	title: String,
+	content: @Composable ColumnScope.() -> Unit
 ) {
 	Column(
 		modifier = Modifier.fillMaxWidth(),
@@ -649,10 +573,7 @@ private fun SettingsSection(
 			style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 0.8.sp),
 			color = MaterialTheme.colorScheme.primary,
 			fontWeight = FontWeight.ExtraBold,
-			modifier = Modifier.padding(
-				start = 8.dp,
-				bottom = 2.dp
-			)
+			modifier = Modifier.padding(start = 8.dp, bottom = 2.dp)
 		)
 
 		content()

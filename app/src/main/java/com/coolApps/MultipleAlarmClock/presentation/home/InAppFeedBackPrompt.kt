@@ -14,7 +14,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -58,10 +57,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -141,10 +138,6 @@ fun InAppFeedbackPrompt(
 							.verticalScroll(rememberScrollState()),
 						horizontalAlignment = Alignment.CenterHorizontally,
 					) {
-//						PromptHeroIcon(isCompactWidth = isCompactWidth)
-
-//						Spacer(Modifier.height(16.dp))
-
 						val spatialOffsetSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
 						val spatialSizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
 						val spatialFloatSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
@@ -196,38 +189,6 @@ fun InAppFeedbackPrompt(
 				}
 			}
 		}
-	}
-}
-
-@Composable
-private fun PromptHeroIcon(
-	isCompactWidth: Boolean,
-	modifier: Modifier = Modifier,
-) {
-	val badgeSize = if (isCompactWidth) 52.dp else 60.dp
-	val badgeCorner = if (isCompactWidth) 16.dp else 20.dp
-	val iconSize = if (isCompactWidth) 26.dp else 30.dp
-
-	Box(
-		modifier = modifier
-			.size(badgeSize)
-			.clip(RoundedCornerShape(badgeCorner))
-			.background(
-				Brush.radialGradient(
-					listOf(
-						MaterialTheme.colorScheme.primaryContainer,
-						MaterialTheme.colorScheme.tertiaryContainer,
-					),
-				),
-			),
-		contentAlignment = Alignment.Center,
-	) {
-		Icon(
-			imageVector = Icons.Filled.Star,
-			contentDescription = null,
-			tint = MaterialTheme.colorScheme.onPrimaryContainer,
-			modifier = Modifier.size(iconSize),
-		)
 	}
 }
 
