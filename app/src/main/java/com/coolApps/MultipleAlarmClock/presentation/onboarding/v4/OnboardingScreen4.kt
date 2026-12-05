@@ -38,11 +38,11 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
@@ -185,10 +185,10 @@ fun OnboardingScreen4(
 						)
 					}
 					Spacer(modifier = Modifier.width(8.dp))
-					LinearProgressIndicator(
+					LinearWavyProgressIndicator(
 						progress = { animatedProgress },
 						modifier = Modifier
-							.fillMaxWidth()
+							.weight(1f)
 							.padding(end = 12.dp),
 					)
 				}
@@ -464,6 +464,7 @@ private fun LockBadge4() {
 	)
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun OfferingsPlaceholderScreen4(onButtonStateChange: (ButtonState) -> Unit) {
 	LaunchedEffect(Unit) {
@@ -473,6 +474,6 @@ private fun OfferingsPlaceholderScreen4(onButtonStateChange: (ButtonState) -> Un
 		modifier = Modifier.fillMaxSize(),
 		contentAlignment = Alignment.Center,
 	) {
-		CircularProgressIndicator()
+		CircularWavyProgressIndicator()
 	}
 }

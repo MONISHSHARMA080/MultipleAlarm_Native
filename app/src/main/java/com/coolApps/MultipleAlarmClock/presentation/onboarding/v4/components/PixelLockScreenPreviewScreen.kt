@@ -44,10 +44,10 @@ import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Wifi
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.motionScheme
 import androidx.compose.material3.MaterialTheme.shapes
@@ -74,7 +74,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -131,7 +130,7 @@ fun PixelLockScreenPreviewScreen(
 			modifier = modifier.fillMaxSize(),
 			contentAlignment = Alignment.Center,
 		) {
-			CircularProgressIndicator()
+			CircularWavyProgressIndicator()
 		}
 		return
 	}
@@ -431,10 +430,9 @@ private fun WideScheduleSummaryCard(
 				}
 			}
 
-			LinearProgressIndicator(
+			LinearWavyProgressIndicator(
 				progress = { progress },
 				modifier = Modifier.fillMaxWidth(),
-				strokeCap = StrokeCap.Round,
 			)
 
 			Text(
