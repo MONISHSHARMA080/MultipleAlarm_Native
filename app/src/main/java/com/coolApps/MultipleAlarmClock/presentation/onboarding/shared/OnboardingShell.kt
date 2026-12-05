@@ -1,109 +1,108 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.shared
 
-import androidx.compose.animation.AnimatedContent
+import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
 
-private const val WARM_TOP_ALPHA = 0.28f
-private const val WARM_MID_ALPHA = 0.12f
-private const val SLIDE_OFFSET_DIVISOR = 4
+private const val STEP_TRANSITION_MS = 240
+private const val SLIDE_OFFSET_DIVISOR = 8
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun <T> OnboardingShell(
 	stepKey: T,
 	progress: Float,
-	primaryLabel: String,
-	onPrimaryClick: () -> Unit,
+	primaryLabel: String?,
+	onPrimaryClick: (() -> Unit)?,
 	modifier: Modifier = Modifier,
 	canGoBack: Boolean = false,
-	onBack: (() -> Unit)? = null,
+	onBack: () -> Unit = {},
 	isPrimaryEnabled: Boolean = true,
-	isWarmBackground: Boolean = false,
+	showBottomBar: Boolean = true,
 	secondaryLabel: String? = null,
 	onSecondaryClick: (() -> Unit)? = null,
 	content: @Composable (T) -> Unit,
 ) {
-	Column(
-		modifier = modifier
-			.fillMaxSize()
-			.shellBackground(MaterialTheme.colorScheme, isWarmBackground)
-			.statusBarsPadding()
-			.navigationBarsPadding(),
-	) {
-		OnboardingTopBar(
-			progress = progress.coerceIn(minimumValue = 0f, maximumValue = 1f),
-			canGoBack = canGoBack,
-			onBack = onBack,
-		)
-		Box(
-			modifier = Modifier
-				.weight(1f)
-				.fillMaxWidth(),
-		) {
-			OnboardingStepTransition(stepKey = stepKey, content = content)
-		}
-		OnboardingBottomBar(
-			primaryLabel = primaryLabel,
-			onPrimaryClick = onPrimaryClick,
-			isPrimaryEnabled = isPrimaryEnabled,
-			secondaryLabel = secondaryLabel,
-			onSecondaryClick = onSecondaryClick,
-		)
-	}
-}
+	BackHandler(enabled = canGoBack, onBack = onBack)
 
-private fun Modifier.shellBackground(
-	colorScheme: ColorScheme,
-	isWarmBackground: Boolean,
-): Modifier = if (isWarmBackground) {
-	background(
-		Brush.verticalGradient(
-			colors = listOf(
-				colorScheme.tertiaryContainer.copy(alpha = WARM_TOP_ALPHA),
-				colorScheme.primaryContainer.copy(alpha = WARM_MID_ALPHA),
-				colorScheme.background,
-			),
-		),
-	)
-} else {
-	background(colorScheme.background)
+	Scaffold(
+		modifier = modifier.fillMaxSize(),
+		containerColor = MaterialTheme.colorScheme.surface,
+		topBar = {
+			OnboardingTopBar(
+				progress = progress,
+				canGoBack = canGoBack,
+				onBack = onBack,
+			)
+		},
+		bottomBar = {
+			if (showBottomBar && primaryLabel != null && onPrimaryClick != null) {
+				OnboardingBottomBar(
+					primaryLabel = primaryLabel,
+					isPrimaryEnabled = isPrimaryEnabled,
+					onPrimaryClick = onPrimaryClick,
+					secondaryLabel = secondaryLabel,
+					onSecondaryClick = onSecondaryClick,
+				)
+			}
+		},
+	) { innerPadding ->
+		AnimatedContent(
+			targetState = stepKey,
+			transitionSpec = {
+				(fadeIn(tween(STEP_TRANSITION_MS)) + slideInHorizontally(tween(STEP_TRANSITION_MS)) { it / SLIDE_OFFSET_DIVISOR })
+					.togetherWith(
+						fadeOut(tween(STEP_TRANSITION_MS)) + slideOutHorizontally(tween(STEP_TRANSITION_MS)) { -it / SLIDE_OFFSET_DIVISOR },
+					)
+			},
+			label = "onboardingStepTransition",
+			modifier = Modifier
+				.fillMaxSize()
+				.padding(innerPadding),
+		) { targetStep ->
+			Box(modifier = Modifier.fillMaxSize()) {
+				content(targetStep)
+			}
+		}
+	}
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -111,26 +110,29 @@ private fun Modifier.shellBackground(
 private fun OnboardingTopBar(
 	progress: Float,
 	canGoBack: Boolean,
-	onBack: (() -> Unit)?,
+	onBack: () -> Unit,
 ) {
-	val animatedProgress by animateFloatAsState(
-		targetValue = progress,
-		animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-		label = "onboardingProgress",
-	)
 	Row(
 		modifier = Modifier
 			.fillMaxWidth()
-			.padding(horizontal = 16.dp, vertical = 12.dp),
+			.statusBarsPadding()
+			.padding(horizontal = 20.dp, vertical = 12.dp),
 		verticalAlignment = Alignment.CenterVertically,
-		horizontalArrangement = Arrangement.spacedBy(8.dp),
+		horizontalArrangement = Arrangement.spacedBy(12.dp),
 	) {
-		if (canGoBack && onBack != null) {
-			IconButton(onClick = onBack) {
+		val animatedProgress by animateFloatAsState(
+			targetValue = progress.coerceIn(minimumValue = 0f, maximumValue = 1f),
+			animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+			label = "onboardingProgress",
+		)
+		if (canGoBack) {
+			FilledTonalIconButton(
+				onClick = onBack,
+				modifier = Modifier.size(44.dp),
+			) {
 				Icon(
 					imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
 					contentDescription = stringResource(R.string.onb_a_back_cd),
-					tint = MaterialTheme.colorScheme.onSurface,
 				)
 			}
 		}
@@ -138,54 +140,38 @@ private fun OnboardingTopBar(
 			progress = { animatedProgress },
 			modifier = Modifier
 				.weight(1f)
-				.padding(horizontal = 4.dp),
+				.height(8.dp),
 		)
-	}
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun <T> OnboardingStepTransition(
-	stepKey: T,
-	content: @Composable (T) -> Unit,
-) {
-	val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-	AnimatedContent(
-		targetState = stepKey,
-		transitionSpec = {
-			(slideInHorizontally { width -> width / SLIDE_OFFSET_DIVISOR } + fadeIn(effectsSpec))
-				.togetherWith(
-					slideOutHorizontally { width -> -width / SLIDE_OFFSET_DIVISOR } + fadeOut(effectsSpec),
-				)
-		},
-		label = "onboardingStepContent",
-	) { target ->
-		content(target)
 	}
 }
 
 @Composable
 private fun OnboardingBottomBar(
 	primaryLabel: String,
-	onPrimaryClick: () -> Unit,
 	isPrimaryEnabled: Boolean,
+	onPrimaryClick: () -> Unit,
 	secondaryLabel: String?,
 	onSecondaryClick: (() -> Unit)?,
 ) {
+	val view = LocalView.current
 	Column(
 		modifier = Modifier
 			.fillMaxWidth()
-			.background(Color.Transparent)
+			.navigationBarsPadding()
 			.padding(horizontal = 24.dp, vertical = 16.dp),
 		horizontalAlignment = Alignment.CenterHorizontally,
+		verticalArrangement = Arrangement.spacedBy(8.dp),
 	) {
 		Button(
-			onClick = onPrimaryClick,
+			onClick = {
+				view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+				onPrimaryClick()
+			},
 			enabled = isPrimaryEnabled,
-			shape = RoundedCornerShape(20.dp),
+			shape = RoundedCornerShape(28.dp),
 			modifier = Modifier
 				.fillMaxWidth()
-				.height(56.dp),
+				.height(58.dp),
 		) {
 			Text(
 				text = primaryLabel,
@@ -193,11 +179,7 @@ private fun OnboardingBottomBar(
 			)
 		}
 		if (secondaryLabel != null && onSecondaryClick != null) {
-			Spacer(modifier = Modifier.height(6.dp))
-			TextButton(
-				onClick = onSecondaryClick,
-				modifier = Modifier.fillMaxWidth(),
-			) {
+			TextButton(onClick = onSecondaryClick) {
 				Text(
 					text = secondaryLabel,
 					style = MaterialTheme.typography.labelLarge,

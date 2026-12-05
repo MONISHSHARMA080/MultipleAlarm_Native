@@ -1,33 +1,19 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.components
 
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
-import com.coolApps.MultipleAlarmClock.data.paywall.OfferingState
-import java.time.DayOfWeek
+
+private const val DEFAULT_START_MINUTES = 390
+private const val DEFAULT_WINDOW_MINUTES = 30
+private const val DEFAULT_INTERVAL_MINUTES = 5L
 
 data class OnboardingFlowState(
-	val alarmCountBucket: Int = 1,
-	val startMinutesOfDay: Int = 390,
-	val endMinutesOfDay: Int = 420,
-	val intervalMinutes: Long = 5L,
-	val selectedDays: Set<DayOfWeek> = setOf(
-		DayOfWeek.MONDAY,
-		DayOfWeek.TUESDAY,
-		DayOfWeek.WEDNESDAY,
-		DayOfWeek.THURSDAY,
-		DayOfWeek.FRIDAY,
-	),
-	val isRandomSoundEnabled: Boolean = true,
-	val isVolumeOverrideEnabled: Boolean = true,
-	val overrideVolume: Float = 0.85f,
-	val deepSleepLevel: Int = 2,
-	val volumeTrapLevel: Int = 2,
-	val saboteurIndex: Int = 0,
-	val reclaimGoalIndex: Int = 0,
-	val dismissalHabit: Int = 3,
-	val soundSensitivity: Int = 3,
-	val wakeRunway: Int = 2,
-	val wakeMessage: String = "",
-	val isArming: Boolean = false,
-	val armedAlarm: AlarmData? = null,
-	val offeringState: OfferingState = OfferingState.Loading,
+	val alarmCountBucket: Int? = null,
+	val startMinutesOfDay: Int = DEFAULT_START_MINUTES,
+	val windowMinutes: Int = DEFAULT_WINDOW_MINUTES,
+	val intervalMinutes: Long = DEFAULT_INTERVAL_MINUTES,
+	val deepSleepLevel: Int? = null,
+	val saboteurIndex: Int? = null,
+	val reclaimGoalIndex: Int? = null,
+	val alarmHabitIndex: Int? = null,
+	val savedAlarm: AlarmData? = null,
 )

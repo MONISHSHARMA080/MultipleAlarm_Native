@@ -1,7 +1,8 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -24,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -37,15 +37,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
 
-private const val TINT_ANIM_MS = 420
-private const val STEP_TRANSITION_MS = 280
+private const val STEP_TRANSITION_MS = 260
 private const val SLIDE_DIVISOR = 6
-private val PRIMARY_CTA_HEIGHT = 64.dp
+private val PRIMARY_CTA_HEIGHT = 58.dp
 private val PRIMARY_CTA_CORNER = 28.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -54,25 +52,22 @@ fun <T> OnboardingScaffold(
 	stepKey: T,
 	modifier: Modifier = Modifier,
 	progress: Float? = null,
-	backgroundTint: Color = MaterialTheme.colorScheme.surface,
 	onBack: (() -> Unit)? = null,
+	showBottomBar: Boolean = true,
 	primaryCtaText: String? = null,
 	onPrimaryCta: (() -> Unit)? = null,
 	isPrimaryCtaEnabled: Boolean = true,
-	isPrimaryCtaLoading: Boolean = false,
 	secondaryCtaText: String? = null,
 	onSecondaryCta: (() -> Unit)? = null,
 	content: @Composable (T) -> Unit,
 ) {
-	val animatedBg by animateColorAsState(
-		targetValue = backgroundTint,
-		animationSpec = tween(durationMillis = TINT_ANIM_MS),
-		label = "onboardingScaffoldBg",
-	)
+	BackHandler(enabled = onBack != null) {
+		onBack?.invoke()
+	}
 
 	Scaffold(
 		modifier = modifier.fillMaxSize(),
-		containerColor = animatedBg,
+		containerColor = MaterialTheme.colorScheme.surface,
 		topBar = {
 			OnboardingTopBar(
 				progress = progress,
@@ -80,14 +75,15 @@ fun <T> OnboardingScaffold(
 			)
 		},
 		bottomBar = {
-			OnboardingBottomBar(
-				primaryCtaText = primaryCtaText,
-				onPrimaryCta = onPrimaryCta,
-				isPrimaryCtaEnabled = isPrimaryCtaEnabled,
-				isPrimaryCtaLoading = isPrimaryCtaLoading,
-				secondaryCtaText = secondaryCtaText,
-				onSecondaryCta = onSecondaryCta,
-			)
+			if (showBottomBar) {
+				OnboardingBottomBar(
+					primaryCtaText = primaryCtaText,
+					onPrimaryCta = onPrimaryCta,
+					isPrimaryCtaEnabled = isPrimaryCtaEnabled,
+					secondaryCtaText = secondaryCtaText,
+					onSecondaryCta = onSecondaryCta,
+				)
+			}
 		},
 	) { innerPadding ->
 		AnimatedContent(
@@ -95,7 +91,7 @@ fun <T> OnboardingScaffold(
 			transitionSpec = {
 				(fadeIn(tween(STEP_TRANSITION_MS)) + slideInHorizontally(tween(STEP_TRANSITION_MS)) { width -> width / SLIDE_DIVISOR })
 					.togetherWith(
-						fadeOut(tween(STEP_TRANSITION_MS)) + slideOutHorizontally(tween(STEP_TRANSITION_MS)) { width -> -width / SLIDE_DIVISOR }
+						fadeOut(tween(STEP_TRANSITION_MS)) + slideOutHorizontally(tween(STEP_TRANSITION_MS)) { width -> -width / SLIDE_DIVISOR },
 					)
 			},
 			label = "onboardingStepTransition",
@@ -141,11 +137,16 @@ private fun OnboardingTopBar(
 			}
 		}
 		if (progress != null) {
+			val animatedProgress by animateFloatAsState(
+				targetValue = progress.coerceIn(minimumValue = 0f, maximumValue = 1f),
+				animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+				label = "onboardingScaffoldProgress",
+			)
 			LinearWavyProgressIndicator(
-				progress = { progress.coerceIn(minimumValue = 0f, maximumValue = 1f) },
+				progress = { animatedProgress },
 				modifier = Modifier
 					.weight(1f)
-					.height(10.dp),
+					.height(8.dp),
 			)
 		}
 	}
@@ -156,7 +157,6 @@ private fun OnboardingBottomBar(
 	primaryCtaText: String?,
 	onPrimaryCta: (() -> Unit)?,
 	isPrimaryCtaEnabled: Boolean,
-	isPrimaryCtaLoading: Boolean,
 	secondaryCtaText: String?,
 	onSecondaryCta: (() -> Unit)?,
 	modifier: Modifier = Modifier,
@@ -176,12 +176,19 @@ private fun OnboardingBottomBar(
 		verticalArrangement = Arrangement.spacedBy(8.dp),
 	) {
 		if (hasPrimary) {
-			OnboardingPrimaryCtaButton(
-				text = primaryCtaText,
+			Button(
 				onClick = onPrimaryCta,
-				isEnabled = isPrimaryCtaEnabled,
-				isLoading = isPrimaryCtaLoading,
-			)
+				enabled = isPrimaryCtaEnabled,
+				shape = RoundedCornerShape(PRIMARY_CTA_CORNER),
+				modifier = Modifier
+					.fillMaxWidth()
+					.height(PRIMARY_CTA_HEIGHT),
+			) {
+				Text(
+					text = primaryCtaText,
+					style = MaterialTheme.typography.titleMedium,
+				)
+			}
 		}
 		if (hasSecondary) {
 			TextButton(onClick = onSecondaryCta) {
@@ -190,37 +197,6 @@ private fun OnboardingBottomBar(
 					style = MaterialTheme.typography.labelLarge,
 				)
 			}
-		}
-	}
-}
-
-@Composable
-private fun OnboardingPrimaryCtaButton(
-	text: String,
-	onClick: () -> Unit,
-	isEnabled: Boolean,
-	isLoading: Boolean,
-	modifier: Modifier = Modifier,
-) {
-	Button(
-		onClick = onClick,
-		enabled = isEnabled && !isLoading,
-		shape = RoundedCornerShape(PRIMARY_CTA_CORNER),
-		modifier = modifier
-			.fillMaxWidth()
-			.height(PRIMARY_CTA_HEIGHT),
-	) {
-		if (isLoading) {
-			CircularProgressIndicator(
-				modifier = Modifier.size(24.dp),
-				strokeWidth = 2.5.dp,
-				color = MaterialTheme.colorScheme.onPrimary,
-			)
-		} else {
-			Text(
-				text = text,
-				style = MaterialTheme.typography.titleMedium,
-			)
 		}
 	}
 }

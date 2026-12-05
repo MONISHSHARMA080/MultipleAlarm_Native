@@ -33,6 +33,7 @@ private val UNSELECTED_CORNER = 28.dp
 private val SELECTED_CORNER = 14.dp
 private val SELECTED_BORDER_WIDTH = 2.dp
 private val UNSELECTED_BORDER_WIDTH = 1.dp
+private const val SELECTED_SUBTITLE_ALPHA = 0.8f
 
 @Composable
 fun OnboardingChoiceCard(
@@ -131,11 +132,7 @@ private fun ChoiceCardBody(
 				style = MaterialTheme.typography.titleMedium,
 			)
 			if (!subtitle.isNullOrBlank()) {
-				Text(
-					text = subtitle,
-					style = MaterialTheme.typography.bodyMedium,
-					color = MaterialTheme.colorScheme.onSurfaceVariant,
-				)
+				ChoiceCardSubtitle(subtitle = subtitle, isSelected = isSelected)
 			}
 		}
 		if (!badgeText.isNullOrBlank()) {
@@ -154,4 +151,21 @@ private fun ChoiceCardBody(
 			)
 		}
 	}
+}
+
+@Composable
+private fun ChoiceCardSubtitle(
+	subtitle: String,
+	isSelected: Boolean,
+) {
+	val subtitleColor = if (isSelected) {
+		MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = SELECTED_SUBTITLE_ALPHA)
+	} else {
+		MaterialTheme.colorScheme.onSurfaceVariant
+	}
+	Text(
+		text = subtitle,
+		style = MaterialTheme.typography.bodyMedium,
+		color = subtitleColor,
+	)
 }
