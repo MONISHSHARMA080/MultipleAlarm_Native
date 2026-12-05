@@ -122,12 +122,21 @@ class AlarmService(
         intentHashMap.putIfAbsent(alarmIntentData.alarmIdInDb, intent)
         logD("c,  and hashMapSize:${intentHashMap.size}")
 
+        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        val playbackContext = PlayAlarm.PlaybackContext(
+            isForegroundService = true,
+            foregroundServiceType = foregroundServiceType,
+            canUseFullScreenIntent = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+                notificationManager.canUseFullScreenIntent(),
+            areNotificationsEnabled = notificationManager.areNotificationsEnabled(),
+        )
+
         coroutineScope.launch {
             val alarmData = alarmDao.getAlarmById(alarmIntentData.alarmIdInDb)
             val soundUri = alarmData?.sound?.toUri() ?: getRandomAlarm()
             val alarmVolume = alarmData?.alarmVolume
             withContext(Dispatchers.Main){
-                playAlarm.play(soundUri, alarmVolume)
+                playAlarm.play(soundUri, alarmVolume, playbackContext)
             }
         }
         return START_REDELIVER_INTENT
@@ -225,69 +234,65 @@ class AlarmService(
         Log.d("AAAAA", "[AlarmService] $message")
     }
 
-    private fun buildNotification(context:Context, originalIntent: Intent):Result<Pair<Notification, AlarmActivityIntentData>>{
-        return runCatching {
-            val notificationManager = context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            val channelId = NotificationChannelType.AlarmNotification.channelId
+    private fun buildNotification(context: Context, originalIntent: Intent): Result<Pair<Notification, AlarmActivityIntentData>> {
+        val intentData = IntentCompat.getParcelableExtra(originalIntent, "intentData", AlarmActivityIntentData::class.java)
+            ?: return Result.failure(IllegalArgumentException("Expected intent data to be in the intent but got null"))
 
-            val intentData = IntentCompat.getParcelableExtra( originalIntent,"intentData", AlarmActivityIntentData::class.java)
-                ?: return Result.failure(Exception("Expected to intent data to be in the intent but got it as null"))
+        val notificationManager = context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        val channelId = NotificationChannelType.AlarmNotification.channelId
 
-            val channel = NotificationChannel(
-                channelId,
-                "Alarm Notification",
-                NotificationManager.IMPORTANCE_HIGH // Necessary for heads-up
-
-            ).apply {
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                enableVibration(true)
-                setSound(null,null)
-               setBypassDnd(true)
-            }
-            notificationManager.createNotificationChannel(channel)
-
-            // 2. Create the Intent for your AlarmActivity
-            val fullScreenIntent = Intent(context, AlarmActivity::class.java).apply {
-                putExtras(originalIntent) // Carry over your alarm data
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION
-            }
-            val fullScreenPendingIntent = PendingIntent.getActivity(
-
-                context,
-                intentData.alarmIdInDb,
-                fullScreenIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            val dismissIntent = Intent(this, AlarmService::class.java).apply {
-                action = ACTION_DISMISS_ALARM
-                putExtras(originalIntent) // Carry over your alarm data
-            }
-            val dismissPendingIntent = PendingIntent.getService(
-                this,
-                intentData.alarmIdInDb, dismissIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
-
-            // 3. Build the Notification
-            val largeIconBitmap = BitmapFactory.decodeResource(context.resources, R.mipmap.app_icon)
-
-            val builder = NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.drawable.ic_notification)
-                .setLargeIcon(largeIconBitmap)
-                .setColor(ContextCompat.getColor(context, R.color.notification_accent))
-                .setContentTitle("Alarm")
-                .setContentText(if(intentData.message != "") intentData.message else "Alarm is ringing")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setFullScreenIntent(fullScreenPendingIntent, true) // THE KEY STEP
-                .addAction(android.R.drawable.ic_delete, "Dismiss", dismissPendingIntent)
-                .setDeleteIntent(dismissPendingIntent)
-                .setAutoCancel(false)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setDefaults(0)
-                .setSound(null)
-            return@runCatching Pair(builder.build(), intentData)
+        val channel = NotificationChannel(
+            channelId,
+            "Alarm Notification",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            enableVibration(true)
+            setSound(null, null)
+            setBypassDnd(true)
         }
+        notificationManager.createNotificationChannel(channel)
+
+        val fullScreenIntent = Intent(context, AlarmActivity::class.java).apply {
+            putExtras(originalIntent)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION
+        }
+        val fullScreenPendingIntent = PendingIntent.getActivity(
+            context,
+            intentData.alarmIdInDb,
+            fullScreenIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val dismissIntent = Intent(this, AlarmService::class.java).apply {
+            action = ACTION_DISMISS_ALARM
+            putExtras(originalIntent)
+        }
+        val dismissPendingIntent = PendingIntent.getService(
+            this,
+            intentData.alarmIdInDb,
+            dismissIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val largeIconBitmap = BitmapFactory.decodeResource(context.resources, R.mipmap.app_icon)
+
+        val builder = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setLargeIcon(largeIconBitmap)
+            .setColor(ContextCompat.getColor(context, R.color.notification_accent))
+            .setContentTitle("Alarm")
+            .setContentText(if (intentData.message != "") intentData.message else "Alarm is ringing")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setContentIntent(fullScreenPendingIntent)
+            .setFullScreenIntent(fullScreenPendingIntent, true)
+            .addAction(android.R.drawable.ic_delete, "Dismiss", dismissPendingIntent)
+            .setDeleteIntent(dismissPendingIntent)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setDefaults(0)
+            .setSound(null)
+        return Result.success(Pair(builder.build(), intentData))
     }
 }

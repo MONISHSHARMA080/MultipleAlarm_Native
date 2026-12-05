@@ -6,9 +6,10 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
 import android.util.Log
-import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import com.coolApps.MultipleAlarmClock.util.Analytics
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,15 +27,32 @@ class PlayAlarm(
 	@ApplicationContext context: Context,
 	private val analytics: Analytics,
 ) {
+	data class PlaybackContext(
+		val isForegroundService: Boolean = false,
+		val foregroundServiceType: Int = 0,
+		val canUseFullScreenIntent: Boolean = false,
+		val areNotificationsEnabled: Boolean = false,
+	)
+
+	companion object {
+		private const val MAX_AUDIO_FOCUS_RETRIES = 5
+		private const val AUDIO_FOCUS_RETRY_DELAY_MS = 250L
+	}
+
 	private val appContext = context.applicationContext
 	private val audioManager =
 		appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
 	private var mediaPlayer: MediaPlayer? = null
 	private var hasAudioFocus = false
+	private var activeAudioFocusRequest: AudioFocusRequest? = null
 
-	// Reuse the same request instance for request + abandon, per docs.
-	private val audioFocusRequest: AudioFocusRequest by lazy { buildAudioFocusRequest() }
+	private val audioFocusRequest: AudioFocusRequest by lazy {
+		buildAudioFocusRequest(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+	}
+	private val fallbackAudioFocusRequest: AudioFocusRequest by lazy {
+		buildAudioFocusRequest(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+	}
 
 	private var playJob: Job? = null
 
@@ -50,19 +68,19 @@ class PlayAlarm(
 				)
 			}
 
-		logD("audio focus changed: $focusChange ,AUDIOFOCUS_GAIN:${AudioManager.AUDIOFOCUS_GAIN}   ")
+			logD("audio focus changed: $focusChange ,AUDIOFOCUS_GAIN:${AudioManager.AUDIOFOCUS_GAIN}")
 
 			when (focusChange) {
 				AudioManager.AUDIOFOCUS_GAIN -> {
-					// This triggers either immediately, after a delay, or after a transient loss.
 					hasAudioFocus = true
 					mediaPlayer?.let { player ->
 						if (runCatching { !player.isPlaying }.getOrDefault(false)) {
-							runCatching { player.start() }.onFailure { t ->
+							val startError = startPlayerSafely(player)
+							if (startError != null) {
 								scope.launch {
 									analytics.captureEvent(
 										"play alarm delayed start failed",
-										mapOf("message" to (t.message ?: "unknown"))
+										mapOf("message" to startError),
 									)
 								}
 							}
@@ -73,8 +91,6 @@ class PlayAlarm(
 				AudioManager.AUDIOFOCUS_LOSS,
 				AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
 				AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-					// Alarm policy: keep ringing if possible, or pause if strict policy requires.
-					// For now, we only log the event and let the system enforce its rules.
 					hasAudioFocus = false
 				}
 			}
@@ -82,7 +98,11 @@ class PlayAlarm(
 
 	private var originalAlarmVolume: Int? = null
 
-	fun play(soundUri: Uri, alarmVolume: Float? = null) {
+	fun play(
+		soundUri: Uri,
+		alarmVolume: Float? = null,
+		playbackContext: PlaybackContext = PlaybackContext(),
+	) {
 		stop(abandonFocus = true)
 		if (alarmVolume != null) {
 			try {
@@ -125,8 +145,7 @@ class PlayAlarm(
 					}
 
 					if (hasAudioFocus) {
-						runCatching { audioManager.abandonAudioFocusRequest(audioFocusRequest) }
-						hasAudioFocus = false
+						abandonActiveAudioFocus()
 					}
 
 					true
@@ -146,63 +165,38 @@ class PlayAlarm(
 		mediaPlayer = player
 
 		playJob = mainScope.launch {
-			var focusResult = audioManager.requestAudioFocus(audioFocusRequest)
-				logD("audio focus res:$focusResult, AudioManager.AUDIOFOCUS_REQUEST_GRANTED:${AudioManager.AUDIOFOCUS_REQUEST_GRANTED},AudioManager.AUDIOFOCUS_REQUEST_DELAYED:${AudioManager.AUDIOFOCUS_REQUEST_DELAYED}, AudioManager.AUDIOFOCUS_REQUEST_FAILED:${AudioManager.AUDIOFOCUS_REQUEST_FAILED}      ")
+			val (focusResult, retriesAttempted) = requestAudioFocusWithRetry(player)
 
-
-
-			// 3. Controlled Retries if the system initially reports a hard FAILED status
-			if (focusResult == AudioManager.AUDIOFOCUS_REQUEST_FAILED) {
-
-				for (attempt in 1..7) {
-					logD("hii god god")
-					delay(350.milliseconds) // Suspend non-blockingly to give the OS a chance to update FGS status
-
-					logD("alarm focus request retry")
-
-					// CRITICAL SAFETY CHECK: If the user cancelled via stop() during our delay,
-					// or if another alarm instance mutated the global player, stop immediately.
-					if (!isActive || mediaPlayer !== player) return@launch
-					logD("alarm focus request retry 2")
-
-
-					focusResult = audioManager.requestAudioFocus(audioFocusRequest)
-					logD(" repeat audio focus res:$focusResult, AudioManager.AUDIOFOCUS_REQUEST_GRANTED:${AudioManager.AUDIOFOCUS_REQUEST_GRANTED},AudioManager.AUDIOFOCUS_REQUEST_DELAYED:${AudioManager.AUDIOFOCUS_REQUEST_DELAYED}, AudioManager.AUDIOFOCUS_REQUEST_FAILED:${AudioManager.AUDIOFOCUS_REQUEST_FAILED}      ")
-
-					if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_FAILED) {
-//						scope.launch { analytics.captureEvent("audio focus acquired on retry", mapOf("attempt" to attempt)) }
-						break
-					}
-				}
-			}
-
-			logD("booo")
-
-			// 4. Double check safety flags right before altering the active MediaPlayer state
 			if (!isActive || mediaPlayer !== player) return@launch
 
 			when (focusResult) {
 				AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> {
 					hasAudioFocus = true
-					runCatching { player.start() }
+					activeAudioFocusRequest = audioFocusRequest
+					val startError = startPlayerSafely(player)
+					if (startError != null) {
+						logD("Failed to start alarm playback: $startError")
+					}
 				}
 
 				AudioManager.AUDIOFOCUS_REQUEST_DELAYED -> {
-					hasAudioFocus = false // Let our change listener flip this to true shortly
+					hasAudioFocus = false
+					activeAudioFocusRequest = audioFocusRequest
 				}
 
 				AudioManager.AUDIOFOCUS_REQUEST_FAILED -> {
-					hasAudioFocus = false
-					scope.launch { analytics.captureEvent("audio focus permanently failed - falling back", emptyMap()) }
-					// Absolute fallback: Play the alarm regardless of system compliance
-					runCatching { player.start() }
+					handleAudioFocusFailure(
+						player = player,
+						focusResult = focusResult,
+						retriesAttempted = retriesAttempted,
+						playbackContext = playbackContext,
+					)
 				}
 			}
 		}
 	}
 
 	fun stop(abandonFocus: Boolean = true) {
-		
 		originalAlarmVolume?.let { originalVolume ->
 			try {
 				audioManager.setStreamVolume(AudioManager.STREAM_ALARM, originalVolume, 0)
@@ -211,7 +205,6 @@ class PlayAlarm(
 			}
 			originalAlarmVolume = null
 		}
-
 
 		playJob?.cancel()
 		playJob = null
@@ -226,9 +219,8 @@ class PlayAlarm(
 		}
 		mediaPlayer = null
 
-		if (abandonFocus && hasAudioFocus) {
-			runCatching { audioManager.abandonAudioFocusRequest(audioFocusRequest) }
-			hasAudioFocus = false
+		if (abandonFocus && (hasAudioFocus || activeAudioFocusRequest != null)) {
+			abandonActiveAudioFocus()
 		}
 	}
 
@@ -238,9 +230,90 @@ class PlayAlarm(
 		mainScope.cancel()
 	}
 
-	private fun buildAudioFocusRequest(): AudioFocusRequest {
-		// Change 1: TRANSIENT focus ensures background apps auto-resume when you hit stop.
-		return AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+	private suspend fun requestAudioFocusWithRetry(player: MediaPlayer): Pair<Int, Int> {
+		var focusResult = audioManager.requestAudioFocus(audioFocusRequest)
+		if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_FAILED) {
+			return focusResult to 0
+		}
+		var retriesAttempted = 0
+		for (attempt in 1..MAX_AUDIO_FOCUS_RETRIES) {
+			delay(AUDIO_FOCUS_RETRY_DELAY_MS.milliseconds)
+			if (mediaPlayer !== player) {
+				return focusResult to retriesAttempted
+			}
+			retriesAttempted = attempt
+			focusResult = audioManager.requestAudioFocus(audioFocusRequest)
+			if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_FAILED) {
+				break
+			}
+		}
+		return focusResult to retriesAttempted
+	}
+
+	private fun handleAudioFocusFailure(
+		player: MediaPlayer,
+		focusResult: Int,
+		retriesAttempted: Int,
+		playbackContext: PlaybackContext,
+	) {
+		val fallbackFocusResult = audioManager.requestAudioFocus(fallbackAudioFocusRequest)
+		if (fallbackFocusResult == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+			hasAudioFocus = true
+			activeAudioFocusRequest = fallbackAudioFocusRequest
+			val startError = startPlayerSafely(player)
+			if (startError != null) {
+				logD("Failed to start alarm playback after transient focus: $startError")
+			}
+			return
+		}
+		if (fallbackFocusResult == AudioManager.AUDIOFOCUS_REQUEST_DELAYED) {
+			hasAudioFocus = false
+			activeAudioFocusRequest = fallbackAudioFocusRequest
+			return
+		}
+
+		hasAudioFocus = false
+		val fallbackPlaybackError = startPlayerSafely(player)
+		val properties = mapOf(
+			"focus_result" to focusResult,
+			"fallback_focus_result" to fallbackFocusResult,
+			"retry_count" to retriesAttempted,
+			"is_foreground_service" to playbackContext.isForegroundService,
+			"foreground_service_type" to playbackContext.foregroundServiceType,
+			"can_use_full_screen_intent" to playbackContext.canUseFullScreenIntent,
+			"notifications_enabled" to playbackContext.areNotificationsEnabled,
+			"audio_mode" to audioManager.mode,
+			"sdk_int" to Build.VERSION.SDK_INT,
+			"fallback_playback_started" to (fallbackPlaybackError == null),
+			"fallback_playback_error" to fallbackPlaybackError.orEmpty(),
+		)
+		scope.launch {
+			analytics.captureEvent("audio focus permanently failed - falling back", properties)
+		}
+	}
+
+	private fun startPlayerSafely(player: MediaPlayer): String? {
+		return try {
+			player.start()
+			null
+		} catch (e: IllegalStateException) {
+			e.message.orEmpty().ifBlank { e.javaClass.simpleName }
+		}
+	}
+
+	private fun abandonActiveAudioFocus() {
+		val requestToAbandon = activeAudioFocusRequest ?: audioFocusRequest
+		try {
+			audioManager.abandonAudioFocusRequest(requestToAbandon)
+		} catch (e: IllegalArgumentException) {
+			logD("Failed to abandon audio focus: ${e.message}")
+		}
+		activeAudioFocusRequest = null
+		hasAudioFocus = false
+	}
+
+	private fun buildAudioFocusRequest(focusGain: Int): AudioFocusRequest {
+		return AudioFocusRequest.Builder(focusGain)
 			.setAudioAttributes(
 				AudioAttributes.Builder()
 					.setUsage(AudioAttributes.USAGE_ALARM)
@@ -253,6 +326,6 @@ class PlayAlarm(
 	}
 }
 
-private fun logD(msg: String){
+private fun logD(msg: String) {
 	Log.d("AAAA", "[PlayAlarm] $msg")
 }
