@@ -40,10 +40,8 @@ import com.coolApps.MultipleAlarmClock.data.preferences.OnboardingFlow
 import com.coolApps.MultipleAlarmClock.presentation.AlarmScreenEnterTransition
 import com.coolApps.MultipleAlarmClock.presentation.AlarmScreenExitTransition
 import com.coolApps.MultipleAlarmClock.presentation.home.AlarmContainer
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v1.OnboardingScreen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v2.OnboardingScreen2
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v3.OnboardingScreen3
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.OnboardingScreen4
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.OnboardingStartVariant
 import com.coolApps.MultipleAlarmClock.presentation.picker.EditAlarmFlowScreen
 import com.coolApps.MultipleAlarmClock.presentation.picker.NewAlarmFlowScreen
 import com.coolApps.MultipleAlarmClock.presentation.settings.PremiumPaywallDialog
@@ -67,7 +65,6 @@ import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 			deepLinkScreen != null -> listOf(deepLinkScreen)
 			isFirstLaunch == true -> listOf(
 				when (onboardingFlow) {
-					OnboardingFlow.ONBOARDING_FLOW_VARIANT_SHORT -> Screen.OnboardingScreen2
 					OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3 -> Screen.OnboardingScreen3
 					OnboardingFlow.ONBOARDING_FLOW_VARIANT_V4 -> Screen.OnboardingScreen4
 					else -> Screen.OnboardingScreen
@@ -136,19 +133,24 @@ import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 				entryProvider = entryProvider {
 
 					entry<Screen.OnboardingScreen> {
-						OnboardingScreen(onShowPaywall = { paywallTriggerType = it })
-					}
-
-					entry<Screen.OnboardingScreen2> {
-						OnboardingScreen2()
+						OnboardingScreen4(
+							startVariant = OnboardingStartVariant.ClassicProblem,
+							onShowPaywall = { paywallTriggerType = it },
+						)
 					}
 
 					entry<Screen.OnboardingScreen3> {
-						OnboardingScreen3()
+						OnboardingScreen4(
+							startVariant = OnboardingStartVariant.RepeatingAlarmProblem,
+							onShowPaywall = { paywallTriggerType = it },
+						)
 					}
 
 					entry<Screen.OnboardingScreen4> {
-						OnboardingScreen4(onShowPaywall = { paywallTriggerType = it })
+						OnboardingScreen4(
+							startVariant = OnboardingStartVariant.Direct,
+							onShowPaywall = { paywallTriggerType = it },
+						)
 					}
 
 					entry<Screen.SettingsScreen> {

@@ -15,11 +15,6 @@ sealed interface Screen : NavKey {
 	}
 
 	@Serializable
-	data object OnboardingScreen2 : Screen {
-		override val screenName = "OnboardingScreen2"
-	}
-
-	@Serializable
 	data object OnboardingScreen3 : Screen {
 		override val screenName = "OnboardingScreen3"
 	}

@@ -27,7 +27,10 @@ class UserPreferencesRepositoryImpl(
 
 	override suspend fun assignOnboardingFlowIfUnset(flow: OnboardingFlow): OnboardingFlow {
 		return dataStore.updateData { prefs ->
-			if (prefs.onboardingFlow == OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED) {
+			if (
+				prefs.onboardingFlow == OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED ||
+				prefs.onboardingFlow == OnboardingFlow.UNRECOGNIZED
+			) {
 				prefs.toBuilder().setOnboardingFlow(flow).build()
 			} else {
 				prefs

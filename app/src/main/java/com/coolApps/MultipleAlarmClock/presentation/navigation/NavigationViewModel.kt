@@ -54,14 +54,16 @@ class NavigationViewModel(
 
 	suspend fun selectOnboardingFlow(): OnboardingFlow {
 		val stored = userPreferencesRepository.getSettings().onboardingFlow
-		if (stored != OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED) {
+		if (
+			stored != OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED &&
+			stored != OnboardingFlow.UNRECOGNIZED
+		) {
 			_onboardingFlow.value = stored
 			return stored
 		}
-		val candidate = when (Random.nextInt(4)) {
+		val candidate = when (Random.nextInt(3)) {
 			0 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_LONG
-			1 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_SHORT
-			2 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3
+			1 -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3
 			else -> OnboardingFlow.ONBOARDING_FLOW_VARIANT_V4
 		}
 		val assigned = userPreferencesRepository.assignOnboardingFlowIfUnset(candidate)

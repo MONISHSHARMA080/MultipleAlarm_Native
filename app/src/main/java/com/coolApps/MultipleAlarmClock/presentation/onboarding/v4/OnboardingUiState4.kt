@@ -5,60 +5,82 @@ import androidx.navigation3.runtime.NavKey
 import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.preferences.OnboardingFlow
-import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionStep
 import kotlinx.serialization.Serializable
+
+private const val STEP_INTRO = 0
+private const val STEP_STRUGGLES = 1
+private const val STEP_PROFILE = 2
+private const val STEP_WAKE_UP = 3
+private const val STEP_CREATE_ALARM = 4
+private const val STEP_PREVIEW = 5
+private const val STEP_PAYWALL = 6
+private const val TOTAL_STEPS_DIRECT = 6f
+private const val TOTAL_STEPS_WITH_INTRO = 7f
 
 @Serializable
 sealed interface Onboarding4Route : NavKey {
 	val stepName: String
-	val progress: Float
+	val baseStep: Int
+
+	fun progressFor(startVariant: OnboardingStartVariant): Float {
+		val hasIntro = startVariant != OnboardingStartVariant.Direct
+		val stepNumber = if (hasIntro) baseStep + 1 else baseStep
+		val totalSteps = if (hasIntro) TOTAL_STEPS_WITH_INTRO else TOTAL_STEPS_DIRECT
+		return stepNumber / totalSteps
+	}
+
+	@Serializable
+	data object Problem : Onboarding4Route {
+		override val stepName = "Problem"
+		override val baseStep = STEP_INTRO
+	}
+
+	@Serializable
+	data object Problem3 : Onboarding4Route {
+		override val stepName = "Problem"
+		override val baseStep = STEP_INTRO
+	}
 
 	@Serializable
 	data object UserStruggles : Onboarding4Route {
 		override val stepName = "UserStruggles"
-		override val progress = 1f / 7f
+		override val baseStep = STEP_STRUGGLES
 	}
 
 	@Serializable
 	data object UserProfile : Onboarding4Route {
 		override val stepName = "UserProfile"
-		override val progress = 2f / 7f
+		override val baseStep = STEP_PROFILE
 	}
 
 	@Serializable
 	data object WakeUpTime : Onboarding4Route {
 		override val stepName = "WakeUpTime"
-		override val progress = 3f / 7f
-	}
-
-	@Serializable
-	data object Permission : Onboarding4Route {
-		override val stepName = "Permission"
-		override val progress = 4f / 7f
+		override val baseStep = STEP_WAKE_UP
 	}
 
 	@Serializable
 	data object CreateFirstAlarm : Onboarding4Route {
 		override val stepName = "CreateFirstAlarm"
-		override val progress = 5f / 7f
+		override val baseStep = STEP_CREATE_ALARM
 	}
 
 	@Serializable
 	data object AlarmPreview : Onboarding4Route {
 		override val stepName = "AlarmPreview"
-		override val progress = 6f / 7f
+		override val baseStep = STEP_PREVIEW
 	}
 
 	@Serializable
 	data object PrePaywall : Onboarding4Route {
 		override val stepName = "PrePaywall"
-		override val progress = 6f / 7f
+		override val baseStep = STEP_PREVIEW
 	}
 
 	@Serializable
 	data object OnboardingPaywall : Onboarding4Route {
 		override val stepName = "OnboardingPaywall"
-		override val progress = 7f / 7f
+		override val baseStep = STEP_PAYWALL
 	}
 }
 
@@ -124,8 +146,6 @@ fun OnboardingStruggle?.toPersonalization(): OnboardingPersonalization {
 }
 
 data class OnboardingUiState4(
-	val missingSteps: List<PermissionStep> = emptyList(),
-	val allCriticalGranted: Boolean = false,
 	val selectedStruggles: Set<String> = emptySet(),
 	val primaryStruggle: OnboardingStruggle? = null,
 	val selectedProfile: String? = null,
@@ -138,6 +158,6 @@ data class OnboardingUiState4(
 	val onboardingFlow: OnboardingFlow = OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED,
 ) {
 	override fun toString(): String {
-		return "OnboardingUiState4: primaryStruggle=$primaryStruggle, wakeUp=${wakeUpHour}:${wakeUpMinute}, alarmData=$alarmData, missingSteps=$missingSteps, allCriticalGranted=$allCriticalGranted, onboardingFlow=$onboardingFlow"
+		return "OnboardingUiState4: primaryStruggle=$primaryStruggle, wakeUp=${wakeUpHour}:${wakeUpMinute}, alarmData=$alarmData, onboardingFlow=$onboardingFlow"
 	}
 }

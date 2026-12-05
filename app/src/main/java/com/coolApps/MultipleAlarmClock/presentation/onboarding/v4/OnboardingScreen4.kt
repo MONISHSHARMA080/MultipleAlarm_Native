@@ -80,7 +80,8 @@ import com.coolApps.MultipleAlarmClock.presentation.onboarding.ButtonState
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.CreateFirstAlarmScreen
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.HardPaywallScreen
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingPaywallScreen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.PermissionScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ProblemScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ProblemScreen3
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.UserProfileScreen
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.UserStrugglesScreen
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.components.PixelLockScreenPreviewScreen
@@ -88,7 +89,10 @@ import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.components.Wak
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun OnboardingScreen4(onShowPaywall: (PaywallTriggerType) -> Unit = {}) {
+fun OnboardingScreen4(
+	startVariant: OnboardingStartVariant = OnboardingStartVariant.Direct,
+	onShowPaywall: (PaywallTriggerType) -> Unit = {},
+) {
 	val viewModel: OnboardingViewModel4 = metroViewModel()
 
 	val uiState by viewModel.displayState.collectAsStateWithLifecycle()
@@ -96,8 +100,13 @@ fun OnboardingScreen4(onShowPaywall: (PaywallTriggerType) -> Unit = {}) {
 	val isHardPaywall = featureFlags?.isHardPaywallEnabled ?: false
 	val onboardingOffering by viewModel.onboardingOffering.collectAsStateWithLifecycle()
 
-	val backStack = rememberNavBackStack(Onboarding4Route.UserStruggles)
-	val currentRoute = (backStack.lastOrNull() as? Onboarding4Route) ?: Onboarding4Route.UserStruggles
+	val startRoute = when (startVariant) {
+		OnboardingStartVariant.ClassicProblem -> Onboarding4Route.Problem
+		OnboardingStartVariant.RepeatingAlarmProblem -> Onboarding4Route.Problem3
+		OnboardingStartVariant.Direct -> Onboarding4Route.UserStruggles
+	}
+	val backStack = rememberNavBackStack(startRoute)
+	val currentRoute = (backStack.lastOrNull() as? Onboarding4Route) ?: startRoute
 
 	val personalization = remember(uiState.primaryStruggle) {
 		uiState.primaryStruggle.toPersonalization()
@@ -118,8 +127,12 @@ fun OnboardingScreen4(onShowPaywall: (PaywallTriggerType) -> Unit = {}) {
 			Onboarding4Route.CreateFirstAlarm,
 			Onboarding4Route.PrePaywall,
 			Onboarding4Route.OnboardingPaywall -> ButtonState.Hidden
-			Onboarding4Route.Permission -> if (uiState.allCriticalGranted) ButtonState.Enabled else ButtonState.Disabled
-			else -> ButtonState.Enabled
+			Onboarding4Route.Problem,
+			Onboarding4Route.Problem3,
+			Onboarding4Route.UserStruggles,
+			Onboarding4Route.UserProfile,
+			Onboarding4Route.WakeUpTime,
+			Onboarding4Route.AlarmPreview -> ButtonState.Enabled
 		}
 	}
 
@@ -144,7 +157,7 @@ fun OnboardingScreen4(onShowPaywall: (PaywallTriggerType) -> Unit = {}) {
 	val motionScheme = MaterialTheme.motionScheme
 
 	val animatedProgress by animateFloatAsState(
-		targetValue = currentRoute.progress,
+		targetValue = currentRoute.progressFor(startVariant),
 		animationSpec = motionScheme.defaultSpatialSpec(),
 		label = "progress4",
 	)
@@ -210,6 +223,18 @@ fun OnboardingScreen4(onShowPaywall: (PaywallTriggerType) -> Unit = {}) {
 						slideOutHorizontally(stepSpatialSpec) { it }
 				},
 				entryProvider = entryProvider {
+					entry<Onboarding4Route.Problem> {
+						ProblemScreen(
+							onButtonStateChange = { buttonState = it },
+						)
+					}
+
+					entry<Onboarding4Route.Problem3> {
+						ProblemScreen3(
+							onButtonStateChange = { buttonState = it },
+						)
+					}
+
 					entry<Onboarding4Route.UserStruggles> {
 						UserStrugglesScreen(
 							initialSelectedStruggles = uiState.selectedStruggles,
@@ -232,15 +257,6 @@ fun OnboardingScreen4(onShowPaywall: (PaywallTriggerType) -> Unit = {}) {
 							initialMinute = uiState.wakeUpMinute,
 							personalization = personalization,
 							onTimeChanged = viewModel::onWakeUpTimeChanged,
-							onButtonStateChange = { buttonState = it },
-						)
-					}
-
-					entry<Onboarding4Route.Permission> {
-						PermissionScreen(
-							missingSteps = uiState.missingSteps,
-							allCriticalGranted = uiState.allCriticalGranted,
-							refreshPermissionUiState = viewModel::refreshPermissions,
 							onButtonStateChange = { buttonState = it },
 						)
 					}

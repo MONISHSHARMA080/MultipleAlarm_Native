@@ -16,7 +16,6 @@ import com.coolApps.MultipleAlarmClock.domain.repository.UserPreferencesReposito
 import com.coolApps.MultipleAlarmClock.domain.usecase.CancelAlarmUseCase
 import com.coolApps.MultipleAlarmClock.domain.usecase.RescheduleAlarmUseCase
 import com.coolApps.MultipleAlarmClock.presentation.picker.AlarmEditorMode
-import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionUtils
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.TrialReminderScheduler
 import dev.zacsweers.metro.AppScope
@@ -73,7 +72,6 @@ class OnboardingViewModel4(
 	init {
 		viewModelScope.launch {
 			assignOnboardingFlow()
-			refreshPermissions()
 			_onboardingOffering.value = billingRepository.getOfferingForPlacement(
 				PaywallTriggerType.OnboardingEnd.placementId
 			)
@@ -82,17 +80,14 @@ class OnboardingViewModel4(
 
 	private suspend fun assignOnboardingFlow() {
 		val stored = userPreferencesRepository.getSettings().onboardingFlow
-		if (stored == OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED) return
+		if (
+			stored == OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED ||
+			stored == OnboardingFlow.UNRECOGNIZED
+		) {
+			return
+		}
 		logD("onboarding flow: assigned $stored")
 		_displayState.update { it.copy(onboardingFlow = stored) }
-	}
-
-	fun refreshPermissions() {
-		val missing = PermissionUtils.getRequiredPermissionSteps(context)
-		val allCriticalGranted = PermissionUtils.allCriticalPermissionsGranted(context)
-		_displayState.update {
-			it.copy(missingSteps = missing, allCriticalGranted = allCriticalGranted)
-		}
 	}
 
 	fun onStrugglesSelected(struggles: Set<String>) {
@@ -185,15 +180,21 @@ class OnboardingViewModel4(
 				}
 				analytics.captureEvent("onboarding_wakeup_time_submitted", props)
 			}
-			else -> Unit
+			Onboarding4Route.Problem,
+			Onboarding4Route.Problem3,
+			Onboarding4Route.CreateFirstAlarm,
+			Onboarding4Route.AlarmPreview,
+			Onboarding4Route.PrePaywall,
+			Onboarding4Route.OnboardingPaywall -> Unit
 		}
 
 		val isHardPaywallEnabled = analytics.featureFlagsData.value?.isHardPaywallEnabled == true
 		return when (currentStep) {
+			Onboarding4Route.Problem,
+			Onboarding4Route.Problem3 -> Onboarding4Route.UserStruggles
 			Onboarding4Route.UserStruggles -> Onboarding4Route.UserProfile
 			Onboarding4Route.UserProfile -> Onboarding4Route.WakeUpTime
-			Onboarding4Route.WakeUpTime -> Onboarding4Route.Permission
-			Onboarding4Route.Permission -> Onboarding4Route.CreateFirstAlarm
+			Onboarding4Route.WakeUpTime -> Onboarding4Route.CreateFirstAlarm
 			Onboarding4Route.CreateFirstAlarm -> Onboarding4Route.AlarmPreview
 			Onboarding4Route.AlarmPreview -> if (isHardPaywallEnabled) Onboarding4Route.PrePaywall else Onboarding4Route.OnboardingPaywall
 			Onboarding4Route.PrePaywall -> Onboarding4Route.OnboardingPaywall

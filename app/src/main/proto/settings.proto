@@ -6,9 +6,11 @@ option java_multiple_files = true;
 enum OnboardingFlow {
   ONBOARDING_FLOW_UNSPECIFIED = 0;
   ONBOARDING_FLOW_VARIANT_LONG = 1;
-  ONBOARDING_FLOW_VARIANT_SHORT = 2;
   ONBOARDING_FLOW_VARIANT_V3 = 3;
   ONBOARDING_FLOW_VARIANT_V4 = 4;
+
+  reserved 2;
+  reserved "ONBOARDING_FLOW_VARIANT_SHORT";
 }
 
 message Settings {
