@@ -146,6 +146,7 @@ class AndroidAlarmScheduler(
 			message = alarmData.message,
 			alarmIdInDb = alarmData.id,
 			ringDurationInMin = alarmData.ringDurationInMin,
+			hasMission = alarmData.mission != null,
 		)
 		intent.setClass(context, receiverClass)
 		intent.putExtra("intentData", intentData)

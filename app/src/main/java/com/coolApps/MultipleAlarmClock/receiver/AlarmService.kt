@@ -225,26 +225,11 @@ class AlarmService(
         Log.d("AAAAA", "[AlarmService] $message")
     }
 
-    private fun buildNotification(context:Context, originalIntent: Intent):Result<Pair<Notification, AlarmActivityIntentData>>{
-        return runCatching {
-            val notificationManager = context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            val channelId = NotificationChannelType.AlarmNotification.channelId
-
-            val intentData = IntentCompat.getParcelableExtra( originalIntent,"intentData", AlarmActivityIntentData::class.java)
-                ?: return Result.failure(Exception("Expected to intent data to be in the intent but got it as null"))
-
-            val channel = NotificationChannel(
-                channelId,
-                "Alarm Notification",
-                NotificationManager.IMPORTANCE_HIGH // Necessary for heads-up
-
-            ).apply {
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                enableVibration(true)
-                setSound(null,null)
-               setBypassDnd(true)
-            }
-            notificationManager.createNotificationChannel(channel)
+    private fun buildNotification(context: Context, originalIntent: Intent): Result<Pair<Notification, AlarmActivityIntentData>> {
+        val channelId = NotificationChannelType.AlarmNotification.channelId
+        val intentData = IntentCompat.getParcelableExtra(originalIntent, "intentData", AlarmActivityIntentData::class.java)
+            ?: return Result.failure(IllegalArgumentException("Expected intent data in intent but got null"))
+        ensureAlarmNotificationChannel(context, channelId)
 
             // 2. Create the Intent for your AlarmActivity
             val fullScreenIntent = Intent(context, AlarmActivity::class.java).apply {
@@ -258,18 +243,6 @@ class AlarmService(
                 fullScreenIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val dismissIntent = Intent(this, AlarmService::class.java).apply {
-                action = ACTION_DISMISS_ALARM
-                putExtras(originalIntent) // Carry over your alarm data
-            }
-            val dismissPendingIntent = PendingIntent.getService(
-                this,
-                intentData.alarmIdInDb, dismissIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
-
-            // 3. Build the Notification
             val largeIconBitmap = BitmapFactory.decodeResource(context.resources, R.mipmap.app_icon)
 
             val builder = NotificationCompat.Builder(context, channelId)
@@ -280,14 +253,42 @@ class AlarmService(
                 .setContentText(if(intentData.message != "") intentData.message else "Alarm is ringing")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setFullScreenIntent(fullScreenPendingIntent, true) // THE KEY STEP
-                .addAction(android.R.drawable.ic_delete, "Dismiss", dismissPendingIntent)
-                .setDeleteIntent(dismissPendingIntent)
+                .setContentIntent(fullScreenPendingIntent)
+                .setFullScreenIntent(fullScreenPendingIntent, true)
+                .setOngoing(intentData.hasMission)
                 .setAutoCancel(false)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setDefaults(0)
                 .setSound(null)
-            return@runCatching Pair(builder.build(), intentData)
-        }
+            if (!intentData.hasMission) {
+                val dismissIntent = Intent(this, AlarmService::class.java).apply {
+                    action = ACTION_DISMISS_ALARM
+                    putExtras(originalIntent)
+                }
+                val dismissPendingIntent = PendingIntent.getService(
+                    this,
+                    intentData.alarmIdInDb,
+                    dismissIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                builder.addAction(android.R.drawable.ic_delete, "Dismiss", dismissPendingIntent)
+                builder.setDeleteIntent(dismissPendingIntent)
+            }
+        return Result.success(Pair(builder.build(), intentData))
     }
+}
+
+private fun ensureAlarmNotificationChannel(context: Context, channelId: String) {
+    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val channel = NotificationChannel(
+        channelId,
+        "Alarm Notification",
+        NotificationManager.IMPORTANCE_HIGH
+    ).apply {
+        lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        enableVibration(true)
+        setSound(null, null)
+        setBypassDnd(true)
+    }
+    notificationManager.createNotificationChannel(channel)
 }
