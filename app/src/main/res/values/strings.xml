@@ -57,7 +57,6 @@
     <string name="alarm_picker_ok">Select</string>
     <string name="alarm_picker_cancel">Cancel</string>
     <string name="alarm_picker_delete_alarm">Delete</string>
-    <string name="alarm_picker_previous">Back</string>
     <string name="alarm_picker_select_start_time">Select start time</string>
     <string name="alarm_picker_select_end_time">Select end time</string>
     <string name="alarm_picker_decrease_desc">Decrease</string>
@@ -174,56 +173,26 @@
 
 
     <!-- Onboarding Struggles Screen -->
-    <string name="onboarding_struggles_title">What are your main challenges?</string>
-    <string name="onboarding_struggles_subtitle">Choose all that apply.</string>
-    <string name="onboarding_struggle_waking_up">Waking up on time</string>
-    <string name="onboarding_struggle_being_on_time">Being on time</string>
-    <string name="onboarding_struggle_heavy_sleeper">Heavy sleeper</string>
-    <string name="onboarding_struggle_ignoring_alarms">Ignoring alarms</string>
-    <string name="onboarding_struggle_forgetting">Forgetting things</string>
 
     <!-- Onboarding User Profile (life stage) Screen -->
-    <string name="onboarding_profile_title">Which best describes you?</string>
-    <string name="onboarding_profile_subtitle">Helps tailor app to you.</string>
-    <string name="onboarding_profile_school">School student</string>
-    <string name="onboarding_profile_school_age">3–17</string>
-    <string name="onboarding_profile_college">College student</string>
-    <string name="onboarding_profile_college_age">18–24</string>
-    <string name="onboarding_profile_work">Working professional</string>
-    <string name="onboarding_profile_work_age">25–59</string>
-    <string name="onboarding_profile_parent">Homemaker / Parent</string>
-    <string name="onboarding_profile_parent_age">Any age</string>
-    <string name="onboarding_profile_retired">Retired</string>
-    <string name="onboarding_profile_retired_age">60+</string>
-    <string name="onboarding_profile_ages_format">Ages %1$s</string>
-    <string name="onboarding_profile_private_hint">Data stays private and it\'s not sold for ads.</string>
 
     <!-- Onboarding Problem Screen -->
     <string name="onboarding_problem_btn_set">Set my own</string>
     <string name="onboarding_problem_btn_fix">Fix this</string>
-    <string name="onboarding_problem_wake_up">Wake up</string>
-    <string name="onboarding_problem_title">Tired of so many alarms.</string>
-    <string name="onboarding_problem_subtitle">Managing multiple alarms for a task takes time and effort.</string>
-    <string name="onboarding_problem_better_way_title">Better way</string>
-    <string name="onboarding_problem_better_way_subtitle">Select the time interval and how frequent you want the alarm and app handles the rest</string>
-    <string name="onboarding_problem_preview_interval">7:00 – 7:40</string>
-    <string name="onboarding_problem_preview_frequency">every 10 minutes</string>
     <string name="onboarding_problem3_title">Wake up on time</string>
     <string name="onboarding_problem3_title_alternate">Be on time</string>
     <string name="onboarding_problem3_subtitle">Get repeating alarms — made for heavy sleepers.</string>
     <string name="onboarding_problem3_subtitle_alternate">One alarm every minute until you\'re up.</string>
+    <string name="onboarding_quick_alarm_title">Pick your wake-up time</string>
+    <string name="onboarding_quick_alarm_schedule">Every 2 min for 30 min</string>
+    <string name="onboarding_quick_alarm_cta">Set Alarm &amp; Continue</string>
+    <string name="onboarding_quick_alarm_default_message">Wake up</string>
 
     <!-- Onboarding Create First Alarm Intro -->
-    <string name="onboarding_create_alarm_title">Let\'s create your first alarm</string>
     <!--    <string name="onboarding_create_alarm_subtitle">Set an alarm interval in just two simple steps.</string>-->
-    <string name="onboarding_create_alarm_step_start_title">Start time</string>
-    <string name="onboarding_create_alarm_step_start_desc">Select when you want the alarms to start, eg wake up time </string>
-    <string name="onboarding_create_alarm_step_end_title">End time</string>
-    <string name="onboarding_create_alarm_step_end_desc">When do you want your alarms to stop.(this must be ahead of start time)</string>
     <string name="onboarding_create_alarm_step_flexible_title">Full flexibility</string>
     <string name="onboarding_create_alarm_step_flexible_desc">you could change this later.</string>
     <string name="onboarding_create_alarm_btn_continue">Get started</string>
-    <string name="onboarding_create_alarm_edit_note">You can change this later</string>
 
     <string name="onboarding_create_alarm_opal_step_1">let\'s create your first alarm</string>
     <string name="onboarding_create_alarm_opal_step_2">select when do you wake up, and when do you want the alarm to stop , we\'ll send you an aalrm every some min of your choosing</string>
@@ -231,27 +200,13 @@
     <!-- Onboarding Result Screen -->
     <string name="onboarding_result_finish">Finish</string>
     <string name="onboarding_result_done">Done</string>
-    <string name="onboarding_result_title">You\'re all set!</string>
-    <string name="onboarding_result_subtitle">Your alarm was scheduled successfully.</string>
     <string name="onboarding_result_scheduled_subtitle">Your alarm is scheduled.</string>
-    <string name="onboarding_result_ring_on">Alarms will ring at</string>
     <string name="onboarding_result_notifications_on">You\'ll receive notifications at</string>
-    <string name="onboarding_result_every_min">Every %1$d minutes</string>
-    <string name="onboarding_result_show_more">Show %1$d more</string>
-    <string name="onboarding_result_show_less">Show less</string>
     <string name="onboarding_result_more_notifications">%1$d more notifications</string>
     <string name="onboarding_result_time_range">%1$s - %2$s</string>
     <string name="onboarding_result_time_range_arrow">%1$s → %2$s</string>
 
     <!-- Pre-hard Paywall -->
-    <string name="paywall_headline_plain">"We want you to\ntry the app "</string>
-    <string name="paywall_headline_highlight">for free</string>
-    <string name="paywall_subtitle">%1$s . everything unlocked</string>
-    <string name="paywall_demo_caption">Alarm every minute until you woke up. Helped 1000+ people</string>
-    <string name="paywall_no_payment_due">No payment due today</string>
-    <string name="paywall_cta_try_free">Try for free</string>
-    <string name="paywall_fine_print_with_price">%1$s, then %2$s. Cancel anytime.</string>
-    <string name="paywall_fine_print_no_price">%1$s. Cancel anytime.</string>
 
     <!-- Paywall demo card -->
     <string name="paywall_demo_repeat_badge">Repeat alarm</string>
@@ -263,19 +218,6 @@
     <string name="paywall_demo_end_time">6:00</string>
 
     <!-- Paywall trial offer details -->
-    <string name="paywall_free_trial_default">Free trial</string>
-    <string name="paywall_trial_headline">%1$s free</string>
-    <string name="paywall_price_note">%1$s/%2$s</string>
-    <string name="paywall_period_value_format">%1$d %2$s</string>
-    <string name="paywall_period_day">day</string>
-    <string name="paywall_period_days">days</string>
-    <string name="paywall_period_week">week</string>
-    <string name="paywall_period_weeks">weeks</string>
-    <string name="paywall_period_month">month</string>
-    <string name="paywall_period_months">months</string>
-    <string name="paywall_period_year">year</string>
-    <string name="paywall_period_years">years</string>
-    <string name="paywall_period_unknown">period</string>
 
     <!-- Offline Engagement / Push Notifications -->
     <!-- Morning -->
@@ -310,32 +252,8 @@
     <string name="stop_button">Stop</string>
 
     <!-- Onboarding V4 -->
-    <string name="onboarding_v4_wakeup_title_waking_up">When do you wake up?</string>
-    <string name="onboarding_v4_wakeup_title_heavy_sleeper">When should we wake you up?</string>
-    <string name="onboarding_v4_wakeup_title_ignoring">When do you need to be up?</string>
-    <string name="onboarding_v4_wakeup_title_being_on_time">When do you need to get moving?</string>
-    <string name="onboarding_v4_wakeup_title_forgetting">When do you want your reminders?</string>
-    <string name="onboarding_v4_wakeup_summary">%1$s → %2$s · Every %3$d min</string>
 
-    <string name="onboarding_v4_default_msg_waking_up">Wake up</string>
-    <string name="onboarding_v4_default_msg_heavy_sleeper">Time to wake up!</string>
-    <string name="onboarding_v4_default_msg_ignoring">Don\'t go back to sleep</string>
-    <string name="onboarding_v4_default_msg_being_on_time">Time to get ready</string>
-    <string name="onboarding_v4_default_msg_forgetting">Don\'t forget</string>
 
-    <string name="onboarding_v4_preview_title_waking_up">Here\'s your morning</string>
-    <string name="onboarding_v4_preview_subtitle_waking_up">Alarms repeat every %1$d min until you\'re up.</string>
-    <string name="onboarding_v4_preview_title_heavy_sleeper">Built for heavy sleepers</string>
-    <string name="onboarding_v4_preview_subtitle_heavy_sleeper">Ringing every %1$d min — no more sleeping through.</string>
-    <string name="onboarding_v4_preview_title_ignoring">Impossible to ignore</string>
-    <string name="onboarding_v4_preview_subtitle_ignoring">Dismiss one, another rings %1$d min later.</string>
-    <string name="onboarding_v4_preview_title_being_on_time">Right on schedule</string>
-    <string name="onboarding_v4_preview_subtitle_being_on_time">An alarm every %1$d min keeps you on time.</string>
-    <string name="onboarding_v4_preview_title_forgetting">You won\'t forget</string>
-    <string name="onboarding_v4_preview_subtitle_forgetting">Persistent reminders every %1$d min.</string>
 
-    <string name="onboarding_v4_preview_every_min">Every %1$d min · %2$d alarms</string>
-    <string name="onboarding_v4_preview_alarm_count">Alarm %1$d of %2$d</string>
-    <string name="onboarding_v4_preview_app_time">%1$s · %2$s</string>
 
 </resources>

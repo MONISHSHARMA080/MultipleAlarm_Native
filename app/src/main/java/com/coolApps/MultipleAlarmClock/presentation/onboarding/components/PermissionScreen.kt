@@ -1,7 +1,5 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.components
 
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.ButtonState
-
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -68,6 +66,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.coolApps.MultipleAlarmClock.R
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.ButtonState
 import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionStep
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -75,25 +74,20 @@ import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 
 @OptIn(ExperimentalPermissionsApi::class)
-
 @Composable
 fun PermissionScreen(
-    missingSteps: List<PermissionStep>,
-    refreshPermissionUiState: () -> Unit,
-    allCriticalGranted: Boolean,
-    onButtonStateChange: (ButtonState) -> Unit = {}
+	missingSteps: List<PermissionStep>,
+	refreshPermissionUiState: () -> Unit,
+	allCriticalGranted: Boolean,
+	onButtonStateChange: (ButtonState) -> Unit = {},
 ) {
-
 	val context = LocalContext.current
 	val view = LocalView.current
 	val lifecycleOwner = LocalLifecycleOwner.current
 
-	LaunchedEffect(allCriticalGranted) {
-		if (allCriticalGranted){
-			onButtonStateChange(ButtonState.Enabled)
-		}else {
-			onButtonStateChange(ButtonState.Disabled)
-		}
+	// Keep Continue enabled so permissions are non-blocking during onboarding.
+	LaunchedEffect(Unit) {
+		onButtonStateChange(ButtonState.Enabled)
 	}
 
 	LaunchedEffect(allCriticalGranted) {
@@ -104,12 +98,13 @@ fun PermissionScreen(
 
 	val notificationPermState = rememberPermissionState(android.Manifest.permission.POST_NOTIFICATIONS)
 
-	// Track if we've requested notification permission at least once
 	var notificationRequested by rememberSaveable {
 		mutableStateOf(false)
 	}
 
-	val notificationPermanentlyDenied = notificationRequested && !notificationPermState.status.isGranted && !notificationPermState.status.shouldShowRationale
+	val notificationPermanentlyDenied = notificationRequested &&
+		!notificationPermState.status.isGranted &&
+		!notificationPermState.status.shouldShowRationale
 
 	DisposableEffect(lifecycleOwner) {
 		val observer = LifecycleEventObserver { _, event ->
@@ -121,110 +116,101 @@ fun PermissionScreen(
 		onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
 	}
 
-
 	Column(
-		modifier = Modifier.fillMaxSize()
+		modifier = Modifier.fillMaxSize(),
 	) {
 		Column(
 			modifier = Modifier
 				.fillMaxWidth()
 				.weight(1f)
 				.padding(horizontal = 24.dp),
-			horizontalAlignment = Alignment.CenterHorizontally
+			horizontalAlignment = Alignment.CenterHorizontally,
 		) {
 			Spacer(modifier = Modifier.weight(0.2f))
 
-			// Micro-interaction: Continuous floating animation for the shield icon
 			val infiniteTransition = rememberInfiniteTransition(label = "shield_floating")
 			val rawFloatingOffset by infiniteTransition.animateFloat(
 				initialValue = -6f,
 				targetValue = 6f,
 				animationSpec = infiniteRepeatable(
 					animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
-					repeatMode = RepeatMode.Reverse
+					repeatMode = RepeatMode.Reverse,
 				),
-				label = "float_offset_y"
+				label = "float_offset_y",
 			)
 
-			// Smoothly settle the floating offset to 0.dp once all critical permissions are granted
 			val floatingOffsetY by animateDpAsState(
 				targetValue = if (allCriticalGranted) 0.dp else rawFloatingOffset.dp,
 				animationSpec = spring(
 					dampingRatio = Spring.DampingRatioMediumBouncy,
-					stiffness = Spring.StiffnessLow
+					stiffness = Spring.StiffnessLow,
 				),
-				label = "floating_y_offset"
+				label = "floating_y_offset",
 			)
 
 			AnimatedContent(
 				targetState = allCriticalGranted,
 				transitionSpec = {
 					(
-							fadeIn(
-								animationSpec = tween(
-									durationMillis = 320,
-									delayMillis = 180,
-									easing = FastOutSlowInEasing
-								)
-							) +
-									scaleIn(
-										initialScale = 0.79f,
-										animationSpec = spring(
-											dampingRatio = Spring.DampingRatioMediumBouncy,
-											stiffness = Spring.StiffnessMedium
-										)
-									)
-							) togetherWith (
-							fadeOut(
-								animationSpec = tween(
-									durationMillis = 320,
-									easing = FastOutLinearInEasing
-								)
-							) +
-									scaleOut(
-										targetScale = 0.79f,
-										animationSpec = tween(
-											durationMillis = 120,
-											easing = FastOutLinearInEasing
-										)
-									)
-							)
+						fadeIn(
+							animationSpec = tween(
+								durationMillis = 320,
+								delayMillis = 180,
+								easing = FastOutSlowInEasing,
+							),
+						) + scaleIn(
+							initialScale = 0.79f,
+							animationSpec = spring(
+								dampingRatio = Spring.DampingRatioMediumBouncy,
+								stiffness = Spring.StiffnessMedium,
+							),
+						)
+						) togetherWith (
+						fadeOut(
+							animationSpec = tween(
+								durationMillis = 320,
+								easing = FastOutLinearInEasing,
+							),
+						) + scaleOut(
+							targetScale = 0.79f,
+							animationSpec = tween(
+								durationMillis = 120,
+								easing = FastOutLinearInEasing,
+							),
+						)
+						)
 				},
 				modifier = Modifier.graphicsLayer {
 					translationY = floatingOffsetY.toPx()
 				},
+				label = "permission_icon",
 			) { granted ->
-
 				Icon(
-					imageVector = if (granted) {
-						Icons.Default.Check
-					} else {
-						Icons.Default.Security
-					},
+					imageVector = if (granted) Icons.Default.Check else Icons.Default.Security,
 					contentDescription = null,
 					modifier = Modifier.size(64.dp),
-					tint = colorScheme.primary
+					tint = colorScheme.primary,
 				)
 			}
 
 			Spacer(modifier = Modifier.height(24.dp))
 
-			AnimatedContent(targetState = allCriticalGranted) { granted ->
+			AnimatedContent(targetState = allCriticalGranted, label = "permission_title") { granted ->
 				Text(
 					text = stringResource(if (granted) R.string.permission_all_set else R.string.permission_title),
 					style = typography.headlineLarge,
 					fontWeight = FontWeight.SemiBold,
-					color = colorScheme.onBackground
+					color = colorScheme.onBackground,
 				)
 			}
 			Spacer(modifier = Modifier.height(12.dp))
-			if (!allCriticalGranted){
+			if (!allCriticalGranted) {
 				Text(
 					text = stringResource(R.string.onboarding_permission_reason),
 					style = typography.bodySmall,
 					textAlign = TextAlign.Center,
 					color = colorScheme.onBackground.copy(alpha = 0.7f),
-					modifier = Modifier.fillMaxWidth(0.9f)
+					modifier = Modifier.fillMaxWidth(0.9f),
 				)
 			}
 
@@ -237,7 +223,7 @@ fun PermissionScreen(
 					.weight(1f, fill = false),
 				horizontalArrangement = Arrangement.spacedBy(16.dp),
 				verticalArrangement = Arrangement.spacedBy(16.dp),
-				contentPadding = PaddingValues(bottom = 24.dp)
+				contentPadding = PaddingValues(bottom = 24.dp),
 			) {
 				items(missingSteps) { step ->
 					val isPermanentlyDenied = step == PermissionStep.PostNotification && notificationPermanentlyDenied
@@ -252,7 +238,7 @@ fun PermissionScreen(
 										context.startActivity(
 											Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
 												data = Uri.fromParts("package", context.packageName, null)
-											}
+											},
 										)
 									} else {
 										notificationPermState.launchPermissionRequest()
@@ -263,7 +249,7 @@ fun PermissionScreen(
 									context.startActivity(
 										Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
 											data = Uri.fromParts("package", context.packageName, null)
-										}
+										},
 									)
 								}
 								PermissionStep.FullScreenIntent -> {
@@ -271,112 +257,71 @@ fun PermissionScreen(
 										context.startActivity(
 											Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
 												data = Uri.fromParts("package", context.packageName, null)
-											}
+											},
 										)
 									}
 								}
 							}
-
-						}
+						},
 					)
 				}
 			}
 			Spacer(modifier = Modifier.weight(0.2f))
 		}
-
-//		Box(
-//			modifier =
-//				Modifier.fillMaxWidth()
-//					.background(colorScheme.background)
-//					.navigationBarsPadding()
-//					.padding(26.dp)
-//					.padding(bottom = 20.dp)
-//					.animateContentSize(),
-//			contentAlignment = Alignment.Center,
-//		) {
-//			Row(
-//				modifier = Modifier.fillMaxWidth(),
-//				horizontalArrangement = Arrangement.End,
-//				verticalAlignment = Alignment.CenterVertically
-//			) {
-//				Button(
-//					onClick = {
-//						view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-//						onNext()
-//					},
-//					enabled = allCriticalGranted,
-//					modifier = Modifier
-//						.fillMaxWidth()
-//						.height(56.dp),
-//					shape = shapes.extraLarge,
-//					colors = ButtonDefaults.buttonColors(
-//						containerColor = colorScheme.primaryContainer,
-//						contentColor = colorScheme.onPrimaryContainer
-//					)
-//				) {
-//					Text(
-//						text = stringResource(if (allCriticalGranted)R.string.permission_continue else R.string.permission_grant_permissions),
-//						style = typography.titleMedium
-//					)
-//				}
-//			}
-//		}
 	}
 }
 
 @Composable
 private fun PermissionItem(
-    step: PermissionStep,
+	step: PermissionStep,
 	isPermanentlyDenied: Boolean = false,
-    onAction: () -> Unit
+	onAction: () -> Unit,
 ) {
 	val view = LocalView.current
-    Surface(
-        shape = shapes.large,
-        color = colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(step.titleRes),
-                    style = typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = stringResource(step.rationaleRes),
-                    style = typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant
-                )
-            }
-            
-            Spacer(modifier = Modifier.width(16.dp))
-            
-            Button(
-                onClick = {
+	Surface(
+		shape = shapes.large,
+		color = colorScheme.surfaceVariant.copy(alpha = 0.5f),
+		modifier = Modifier.fillMaxWidth(),
+	) {
+		Row(
+			modifier = Modifier.padding(16.dp),
+			verticalAlignment = Alignment.CenterVertically,
+			horizontalArrangement = Arrangement.SpaceBetween,
+		) {
+			Column(modifier = Modifier.weight(1f)) {
+				Text(
+					text = stringResource(step.titleRes),
+					style = typography.titleMedium,
+					fontWeight = FontWeight.SemiBold,
+				)
+				Text(
+					text = stringResource(step.rationaleRes),
+					style = typography.bodySmall,
+					color = colorScheme.onSurfaceVariant,
+				)
+			}
+
+			Spacer(modifier = Modifier.width(16.dp))
+
+			Button(
+				onClick = {
 					view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
 					onAction()
 				},
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(
+				shape = RoundedCornerShape(12.dp),
+				contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+			) {
+				Text(
 					text = stringResource(
 						when {
 							isPermanentlyDenied -> R.string.permission_btn_settings
 							step.action != null -> R.string.permission_btn_open
 							else -> R.string.permission_btn_allow
-						}
+						},
 					),
-
-                    style = typography.labelLarge
-                )
-            }
-        }
-    }
+					style = typography.labelLarge,
+				)
+			}
+		}
+	}
 }

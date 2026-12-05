@@ -88,7 +88,7 @@ class NotificationHandler(@ApplicationContext val context: Context) {
 			is Screen.AlarmContainer -> "alarmapp://home".toUri()
 			is Screen.SettingsScreen -> "alarmapp://settings".toUri()
 			is Screen.AlarmEditRoute, is Screen.AlarmCreateRoute -> "alarmapp://create".toUri()
-			is Screen.OnboardingScreen, is Screen.OnboardingScreen2, is Screen.OnboardingScreen3, is Screen.OnboardingScreen4 -> "alarmapp://onboarding".toUri()
+			is Screen.OnboardingScreen -> "alarmapp://onboarding".toUri()
 			is Screen.Paywall -> "alarmapp://paywall".toUri()
 			is Screen.CustomerCenter -> "alarmapp://customercenter".toUri()
 		}

@@ -3,31 +3,37 @@ package com.coolApps.MultipleAlarmClock.presentation.onboarding.v1
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.coolApps.MultipleAlarmClock.R
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
-import com.coolApps.MultipleAlarmClock.data.paywall.OfferingState
-import com.coolApps.MultipleAlarmClock.data.paywall.PaywallEvent
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
 import com.coolApps.MultipleAlarmClock.di.ApplicationContext
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
-import com.coolApps.MultipleAlarmClock.domain.repository.BillingRepository
 import com.coolApps.MultipleAlarmClock.domain.repository.UserPreferencesRepository
-import com.coolApps.MultipleAlarmClock.domain.usecase.CancelAlarmUseCase
-import com.coolApps.MultipleAlarmClock.domain.usecase.RescheduleAlarmUseCase
+import com.coolApps.MultipleAlarmClock.domain.usecase.StartAlarmSeriesUseCase
+import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionStep
 import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionUtils
 import com.coolApps.MultipleAlarmClock.util.Analytics
-import com.coolApps.MultipleAlarmClock.util.TrialReminderScheduler
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+
+private const val DEFAULT_FREQUENCY_MIN = 2L
+private const val DEFAULT_WINDOW_MINUTES = 30
+private const val MAX_END_MINUTE_OF_DAY = 23 * 60 + 59
 
 @Inject
 @ViewModelKey
@@ -36,165 +42,163 @@ class OnboardingViewModel(
 	val analytics: Analytics,
 	alarmRepository: AlarmRepository,
 	private val userPreferencesRepository: UserPreferencesRepository,
-	private val billingRepository: BillingRepository,
-	private val cancelAlarm: CancelAlarmUseCase,
-	private val rescheduleAlarm: RescheduleAlarmUseCase,
+	private val startAlarmSeries: StartAlarmSeriesUseCase,
 	@ApplicationContext val context: Context,
 ) : ViewModel() {
 
 	private val _displayState = MutableStateFlow(OnboardingUiState())
 
-	val displayState = combine(_displayState, alarmRepository.getAlarmsStream()) { uiState, alarmList ->
-		uiState.copy(alarmData = alarmList.firstOrNull())
+	val displayState: StateFlow<OnboardingUiState> = combine(
+		_displayState,
+		alarmRepository.getAlarmsStream(),
+	) { uiState, alarmList ->
+		uiState.copy(alarmData = alarmList.firstOrNull() ?: uiState.alarmData)
 	}.stateIn(
 		scope = viewModelScope,
 		started = SharingStarted.WhileSubscribed(5_000),
-		initialValue = OnboardingUiState()
+		initialValue = OnboardingUiState(),
 	)
 
-	private val _onboardingOffering = MutableStateFlow<OfferingState>(OfferingState.Loading)
-	val onboardingOffering: StateFlow<OfferingState> = _onboardingOffering.asStateFlow()
-
 	init {
-		viewModelScope.launch {
-			refreshPermissions()
-			_onboardingOffering.value = billingRepository.getOfferingForPlacement(
-				PaywallTriggerType.OnboardingEnd.placementId
+		refreshPermissions()
+	}
+
+	fun refreshPermissions() {
+		val isNotificationGranted = PermissionUtils.isPostNotificationsGranted(context)
+		val missing = if (isNotificationGranted) {
+			emptyList()
+		} else {
+			listOf(PermissionStep.PostNotification)
+		}
+		_displayState.update { state ->
+			state.copy(
+				missingSteps = missing,
+				isNotificationPermissionGranted = isNotificationGranted,
 			)
 		}
 	}
 
-	fun refreshPermissions() {
-		val missing = PermissionUtils.getRequiredPermissionSteps(context)
-		val allCriticalGranted = PermissionUtils.allCriticalPermissionsGranted(context)
-		_displayState.update { it.copy(missingSteps = missing, allCriticalGranted = allCriticalGranted) }
+	fun onPresetSelected(preset: WakeUpPreset) {
+		_displayState.update { state -> state.copy(selectedPreset = preset) }
 	}
 
-	private var selectedStruggles = emptySet<String>()
-	private var selectedProfile: String? = null
-	private val navigationBackStack = mutableListOf<DisplaySate>()
-
-	fun onStrugglesSelected(struggles: Set<String>) {
-		selectedStruggles = struggles
-	}
-
-	fun onProfileSelected(profile: String?) {
-		selectedProfile = profile
-	}
-
-	fun onNextClicked() {
-		val currentStep = _displayState.value.displaySate.name
-		analytics.captureEvent("onboarding_next_clicked", mapOf("step" to currentStep, "onBoardingUiState" to displayState.value.toString()))
-
-		if (_displayState.value.displaySate == DisplaySate.UserStruggles && selectedStruggles.isNotEmpty()) {
-			analytics.captureEvent("onboarding_struggles_submitted", mapOf("struggles" to selectedStruggles.toList()))
+	fun onSetAlarmAndContinue() {
+		if (_displayState.value.isSavingAlarm) return
+		val preset = _displayState.value.selectedPreset
+		analytics.captureEvent(
+			"onboarding_next_clicked",
+			mapOf(
+				"step" to OnboardingStep.ValueHookQuickAlarm.name,
+				"preset_hour" to preset.hour,
+				"preset_minute" to preset.minute,
+			),
+		)
+		viewModelScope.launch {
+			_displayState.update { state -> state.copy(isSavingAlarm = true) }
+			val alarmToSchedule = buildPresetAlarm(preset)
+			val result = withContext(NonCancellable) {
+				startAlarmSeries(alarmToSchedule)
+			}
+			result.fold(
+				onSuccess = { savedAlarm ->
+					analytics.captureEvent(
+						"new_alarm_set",
+						mapOf(
+							"alarmData" to savedAlarm.toString(),
+							"oldAlarm" to "null",
+							"source" to "onboarding_quick_set",
+						),
+					)
+					_displayState.update { state ->
+						state.copy(
+							isSavingAlarm = false,
+							alarmData = savedAlarm,
+							step = OnboardingStep.Permission,
+						)
+					}
+				},
+				onError = { _ ->
+					_displayState.update { state ->
+						state.copy(
+							isSavingAlarm = false,
+							step = OnboardingStep.Permission,
+						)
+					}
+				},
+			)
 		}
-		if (_displayState.value.displaySate == DisplaySate.UserProfile) {
-			selectedProfile?.let { analytics.captureEvent("onboarding_profile_submitted", mapOf("profile" to it)) }
-		}
-		dispatchNavigationAction(OnboardingNavigationAction.Next)
 	}
 
 	fun onSkipAlarmCreation() {
-		dispatchNavigationAction(OnboardingNavigationAction.SkipAlarmCreation)
+		analytics.captureEvent(
+			"onboarding_alarm_skipped",
+			mapOf("step" to OnboardingStep.ValueHookQuickAlarm.name),
+		)
+		_displayState.update { state -> state.copy(step = OnboardingStep.Permission) }
 	}
 
 	fun onPreviousClicked() {
-		val currentStep = _displayState.value.displaySate.name
-		analytics.captureEvent("onboarding_previous_clicked", mapOf("step" to currentStep))
-		dispatchNavigationAction(OnboardingNavigationAction.Back)
+		val currentStep = _displayState.value.step
+		if (currentStep == OnboardingStep.ValueHookQuickAlarm) return
+		analytics.captureEvent("onboarding_previous_clicked", mapOf("step" to currentStep.name))
+		_displayState.update { state -> state.copy(step = OnboardingStep.ValueHookQuickAlarm) }
 	}
 
-	private fun dispatchNavigationAction(action: OnboardingNavigationAction) {
-		when (action) {
-			OnboardingNavigationAction.Back -> navigateBack()
-			OnboardingNavigationAction.Next,
-			OnboardingNavigationAction.SkipAlarmCreation -> {
-				val currentStep = _displayState.value.displaySate
-				val nextStep = reduceNavigation(
-					currentStep = currentStep,
-					action = action,
-					hasAlarm = displayState.value.alarmData != null,
-					isHardPaywallEnabled = analytics.featureFlagsData.value?.isHardPaywallEnabled == true,
-				)
-				if (nextStep != currentStep) {
-					navigationBackStack += currentStep
-					_displayState.update { it.copy(displaySate = nextStep) }
-				}
-			}
-		}
-	}
-
-	private fun navigateBack() {
-		val previousStep = navigationBackStack.removeLastOrNull() ?: return
-		_displayState.update { it.copy(displaySate = previousStep) }
-	}
-
-	private fun reduceNavigation(
-		currentStep: DisplaySate,
-		action: OnboardingNavigationAction,
-		hasAlarm: Boolean,
-		isHardPaywallEnabled: Boolean,
-	): DisplaySate {
-		return when (action) {
-			OnboardingNavigationAction.Next -> when (currentStep) {
-				DisplaySate.Problem -> DisplaySate.UserStruggles
-				DisplaySate.UserStruggles -> DisplaySate.UserProfile
-				DisplaySate.UserProfile -> DisplaySate.Permission
-				DisplaySate.Permission -> if (hasAlarm) DisplaySate.AlarmResult else DisplaySate.FirstAlarmIntro
-				DisplaySate.FirstAlarmIntro -> if (hasAlarm) DisplaySate.AlarmResult else DisplaySate.CreateFirstAlarm
-				DisplaySate.CreateFirstAlarm -> DisplaySate.AlarmResult
-				DisplaySate.AlarmResult -> if (isHardPaywallEnabled) DisplaySate.PrePaywall else DisplaySate.OnboardingPaywall
-				DisplaySate.PrePaywall -> DisplaySate.OnboardingPaywall
-				DisplaySate.OnboardingPaywall -> DisplaySate.OnboardingPaywall
-			}
-			OnboardingNavigationAction.SkipAlarmCreation -> when (currentStep) {
-				DisplaySate.FirstAlarmIntro ->
-					if (isHardPaywallEnabled) DisplaySate.PrePaywall else DisplaySate.OnboardingPaywall
-				else -> currentStep
-			}
-			OnboardingNavigationAction.Back -> currentStep
-		}
-	}
-
-	private sealed interface OnboardingNavigationAction {
-		data object Next : OnboardingNavigationAction
-		data object Back : OnboardingNavigationAction
-		data object SkipAlarmCreation : OnboardingNavigationAction
-	}
-
-	fun onPaywallEvent(event: PaywallEvent) {
+	fun finishedOnboarding(onShowPaywall: (PaywallTriggerType) -> Unit) {
+		val current = displayState.value
+		analytics.captureEvent(
+			"onboarding_next_clicked",
+			mapOf(
+				"step" to OnboardingStep.Permission.name,
+				"notification_permission_granted" to current.isNotificationPermissionGranted,
+			),
+		)
+		analytics.captureEvent(
+			"onboarding_finished",
+			mapOf(
+				"alarm_set" to (current.alarmData != null),
+				"notification_permission_granted" to current.isNotificationPermissionGranted,
+			),
+		)
 		viewModelScope.launch {
-			analytics.captureEvent(event.eventName, event.eventParams)
-			when (event) {
-				is PaywallEvent.PurchaseCompleted -> {
-					TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo)
-				}
-				is PaywallEvent.RestoreCompleted -> {
-					TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo)
-				}
-				else -> Unit
+			withContext(NonCancellable) {
+				userPreferencesRepository.markOnboardingFinished(System.currentTimeMillis())
 			}
+			onShowPaywall(PaywallTriggerType.OnboardingEnd)
 		}
 	}
 
-	fun stopAlarm(alarmData: AlarmData) {
-		viewModelScope.launch {
-			cancelAlarm(alarmData)
-		}
-	}
+	internal fun buildPresetAlarm(preset: WakeUpPreset): AlarmData {
+		val defaultMessage = context.getString(R.string.onboarding_quick_alarm_default_message)
+		val minSpan = DEFAULT_FREQUENCY_MIN.toInt().coerceAtLeast(1)
+		val rawStartMin = preset.hour * 60 + preset.minute
+		val startTotalMin = rawStartMin.coerceAtMost(MAX_END_MINUTE_OF_DAY - minSpan)
+		val endTotalMin = (startTotalMin + DEFAULT_WINDOW_MINUTES).coerceAtMost(MAX_END_MINUTE_OF_DAY)
 
-	fun resetAlarm(alarmData: AlarmData) {
-		viewModelScope.launch {
-			rescheduleAlarm(alarmData)
-		}
-	}
+		val zoneId = ZoneId.systemDefault()
+		val today = LocalDate.now(zoneId)
+		val startMillis = today.atTime(LocalTime.of(startTotalMin / 60, startTotalMin % 60))
+			.atZone(zoneId)
+			.toInstant()
+			.toEpochMilli()
+		val endMillis = today.atTime(LocalTime.of(endTotalMin / 60, endTotalMin % 60))
+			.atZone(zoneId)
+			.toInstant()
+			.toEpochMilli()
 
-	fun finishedOnboarding() {
-		analytics.captureEvent("onboarding_finished", emptyMap())
-		viewModelScope.launch {
-			userPreferencesRepository.markOnboardingFinished(System.currentTimeMillis())
-		}
-	}
+		val rolled = AlarmData(
+			startTime = startMillis,
+			endTime = endMillis,
+			message = defaultMessage,
+			frequencyInMin = DEFAULT_FREQUENCY_MIN,
+			sound = null,
+			isReadyToUse = true,
+		).rollOverIfTimeIntervalPassed()
 
+		if (rolled.getNextAlarmTriggerTime() != null) return rolled
+
+		val tomorrowStart = Instant.ofEpochMilli(rolled.startTime).atZone(zoneId).plusDays(1).toInstant().toEpochMilli()
+		val tomorrowEnd = Instant.ofEpochMilli(rolled.endTime).atZone(zoneId).plusDays(1).toInstant().toEpochMilli()
+		return rolled.copy(startTime = tomorrowStart, endTime = tomorrowEnd)
+	}
 }

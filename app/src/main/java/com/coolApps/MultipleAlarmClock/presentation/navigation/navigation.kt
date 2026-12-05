@@ -41,9 +41,6 @@ import com.coolApps.MultipleAlarmClock.presentation.AlarmScreenEnterTransition
 import com.coolApps.MultipleAlarmClock.presentation.AlarmScreenExitTransition
 import com.coolApps.MultipleAlarmClock.presentation.home.AlarmContainer
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.v1.OnboardingScreen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v2.OnboardingScreen2
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v3.OnboardingScreen3
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.OnboardingScreen4
 import com.coolApps.MultipleAlarmClock.presentation.picker.EditAlarmFlowScreen
 import com.coolApps.MultipleAlarmClock.presentation.picker.NewAlarmFlowScreen
 import com.coolApps.MultipleAlarmClock.presentation.settings.PremiumPaywallDialog
@@ -65,14 +62,7 @@ import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 			deepLinkScreen != null && deepLinkScreen != Screen.AlarmContainer ->
 				listOf(Screen.AlarmContainer, deepLinkScreen)
 			deepLinkScreen != null -> listOf(deepLinkScreen)
-			isFirstLaunch == true -> listOf(
-				when (onboardingFlow) {
-					OnboardingFlow.ONBOARDING_FLOW_VARIANT_SHORT -> Screen.OnboardingScreen2
-					OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3 -> Screen.OnboardingScreen3
-					OnboardingFlow.ONBOARDING_FLOW_VARIANT_V4 -> Screen.OnboardingScreen4
-					else -> Screen.OnboardingScreen
-				}
-			)
+			isFirstLaunch == true -> listOf(Screen.OnboardingScreen)
 			else -> listOf<Screen>(Screen.AlarmContainer)
 		}
 	}
@@ -137,18 +127,6 @@ import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 
 					entry<Screen.OnboardingScreen> {
 						OnboardingScreen(onShowPaywall = { paywallTriggerType = it })
-					}
-
-					entry<Screen.OnboardingScreen2> {
-						OnboardingScreen2()
-					}
-
-					entry<Screen.OnboardingScreen3> {
-						OnboardingScreen3()
-					}
-
-					entry<Screen.OnboardingScreen4> {
-						OnboardingScreen4(onShowPaywall = { paywallTriggerType = it })
 					}
 
 					entry<Screen.SettingsScreen> {

@@ -83,7 +83,6 @@ class MainActivity(
 			"alarmapp" if data.host == "settings" -> Screen.SettingsScreen
 			"alarmapp" if data.host == "create" -> Screen.AlarmCreateRoute
 			"alarmapp" if data.host == "onboarding" -> Screen.OnboardingScreen
-			"alarmapp" if data.host == "onboarding4" -> Screen.OnboardingScreen4
 			else -> null
 		}
 	}
