@@ -122,10 +122,17 @@ fun NavigationStack(
 		navViewModel.requestPaywallOffering(trigger)
 	}
 	LaunchedEffect(billingState) {
-		when (billingState) {
-			is OfferingState.Loaded -> if (billingState.offering == null) paywallTriggerType = null
-			OfferingState.Failed -> paywallTriggerType = null
-			OfferingState.Loading -> Unit
+		val shouldDismiss = when (billingState) {
+			is OfferingState.Loaded -> billingState.offering == null
+			OfferingState.Failed -> true
+			OfferingState.Loading -> false
+		}
+		if (shouldDismiss) {
+			val isOnboardingEnd = paywallTriggerType == PaywallTriggerType.OnboardingEnd
+			paywallTriggerType = null
+			if (isOnboardingEnd) {
+				navigateHome()
+			}
 		}
 	}
 
@@ -149,7 +156,6 @@ fun NavigationStack(
 				entryProvider = entryProvider {
 					registerOnboardingEntries(
 						onShowPaywall = { paywallTriggerType = it },
-						onNavigateHome = navigateHome,
 					)
 					entry<Screen.SettingsScreen> {
 						val onBack = dropUnlessResumed { popBackStack() }
@@ -274,52 +280,36 @@ private fun onboardingScreenFor(onboardingFlow: OnboardingFlow): Screen = when (
 
 private fun EntryProviderScope<NavKey>.registerOnboardingEntries(
 	onShowPaywall: (PaywallTriggerType) -> Unit,
-	onNavigateHome: () -> Unit,
 ) {
 	entry<Screen.OnboardingScreen> {
-		WaveHookOnboardingScreen(
-			onShowPaywall = onShowPaywall,
-			onNavigateHome = onNavigateHome,
-		)
+		WaveHookOnboardingScreen(onShowPaywall = onShowPaywall)
 	}
 	entry<Screen.OnboardingScreen2> {
-		CascadeOnboardingScreen(
-			onShowPaywall = onShowPaywall,
-			onNavigateHome = onNavigateHome,
-		)
+		CascadeOnboardingScreen(onShowPaywall = onShowPaywall)
 	}
 	entry<Screen.OnboardingScreen3> {
-		StretchMorningOnboardingScreen(
-			onShowPaywall = onShowPaywall,
-			onNavigateHome = onNavigateHome,
-		)
+		StretchMorningOnboardingScreen(onShowPaywall = onShowPaywall)
 	}
 	entry<Screen.OnboardingScreen4> {
-		DawnArchitectOnboardingScreen(
-			onShowPaywall = onShowPaywall,
-			onNavigateHome = onNavigateHome,
-		)
+		DawnArchitectOnboardingScreen(onShowPaywall = onShowPaywall)
 	}
 	entry<Screen.OnboardingScreen5> {
-		QuickSetV5OnboardingScreen(
-			onShowPaywall = onShowPaywall,
-			onNavigateHome = onNavigateHome,
-		)
+		QuickSetV5OnboardingScreen(onShowPaywall = onShowPaywall)
 	}
 	entry<Screen.OnboardingScreenB1> {
-		OnboardingV1Screen(onFinish = onNavigateHome)
+		OnboardingV1Screen(onShowPaywall = onShowPaywall)
 	}
 	entry<Screen.OnboardingScreenB2> {
-		OnboardingV2Screen(onFinish = onNavigateHome)
+		OnboardingV2Screen(onShowPaywall = onShowPaywall)
 	}
 	entry<Screen.OnboardingScreenB3> {
-		OnboardingV3Screen(onFinish = onNavigateHome)
+		OnboardingV3Screen(onShowPaywall = onShowPaywall)
 	}
 	entry<Screen.OnboardingScreenB4> {
-		OnboardingV4Screen(onFinish = onNavigateHome)
+		OnboardingV4Screen(onShowPaywall = onShowPaywall)
 	}
 	entry<Screen.OnboardingScreenB5> {
-		OnboardingV5Screen(onFinish = onNavigateHome)
+		OnboardingV5Screen(onShowPaywall = onShowPaywall)
 	}
 }
 
