@@ -56,7 +56,7 @@ jobs:
           path: |
             /usr/local/lib/android/sdk/system-images/android-37.0/google_apis/x86_64
             /usr/local/lib/android/sdk/emulator
-        key: ${{ runner.os }}-gmd-system-image-api37-google-x86_64-emulator-v2
+          key: ${{ runner.os }}-gmd-system-image-api37-google-x86_64-emulator-v2
 
       - name: Ensure Android Emulator is installed
         run: |
