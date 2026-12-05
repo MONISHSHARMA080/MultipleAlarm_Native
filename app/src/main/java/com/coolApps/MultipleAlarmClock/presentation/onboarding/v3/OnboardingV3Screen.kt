@@ -1,231 +1,243 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.v3
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coolApps.MultipleAlarmClock.R
+import com.coolApps.MultipleAlarmClock.data.local.AlarmData
+import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.CreateFirstAlarmScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.InlineWakeTimePicker
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.PixelLockScreenPreview
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.buildPresetAlarmDataFromMinutes
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowViewModel
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingScaffold
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.NonBlockingPermissionSheet
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.TransparentOnboardingPaywall
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formattedWindow
-import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionUtils
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.TenAlarmCrushCard
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.startHour
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.startMinute
+import com.coolApps.MultipleAlarmClock.presentation.picker.AlarmEditorMode
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import java.time.DayOfWeek
 
-private const val VARIANT_V3 = "v3"
-private const val STEP_CRUSH = 0
-private const val STEP_IDENTITY = 1
-private const val STEP_SCULPT = 2
-private const val STEP_MIRROR = 3
-private const val STEP_CASCADE = 4
-private const val STEP_HANDSHAKE = 5
-private const val STEP_SHIELDS = 6
-private const val STEP_DAWN_PASS = 7
-private const val TOTAL_STEPS = 8
+private const val VARIANT_B3 = "b3_ten_alarm_reset"
+private const val MINUTES_PER_HOUR = 60
+
+private enum class V3Step {
+	CLUTTER_RESET,
+	WAKE_TIME,
+	CREATE_ALARM,
+	LOCK_SCREEN_PREVIEW,
+}
 
 @Composable
 fun OnboardingV3Screen(
-	onFinish: () -> Unit,
+	onShowPaywall: (PaywallTriggerType) -> Unit,
 	modifier: Modifier = Modifier,
 	viewModel: OnboardingFlowViewModel = metroViewModel(),
 ) {
 	val state by viewModel.uiState.collectAsStateWithLifecycle()
-	val context = LocalContext.current
-	var currentStep by rememberSaveable { mutableIntStateOf(STEP_CRUSH) }
-	var isCrushed by rememberSaveable { mutableStateOf(false) }
-	var isPermissionSheetVisible by rememberSaveable { mutableStateOf(false) }
-	var hasAutoOpenedShields by rememberSaveable { mutableStateOf(false) }
+	var step by rememberSaveable { mutableStateOf(V3Step.CLUTTER_RESET) }
+	var editorBackOverride by remember { mutableStateOf<(() -> Unit)?>(null) }
 
-	DisposableEffect(currentStep) {
-		viewModel.trackStep(variant = VARIANT_V3, step = currentStep + 1, stepName = v3StepName(currentStep))
-		if (currentStep == STEP_SHIELDS && !hasAutoOpenedShields) {
-			hasAutoOpenedShields = true
-			if (PermissionUtils.getRequiredPermissionSteps(context).isNotEmpty()) {
-				isPermissionSheetVisible = true
-			}
-		}
+	DisposableEffect(step) {
+		viewModel.trackStep(
+			variant = VARIANT_B3,
+			step = step.ordinal + 1,
+			stepName = step.name.lowercase(),
+		)
 		onDispose {}
 	}
 
-	if (currentStep == STEP_DAWN_PASS) {
-		TransparentOnboardingPaywall(
-			offeringState = state.offeringState,
-			armedWindowLabel = state.formattedWindow(),
-			onEvent = viewModel::onPaywallEvent,
-			onFinish = { outcome ->
-				viewModel.completeOnboarding(variant = VARIANT_V3, paywallOutcome = outcome)
-				onFinish()
-			},
-			modifier = modifier,
-		)
-		return
-	}
-
-	V3ScaffoldHost(
-		state = state,
-		currentStep = currentStep,
-		host = V3HostContext(
-			isCrushed = isCrushed,
-			isPermissionSheetVisible = isPermissionSheetVisible,
-			hasMissingPermissions = PermissionUtils.getRequiredPermissionSteps(context).isNotEmpty(),
-			onCrushChange = { crushed -> isCrushed = crushed },
-			onUpdateState = viewModel::updateState,
-			onToggleDay = viewModel::toggleDay,
-			onArm = { viewModel.armIntervalAlarm(VARIANT_V3) },
-			onAdvance = { targetStep -> currentStep = targetStep },
-			onBack = { if (currentStep > STEP_CRUSH) currentStep -= 1 },
-			onOpenShields = { isPermissionSheetVisible = true },
-			onDismissShields = { isPermissionSheetVisible = false },
-		),
-		modifier = modifier,
-	)
-}
-
-private data class V3HostContext(
-	val isCrushed: Boolean,
-	val isPermissionSheetVisible: Boolean,
-	val hasMissingPermissions: Boolean,
-	val onCrushChange: (Boolean) -> Unit,
-	val onUpdateState: ((OnboardingFlowState) -> OnboardingFlowState) -> Unit,
-	val onToggleDay: (DayOfWeek) -> Unit,
-	val onArm: () -> Unit,
-	val onAdvance: (Int) -> Unit,
-	val onBack: () -> Unit,
-	val onOpenShields: () -> Unit,
-	val onDismissShields: () -> Unit,
-)
-
-@Composable
-private fun V3ScaffoldHost(
-	state: OnboardingFlowState,
-	currentStep: Int,
-	host: V3HostContext,
-	modifier: Modifier = Modifier,
-) {
-	val primaryCta = v3PrimaryCtaLabel(step = currentStep, isArmed = state.armedAlarm != null)
-	val onPrimary: (() -> Unit)? = when {
-		currentStep == STEP_IDENTITY -> null
-		currentStep == STEP_HANDSHAKE && state.armedAlarm == null -> null
-		else -> {
-			{ host.onAdvance(currentStep + 1) }
-		}
-	}
-
 	OnboardingScaffold(
-		stepKey = currentStep,
+		stepKey = step,
+		progress = (step.ordinal + 1f) / V3Step.entries.size.toFloat(),
+		onBack = if (step != V3Step.CLUTTER_RESET && step != V3Step.LOCK_SCREEN_PREVIEW) {
+			{
+				val override = editorBackOverride
+				if (step == V3Step.CREATE_ALARM && override != null) {
+					override()
+				} else if (step.ordinal > 0) {
+					step = V3Step.entries[step.ordinal - 1]
+				}
+			}
+		} else {
+			null
+		},
+		showBottomBar = step != V3Step.CREATE_ALARM,
+		primaryCtaText = v3PrimaryLabel(step),
+		onPrimaryCta = {
+			handleV3Primary(
+				step = step,
+				onAdvance = { step = it },
+				onFinish = {
+					viewModel.completeOnboarding(VARIANT_B3)
+					onShowPaywall(PaywallTriggerType.OnboardingEnd)
+				},
+			)
+		},
 		modifier = modifier,
-		progress = (currentStep + 1).toFloat() / TOTAL_STEPS.toFloat(),
-		onBack = if (currentStep > STEP_CRUSH) host.onBack else null,
-		primaryCtaText = primaryCta,
-		onPrimaryCta = onPrimary,
-	) { animatedStep ->
-		V3StepRouter(
-			step = animatedStep,
+	) { currentStep ->
+		V3StepBody(
+			step = currentStep,
 			state = state,
-			host = host,
+			onUpdateState = viewModel::updateState,
+			onShowPaywall = onShowPaywall,
+			onBackOverrideChange = { editorBackOverride = it },
+			onAlarmResult = { alarm ->
+				if (alarm != null) {
+					viewModel.recordSavedAlarm(alarm, VARIANT_B3)
+					step = V3Step.LOCK_SCREEN_PREVIEW
+				} else {
+					step = V3Step.WAKE_TIME
+				}
+			},
 		)
-		if (host.isPermissionSheetVisible) {
-			NonBlockingPermissionSheet(onDismiss = host.onDismissShields)
-		}
 	}
 }
 
 @Composable
-private fun V3StepRouter(
-	step: Int,
+private fun V3StepBody(
+	step: V3Step,
 	state: OnboardingFlowState,
-	host: V3HostContext,
+	onUpdateState: ((OnboardingFlowState) -> OnboardingFlowState) -> Unit,
+	onShowPaywall: (PaywallTriggerType) -> Unit,
+	onBackOverrideChange: ((() -> Unit)?) -> Unit,
+	onAlarmResult: (AlarmData?) -> Unit,
 ) {
 	when (step) {
-		STEP_CRUSH -> V3CrushStep(
-			isCrushed = host.isCrushed,
-			onCrush = { host.onCrushChange(true) },
-			onReset = { host.onCrushChange(false) },
-		)
-		STEP_IDENTITY -> V3SleeperIdentityStep(
-			selectedLevel = state.deepSleepLevel,
-			onSelectIdentity = { level, intervalMin ->
-				host.onUpdateState { current -> applyV3Identity(current, level, intervalMin) }
-				host.onAdvance(STEP_SCULPT)
+		V3Step.CLUTTER_RESET -> V3ClutterResetStep()
+		V3Step.WAKE_TIME -> V3WakeTimeStep(
+			hour = state.startHour(),
+			minute = state.startMinute(),
+			onTimeChange = { hour, minute ->
+				onUpdateState { current ->
+					current.copy(startMinutesOfDay = hour * MINUTES_PER_HOUR + minute)
+				}
 			},
 		)
-		STEP_SCULPT -> V3SculptWindowStep(
-			state = state,
-			onWindowChange = { startMin, endMin ->
-				host.onUpdateState { current -> current.copy(startMinutesOfDay = startMin, endMinutesOfDay = endMin) }
-			},
-			onIntervalChange = { interval ->
-				host.onUpdateState { current -> current.copy(intervalMinutes = interval) }
-			},
-		)
-		STEP_MIRROR -> V3SleepMirrorStep(state = state)
-		STEP_CASCADE -> V3CascadeStep(
-			isVolumeOverrideEnabled = state.isVolumeOverrideEnabled,
-			onToggleVolumeOverride = { enabled ->
-				host.onUpdateState { current -> current.copy(isVolumeOverrideEnabled = enabled) }
-			},
-		)
-		STEP_HANDSHAKE -> V3SunriseHandshakeStep(
-			state = state,
-			onToggleDay = host.onToggleDay,
-			onArm = host.onArm,
-		)
-		STEP_SHIELDS -> V3WakeShieldsStep(
-			hasMissingPermissions = host.hasMissingPermissions,
-			onReviewShields = host.onOpenShields,
+		V3Step.CREATE_ALARM -> {
+			val preset = remember(
+				key1 = state.startMinutesOfDay,
+				key2 = state.windowMinutes,
+				key3 = state.intervalMinutes,
+			) {
+				buildPresetAlarmDataFromMinutes(
+					startMinutesOfDay = state.startMinutesOfDay,
+					windowMinutes = state.windowMinutes,
+					intervalMinutes = state.intervalMinutes,
+				)
+			}
+			CreateFirstAlarmScreen(
+				onAlarmSetProceed = { alarm -> onAlarmResult(alarm) },
+				onShowPaywall = onShowPaywall,
+				editorMode = AlarmEditorMode.Create(preset),
+				onBackOverrideChange = onBackOverrideChange,
+				onCancel = { onAlarmResult(null) },
+			)
+		}
+		V3Step.LOCK_SCREEN_PREVIEW -> PixelLockScreenPreview(
+			alarmData = state.savedAlarm,
+			title = stringResource(R.string.onb_common_preview_title),
+			subtitle = stringResource(R.string.onb_common_preview_subtitle),
+			defaultAlarmMessage = stringResource(R.string.onb_common_preview_default_message),
 		)
 	}
 }
 
-private fun applyV3Identity(
-	current: OnboardingFlowState,
-	level: Int,
-	intervalMin: Long,
-): OnboardingFlowState = when (level) {
-	0 -> current.copy(deepSleepLevel = level, intervalMinutes = intervalMin, wakeRunway = 3)
-	1 -> current.copy(deepSleepLevel = level, intervalMinutes = intervalMin, alarmCountBucket = 2)
-	2 -> current.copy(deepSleepLevel = level, intervalMinutes = intervalMin, dismissalHabit = 3)
-	else -> current.copy(
-		deepSleepLevel = level,
-		intervalMinutes = intervalMin,
-		soundSensitivity = 3,
-		volumeTrapLevel = 3,
-		isRandomSoundEnabled = true,
-		isVolumeOverrideEnabled = true,
-	)
+@Composable
+private fun V3ClutterResetStep() {
+	var isCrushed by rememberSaveable { mutableStateOf(false) }
+	Column(
+		modifier = Modifier
+			.fillMaxSize()
+			.verticalScroll(rememberScrollState())
+			.padding(horizontal = 24.dp, vertical = 20.dp),
+		verticalArrangement = Arrangement.spacedBy(20.dp),
+	) {
+		Text(
+			text = stringResource(R.string.onb_b3_s1_clean_title),
+			style = MaterialTheme.typography.headlineLarge,
+			color = MaterialTheme.colorScheme.onSurface,
+		)
+		Text(
+			text = stringResource(R.string.onb_b3_s1_clean_subtitle),
+			style = MaterialTheme.typography.bodyLarge,
+			color = MaterialTheme.colorScheme.onSurfaceVariant,
+		)
+		TenAlarmCrushCard(
+			isCrushed = isCrushed,
+			onCrush = { isCrushed = true },
+			onReset = { isCrushed = false },
+		)
+	}
+}
+
+@Composable
+private fun V3WakeTimeStep(
+	hour: Int,
+	minute: Int,
+	onTimeChange: (hour: Int, minute: Int) -> Unit,
+) {
+	Column(
+		modifier = Modifier
+			.fillMaxSize()
+			.verticalScroll(rememberScrollState())
+			.padding(horizontal = 24.dp, vertical = 16.dp),
+		verticalArrangement = Arrangement.spacedBy(20.dp),
+	) {
+		Text(
+			text = stringResource(R.string.onb_common_wake_time_title),
+			style = MaterialTheme.typography.headlineLarge,
+			color = MaterialTheme.colorScheme.onSurface,
+		)
+		Text(
+			text = stringResource(R.string.onb_common_wake_time_subtitle),
+			style = MaterialTheme.typography.bodyLarge,
+			color = MaterialTheme.colorScheme.onSurfaceVariant,
+		)
+		InlineWakeTimePicker(
+			initialHour = hour,
+			initialMinute = minute,
+			onTimeChange = onTimeChange,
+		)
+	}
 }
 
 @Composable
 @ReadOnlyComposable
-private fun v3PrimaryCtaLabel(step: Int, isArmed: Boolean): String? = when (step) {
-	STEP_CRUSH -> stringResource(R.string.onb_b3_s1_cta)
-	STEP_IDENTITY -> null
-	STEP_MIRROR -> stringResource(R.string.onb_b3_s4_cta)
-	STEP_CASCADE -> stringResource(R.string.onb_b3_s5_cta)
-	STEP_HANDSHAKE -> if (isArmed) stringResource(R.string.onb_b3_s6_cta) else null
-	STEP_SHIELDS -> stringResource(R.string.onb_b3_s7_cta)
-	else -> stringResource(R.string.onb_b3_cta_continue)
+private fun v3PrimaryLabel(step: V3Step): String? = when (step) {
+	V3Step.CLUTTER_RESET -> stringResource(R.string.onb_b3_s1_clean_cta)
+	V3Step.WAKE_TIME -> stringResource(R.string.onb_b3_cta_continue)
+	V3Step.CREATE_ALARM -> null
+	V3Step.LOCK_SCREEN_PREVIEW -> stringResource(R.string.onboarding_result_finish)
 }
 
-private fun v3StepName(step: Int): String = when (step) {
-	STEP_CRUSH -> "ten_alarm_crush"
-	STEP_IDENTITY -> "heavy_sleeper_identity"
-	STEP_SCULPT -> "sculpt_wake_window"
-	STEP_MIRROR -> "sleep_mirror"
-	STEP_CASCADE -> "feel_the_cascade"
-	STEP_HANDSHAKE -> "sunrise_handshake"
-	STEP_SHIELDS -> "wake_shields"
-	STEP_DAWN_PASS -> "dawn_pass"
-	else -> "unknown"
+private fun handleV3Primary(
+	step: V3Step,
+	onAdvance: (V3Step) -> Unit,
+	onFinish: () -> Unit,
+) {
+	when (step) {
+		V3Step.CLUTTER_RESET -> onAdvance(V3Step.WAKE_TIME)
+		V3Step.WAKE_TIME -> onAdvance(V3Step.CREATE_ALARM)
+		V3Step.CREATE_ALARM -> Unit
+		V3Step.LOCK_SCREEN_PREVIEW -> onFinish()
+	}
 }

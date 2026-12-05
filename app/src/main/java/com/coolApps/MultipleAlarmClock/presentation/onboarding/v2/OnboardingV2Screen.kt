@@ -1,329 +1,221 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.v2
 
-import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coolApps.MultipleAlarmClock.R
+import com.coolApps.MultipleAlarmClock.data.local.AlarmData
+import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.CreateFirstAlarmScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.PixelLockScreenPreview
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.buildPresetAlarmDataFromMinutes
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowViewModel
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingScaffold
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.NonBlockingPermissionSheet
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.TransparentOnboardingPaywall
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formattedWindow
-import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionUtils
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.startHour
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.startMinute
+import com.coolApps.MultipleAlarmClock.presentation.picker.AlarmEditorMode
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import java.time.DayOfWeek
 
-private const val VARIANT_V2 = "v2"
-private const val STEP_HOOK = 0
-private const val STEP_DEEP_SLEEP = 1
-private const val STEP_SABOTEUR = 2
-private const val STEP_VOLUME_TRAP = 3
-private const val STEP_ARCHETYPE = 4
-private const val STEP_SOUND_PREVIEW = 5
-private const val STEP_WAKE_TIME = 6
-private const val STEP_INTERVAL_CHAIN = 7
-private const val STEP_BLUEPRINT = 8
-private const val STEP_COMMIT = 9
-private const val STEP_PAYWALL = 10
-private const val STEP_READY = 11
-private const val TOTAL_STEPS = 12
-private const val MIN_SPAN_MINUTES = 15
+private const val VARIANT_B2 = "b2_diagnostic_proof"
+private const val MINUTES_PER_HOUR = 60
+private const val SABOTEUR_DISMISS = 3
 
-private val V2_STEP_NAMES = listOf(
-	"morning_hook",
-	"deep_sleep_spectrum",
-	"morning_saboteur",
-	"volume_trap",
-	"sleeper_archetype",
-	"sound_shifter_preview",
-	"pick_wake_time",
-	"shape_interval_chain",
-	"personalized_blueprint",
-	"alarm_commit",
-	"paywall",
-	"first_morning_ready",
-)
+internal enum class V2Step {
+	HOOK,
+	SABOTEUR,
+	SLEEP_DEPTH,
+	WAKE_TIME,
+	CREATE_ALARM,
+	LOCK_SCREEN_PREVIEW,
+}
 
 @Composable
 fun OnboardingV2Screen(
-	onFinish: () -> Unit,
+	onShowPaywall: (PaywallTriggerType) -> Unit,
 	modifier: Modifier = Modifier,
 	viewModel: OnboardingFlowViewModel = metroViewModel(),
 ) {
 	val state by viewModel.uiState.collectAsStateWithLifecycle()
-	val context = LocalContext.current
-	var currentStep by rememberSaveable { mutableIntStateOf(STEP_HOOK) }
-	var isAwaitingArm by rememberSaveable { mutableStateOf(false) }
-	var isPermissionSheetVisible by rememberSaveable { mutableStateOf(false) }
-	var isBlueprintReady by rememberSaveable { mutableStateOf(false) }
-	var paywallOutcome by rememberSaveable { mutableStateOf("dismissed") }
+	var step by rememberSaveable { mutableStateOf(V2Step.HOOK) }
+	var editorBackOverride by remember { mutableStateOf<(() -> Unit)?>(null) }
 
-	DisposableEffect(currentStep) {
-		viewModel.trackStep(variant = VARIANT_V2, step = currentStep + 1, stepName = V2_STEP_NAMES.getOrElse(currentStep) { "unknown" })
-		onDispose {}
-	}
-	V2ArmCompletionEffect(isAwaitingArm = isAwaitingArm, isArmed = state.armedAlarm != null, context = context) { showPerms ->
-		isAwaitingArm = false
-		if (showPerms) isPermissionSheetVisible = true else currentStep = STEP_PAYWALL
-	}
-
-	if (currentStep == STEP_PAYWALL) {
-		TransparentOnboardingPaywall(
-			offeringState = state.offeringState,
-			armedWindowLabel = state.formattedWindow(),
-			onEvent = viewModel::onPaywallEvent,
-			onFinish = { outcome ->
-				paywallOutcome = outcome
-				currentStep = STEP_READY
-			},
-			modifier = modifier,
+	DisposableEffect(step) {
+		viewModel.trackStep(
+			variant = VARIANT_B2,
+			step = step.ordinal + 1,
+			stepName = step.name.lowercase(),
 		)
-		return
-	}
-
-	val hasMissingPermissions = PermissionUtils.getRequiredPermissionSteps(context).isNotEmpty()
-	V2ScaffoldHost(
-		state = state,
-		currentStep = currentStep,
-		host = V2HostContext(
-			isBlueprintReady = isBlueprintReady,
-			isPermissionSheetVisible = isPermissionSheetVisible,
-			hasMissingPermissions = hasMissingPermissions,
-			onBlueprintReady = { isBlueprintReady = true },
-			onUpdateState = viewModel::updateState,
-			onToggleDay = viewModel::toggleDay,
-			onAdvance = { targetStep -> currentStep = targetStep },
-			onBack = { if (currentStep > STEP_HOOK) currentStep -= 1 },
-			onArmClick = {
-				handleV2ArmRequest(
-					isAlreadyArmed = state.armedAlarm != null,
-					hasMissingPermissions = hasMissingPermissions,
-					onStartArming = { isAwaitingArm = true; viewModel.armIntervalAlarm(VARIANT_V2) },
-					onShowPermissions = { isPermissionSheetVisible = true },
-					onAdvancePaywall = { currentStep = STEP_PAYWALL },
-				)
-			},
-			onOpenPermissions = { isPermissionSheetVisible = true },
-			onDismissPermissions = { isPermissionSheetVisible = false; if (currentStep == STEP_COMMIT) currentStep = STEP_PAYWALL },
-			onComplete = { viewModel.completeOnboarding(variant = VARIANT_V2, paywallOutcome = paywallOutcome); onFinish() },
-		),
-		modifier = modifier,
-	)
-}
-
-@Composable
-private fun V2ArmCompletionEffect(
-	isAwaitingArm: Boolean,
-	isArmed: Boolean,
-	context: Context,
-	onHandleArm: (shouldShowPermissions: Boolean) -> Unit,
-) {
-	val latestOnHandleArm by rememberUpdatedState(onHandleArm)
-	DisposableEffect(key1 = isAwaitingArm, key2 = isArmed) {
-		if (isAwaitingArm && isArmed) {
-			latestOnHandleArm(PermissionUtils.getRequiredPermissionSteps(context).isNotEmpty())
-		}
 		onDispose {}
-	}
-}
-
-private fun handleV2ArmRequest(
-	isAlreadyArmed: Boolean,
-	hasMissingPermissions: Boolean,
-	onStartArming: () -> Unit,
-	onShowPermissions: () -> Unit,
-	onAdvancePaywall: () -> Unit,
-) {
-	when {
-		!isAlreadyArmed -> onStartArming()
-		hasMissingPermissions -> onShowPermissions()
-		else -> onAdvancePaywall()
-	}
-}
-
-private data class V2HostContext(
-	val isBlueprintReady: Boolean,
-	val isPermissionSheetVisible: Boolean,
-	val hasMissingPermissions: Boolean,
-	val onBlueprintReady: () -> Unit,
-	val onUpdateState: ((OnboardingFlowState) -> OnboardingFlowState) -> Unit,
-	val onToggleDay: (DayOfWeek) -> Unit,
-	val onAdvance: (Int) -> Unit,
-	val onBack: () -> Unit,
-	val onArmClick: () -> Unit,
-	val onOpenPermissions: () -> Unit,
-	val onDismissPermissions: () -> Unit,
-	val onComplete: () -> Unit,
-)
-
-@Composable
-private fun V2ScaffoldHost(
-	state: OnboardingFlowState,
-	currentStep: Int,
-	host: V2HostContext,
-	modifier: Modifier = Modifier,
-) {
-	val primaryCta = v2PrimaryCtaLabel(currentStep)
-	val onPrimary: (() -> Unit)? = when (currentStep) {
-		STEP_SABOTEUR -> null
-		STEP_COMMIT -> host.onArmClick
-		STEP_READY -> host.onComplete
-		else -> {
-			{ host.onAdvance(currentStep + 1) }
-		}
 	}
 
 	OnboardingScaffold(
-		stepKey = currentStep,
+		stepKey = step,
+		progress = (step.ordinal + 1f) / V2Step.entries.size.toFloat(),
+		onBack = if (step != V2Step.HOOK && step != V2Step.LOCK_SCREEN_PREVIEW) {
+			{
+				val override = editorBackOverride
+				if (step == V2Step.CREATE_ALARM && override != null) {
+					override()
+				} else if (step.ordinal > 0) {
+					step = V2Step.entries[step.ordinal - 1]
+				}
+			}
+		} else {
+			null
+		},
+		showBottomBar = step != V2Step.CREATE_ALARM,
+		primaryCtaText = v2PrimaryLabel(step),
+		onPrimaryCta = {
+			handleV2Primary(
+				step = step,
+				onAdvance = { step = it },
+				onFinish = {
+					viewModel.completeOnboarding(VARIANT_B2)
+					onShowPaywall(PaywallTriggerType.OnboardingEnd)
+				},
+			)
+		},
+		isPrimaryCtaEnabled = isV2PrimaryEnabled(step, state),
 		modifier = modifier,
-		progress = if (currentStep == STEP_HOOK) null else (currentStep + 1).toFloat() / TOTAL_STEPS.toFloat(),
-		onBack = if (currentStep > STEP_HOOK && currentStep != STEP_READY) host.onBack else null,
-		primaryCtaText = primaryCta,
-		onPrimaryCta = onPrimary,
-		isPrimaryCtaEnabled = currentStep != STEP_BLUEPRINT || host.isBlueprintReady,
-		isPrimaryCtaLoading = currentStep == STEP_COMMIT && state.isArming,
-	) { animatedStep ->
-		V2StepRouter(
-			step = animatedStep,
+	) { currentStep ->
+		V2StepBody(
+			step = currentStep,
 			state = state,
-			host = host,
-		)
-		if (host.isPermissionSheetVisible) {
-			NonBlockingPermissionSheet(onDismiss = host.onDismissPermissions)
-		}
-	}
-}
-
-@Composable
-private fun V2StepRouter(
-	step: Int,
-	state: OnboardingFlowState,
-	host: V2HostContext,
-) {
-	if (step <= STEP_SOUND_PREVIEW) {
-		V2EarlyStepRouter(
-			step = step,
-			state = state,
-			onUpdateState = host.onUpdateState,
-			onAdvance = host.onAdvance,
-		)
-	} else {
-		V2LateStepRouter(
-			step = step,
-			state = state,
-			host = host,
-		)
-	}
-}
-
-@Composable
-private fun V2EarlyStepRouter(
-	step: Int,
-	state: OnboardingFlowState,
-	onUpdateState: ((OnboardingFlowState) -> OnboardingFlowState) -> Unit,
-	onAdvance: (Int) -> Unit,
-) {
-	when (step) {
-		STEP_HOOK -> V2HookStep()
-		STEP_DEEP_SLEEP -> V2DeepSleepStep(
-			deepSleepLevel = state.deepSleepLevel,
-			onLevelChange = { level -> onUpdateState { it.copy(deepSleepLevel = level) } },
-		)
-		STEP_SABOTEUR -> V2SaboteurStep(
-			selectedIndex = state.saboteurIndex,
-			onSelectSaboteur = { index ->
-				onUpdateState { current -> applySaboteurChoice(current, index) }
-				onAdvance(STEP_VOLUME_TRAP)
-			},
-		)
-		STEP_VOLUME_TRAP -> V2VolumeTrapStep(
-			volumeTrapLevel = state.volumeTrapLevel,
-			onLevelChange = { level ->
-				onUpdateState { it.copy(volumeTrapLevel = level, isVolumeOverrideEnabled = level >= 2) }
-			},
-		)
-		STEP_ARCHETYPE -> V2ArchetypeMirrorStep(state = state)
-		STEP_SOUND_PREVIEW -> V2SoundPreviewStep(
-			isVolumeOverrideEnabled = state.isVolumeOverrideEnabled,
-			onToggleVolumeOverride = { enabled ->
-				onUpdateState { it.copy(isVolumeOverrideEnabled = enabled) }
-			},
-		)
-	}
-}
-
-@Composable
-private fun V2LateStepRouter(
-	step: Int,
-	state: OnboardingFlowState,
-	host: V2HostContext,
-) {
-	when (step) {
-		STEP_WAKE_TIME -> V2PickWakeTimeStep(
-			state = state,
-			onSelectStartMinutes = { startMin ->
-				host.onUpdateState { current ->
-					val span = (current.endMinutesOfDay - current.startMinutesOfDay).coerceAtLeast(MIN_SPAN_MINUTES)
-					current.copy(startMinutesOfDay = startMin, endMinutesOfDay = startMin + span)
+			onUpdateState = viewModel::updateState,
+			onShowPaywall = onShowPaywall,
+			onBackOverrideChange = { editorBackOverride = it },
+			onAlarmResult = { alarm ->
+				if (alarm != null) {
+					viewModel.recordSavedAlarm(alarm, VARIANT_B2)
+					step = V2Step.LOCK_SCREEN_PREVIEW
+				} else {
+					step = V2Step.WAKE_TIME
 				}
 			},
-			onToggleDay = host.onToggleDay,
 		)
-		STEP_INTERVAL_CHAIN -> V2IntervalChainStep(
-			state = state,
-			onSelectChain = { intervalMin, windowMin ->
-				host.onUpdateState { current ->
+	}
+}
+
+@Composable
+private fun V2StepBody(
+	step: V2Step,
+	state: OnboardingFlowState,
+	onUpdateState: ((OnboardingFlowState) -> OnboardingFlowState) -> Unit,
+	onShowPaywall: (PaywallTriggerType) -> Unit,
+	onBackOverrideChange: ((() -> Unit)?) -> Unit,
+	onAlarmResult: (AlarmData?) -> Unit,
+) {
+	when (step) {
+		V2Step.HOOK -> V2HookStep()
+		V2Step.SABOTEUR -> V2SaboteurStep(
+			selectedIndex = state.saboteurIndex,
+			onSelect = { index -> onUpdateState { current -> current.copy(saboteurIndex = index) } },
+		)
+		V2Step.SLEEP_DEPTH -> V2SleepDepthStep(
+			selectedLevel = state.deepSleepLevel,
+			onSelect = { level, interval, window ->
+				onUpdateState { current ->
 					current.copy(
-						intervalMinutes = intervalMin,
-						endMinutesOfDay = current.startMinutesOfDay + windowMin,
+						deepSleepLevel = level,
+						intervalMinutes = interval,
+						windowMinutes = window,
 					)
 				}
 			},
 		)
-		STEP_BLUEPRINT -> V2BlueprintMorphStep(
-			state = state,
-			isReady = host.isBlueprintReady,
-			onReady = host.onBlueprintReady,
+		V2Step.WAKE_TIME -> V2WakeTimeStep(
+			hour = state.startHour(),
+			minute = state.startMinute(),
+			onTimeChange = { hour, minute ->
+				onUpdateState { current ->
+					current.copy(startMinutesOfDay = hour * MINUTES_PER_HOUR + minute)
+				}
+			},
 		)
-		STEP_COMMIT -> V2CommitStep(state = state)
-		STEP_READY -> V2FirstMorningReadyStep(
-			state = state,
-			hasMissingPermissions = host.hasMissingPermissions,
-			onBoostReliability = host.onOpenPermissions,
+		V2Step.CREATE_ALARM -> {
+			val preset = remember(
+				key1 = state.startMinutesOfDay,
+				key2 = state.windowMinutes,
+				key3 = state.intervalMinutes,
+			) {
+				buildPresetAlarmDataFromMinutes(
+					startMinutesOfDay = state.startMinutesOfDay,
+					windowMinutes = state.windowMinutes,
+					intervalMinutes = state.intervalMinutes,
+				)
+			}
+			CreateFirstAlarmScreen(
+				onAlarmSetProceed = { alarm -> onAlarmResult(alarm) },
+				onShowPaywall = onShowPaywall,
+				editorMode = AlarmEditorMode.Create(preset),
+				onBackOverrideChange = onBackOverrideChange,
+				onCancel = { onAlarmResult(null) },
+			)
+		}
+		V2Step.LOCK_SCREEN_PREVIEW -> PixelLockScreenPreview(
+			alarmData = state.savedAlarm,
+			title = stringResource(R.string.onb_common_preview_title),
+			subtitle = v2PreviewSubtitle(state.saboteurIndex),
+			defaultAlarmMessage = stringResource(R.string.onb_common_preview_default_message),
 		)
 	}
 }
 
-private fun applySaboteurChoice(
-	current: OnboardingFlowState,
-	index: Int,
-): OnboardingFlowState = when (index) {
-	0 -> current.copy(saboteurIndex = index, alarmCountBucket = 2, intervalMinutes = 5L)
-	1 -> current.copy(saboteurIndex = index, isRandomSoundEnabled = true, soundSensitivity = 3)
-	2 -> current.copy(saboteurIndex = index, isVolumeOverrideEnabled = true, volumeTrapLevel = 3)
-	else -> current.copy(saboteurIndex = index, dismissalHabit = 3, deepSleepLevel = 3)
+@Composable
+@ReadOnlyComposable
+private fun v2PrimaryLabel(step: V2Step): String? = when (step) {
+	V2Step.HOOK -> stringResource(R.string.onb_b2_s1_cta)
+	V2Step.SABOTEUR,
+	V2Step.SLEEP_DEPTH,
+	V2Step.WAKE_TIME,
+	-> stringResource(R.string.onb_b2_cta_continue)
+	V2Step.CREATE_ALARM -> null
+	V2Step.LOCK_SCREEN_PREVIEW -> stringResource(R.string.onboarding_result_finish)
+}
+
+private fun isV2PrimaryEnabled(
+	step: V2Step,
+	state: OnboardingFlowState,
+): Boolean = when (step) {
+	V2Step.SABOTEUR -> state.saboteurIndex != null
+	V2Step.SLEEP_DEPTH -> state.deepSleepLevel != null
+	V2Step.HOOK,
+	V2Step.WAKE_TIME,
+	V2Step.CREATE_ALARM,
+	V2Step.LOCK_SCREEN_PREVIEW,
+	-> true
+}
+
+private fun handleV2Primary(
+	step: V2Step,
+	onAdvance: (V2Step) -> Unit,
+	onFinish: () -> Unit,
+) {
+	when (step) {
+		V2Step.HOOK -> onAdvance(V2Step.SABOTEUR)
+		V2Step.SABOTEUR -> onAdvance(V2Step.SLEEP_DEPTH)
+		V2Step.SLEEP_DEPTH -> onAdvance(V2Step.WAKE_TIME)
+		V2Step.WAKE_TIME -> onAdvance(V2Step.CREATE_ALARM)
+		V2Step.CREATE_ALARM -> Unit
+		V2Step.LOCK_SCREEN_PREVIEW -> onFinish()
+	}
 }
 
 @Composable
 @ReadOnlyComposable
-private fun v2PrimaryCtaLabel(step: Int): String? = when (step) {
-	STEP_HOOK -> stringResource(R.string.onb_b2_s1_cta)
-	STEP_SABOTEUR -> null
-	STEP_ARCHETYPE -> stringResource(R.string.onb_b2_s5_cta)
-	STEP_INTERVAL_CHAIN -> stringResource(R.string.onb_b2_s8_cta)
-	STEP_COMMIT -> stringResource(R.string.onb_b2_s10_cta)
-	STEP_READY -> stringResource(R.string.onb_b2_s12_cta)
-	else -> stringResource(R.string.onb_b2_cta_continue)
+private fun v2PreviewSubtitle(saboteurIndex: Int?): String = when (saboteurIndex) {
+	0 -> stringResource(R.string.onb_v2_preview_sub_snooze)
+	1 -> stringResource(R.string.onb_v2_preview_sub_tone)
+	2 -> stringResource(R.string.onb_v2_preview_sub_volume)
+	SABOTEUR_DISMISS -> stringResource(R.string.onb_v2_preview_sub_dismiss)
+	else -> stringResource(R.string.onb_common_preview_subtitle)
 }
