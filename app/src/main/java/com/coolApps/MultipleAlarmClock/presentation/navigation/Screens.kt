@@ -30,36 +30,6 @@ sealed interface Screen : NavKey {
 	}
 
 	@Serializable
-	data object OnboardingScreen5 : Screen {
-		override val screenName = "OnboardingScreen5"
-	}
-
-	@Serializable
-	data object OnboardingScreenB1 : Screen {
-		override val screenName = "OnboardingScreenB1"
-	}
-
-	@Serializable
-	data object OnboardingScreenB2 : Screen {
-		override val screenName = "OnboardingScreenB2"
-	}
-
-	@Serializable
-	data object OnboardingScreenB3 : Screen {
-		override val screenName = "OnboardingScreenB3"
-	}
-
-	@Serializable
-	data object OnboardingScreenB4 : Screen {
-		override val screenName = "OnboardingScreenB4"
-	}
-
-	@Serializable
-	data object OnboardingScreenB5 : Screen {
-		override val screenName = "OnboardingScreenB5"
-	}
-
-	@Serializable
 	data object AlarmContainer : Screen {
 		override val screenName = "AlarmContainer"
 	}
@@ -93,16 +63,16 @@ sealed interface Screen : NavKey {
 }
 
 @Serializable
-sealed interface AlarmFlowRoute : NavKey {
+ sealed interface AlarmFlowRoute : NavKey {
 	val screenName: String
 	@Serializable
-	data object AlarmPicker : AlarmFlowRoute {
-		override val screenName = "AlarmPicker"
+	data object AlarmPicker : AlarmFlowRoute{
+		override val screenName ="AlarmPicker"
 	}
 
 	@Serializable
-	data object AlarmSoundListScreen : AlarmFlowRoute {
-		override val screenName = "AlarmSoundListScreen"
+	data object AlarmSoundListScreen : AlarmFlowRoute{
+		override val screenName ="AlarmSoundListScreen"
 	}
 
 	@Serializable
