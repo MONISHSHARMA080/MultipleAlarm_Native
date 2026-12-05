@@ -23,14 +23,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveChoiceCard
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveWeekdayChips
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ScallopedSunBadge
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.SoundShifterPreview
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.archetype
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formatMinutesOfDay
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ringCount
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingChoiceCard
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingWeekdayChips
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ScallopedSunBadge
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.SoundShifterPreview
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.archetype
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formatMinutesOfDay
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ringCount
 import java.time.DayOfWeek
 
 private const val MAX_PREVIEW_CHIPS = 6
@@ -66,7 +66,7 @@ private val CHAIN_PRESETS = listOf(
 
 @Composable
 internal fun V2ArchetypeMirrorStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val archetype = state.archetype()
@@ -151,7 +151,7 @@ internal fun V2SoundPreviewStep(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun V2PickWakeTimeStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onSelectStartMinutes: (Int) -> Unit,
 	onToggleDay: (DayOfWeek) -> Unit,
 	modifier: Modifier = Modifier,
@@ -204,7 +204,7 @@ internal fun V2PickWakeTimeStep(
 			text = stringResource(R.string.onb_b2_s7_days_label),
 			style = MaterialTheme.typography.titleSmall,
 		)
-		ExpressiveWeekdayChips(
+		OnboardingWeekdayChips(
 			selectedDays = state.selectedDays,
 			onToggleDay = onToggleDay,
 		)
@@ -213,7 +213,7 @@ internal fun V2PickWakeTimeStep(
 
 @Composable
 internal fun V2IntervalChainStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onSelectChain: (intervalMin: Long, windowMin: Int) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -237,7 +237,7 @@ internal fun V2IntervalChainStep(
 		CHAIN_PRESETS.forEach { preset ->
 			val isSelected = state.intervalMinutes == preset.intervalMin &&
 				(state.endMinutesOfDay - state.startMinutesOfDay) == preset.windowMin
-			ExpressiveChoiceCard(
+			OnboardingChoiceCard(
 				title = stringResource(preset.titleRes),
 				subtitle = stringResource(preset.subRes),
 				badgeText = if (preset.isRecommended) stringResource(R.string.onb_b2_s8_best_badge) else null,
@@ -251,7 +251,7 @@ internal fun V2IntervalChainStep(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun V2LiveChainPreviewStrip(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val totalRings = state.ringCount()

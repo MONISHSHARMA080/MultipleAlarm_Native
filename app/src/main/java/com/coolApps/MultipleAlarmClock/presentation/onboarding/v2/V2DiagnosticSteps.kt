@@ -37,8 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveChoiceCard
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ScallopedSunBadge
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingChoiceCard
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ScallopedSunBadge
 import kotlin.math.roundToInt
 
 private const val PULSE_DURATION_MS = 1_600
@@ -174,7 +174,7 @@ internal fun V2SaboteurStep(
 			color = MaterialTheme.colorScheme.onSurfaceVariant,
 		)
 		SABOTEUR_OPTIONS.forEachIndexed { index, (titleRes, subRes) ->
-			ExpressiveChoiceCard(
+			OnboardingChoiceCard(
 				title = stringResource(titleRes),
 				subtitle = stringResource(subRes),
 				isSelected = selectedIndex == index,

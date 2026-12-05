@@ -31,12 +31,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ScallopedSunBadge
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.archetype
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formattedWindow
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.nextRingCountdown
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ringCount
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ScallopedSunBadge
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.archetype
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formattedWindow
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.nextRingCountdown
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ringCount
 import kotlinx.coroutines.delay
 
 private const val BLUEPRINT_MORPH_DELAY_MS = 1_200L
@@ -44,7 +44,7 @@ private const val BLUEPRINT_MORPH_DELAY_MS = 1_200L
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun V2BlueprintMorphStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	isReady: Boolean,
 	onReady: () -> Unit,
 	modifier: Modifier = Modifier,
@@ -97,7 +97,7 @@ private fun V2BlueprintLoadingContent(modifier: Modifier = Modifier) {
 
 @Composable
 private fun V2BlueprintSummaryContent(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val archetype = state.archetype()
@@ -171,7 +171,7 @@ private fun BlueprintSummaryRow(
 
 @Composable
 internal fun V2CommitStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	Column(
@@ -226,7 +226,7 @@ internal fun V2CommitStep(
 
 @Composable
 internal fun V2FirstMorningReadyStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	hasMissingPermissions: Boolean,
 	onBoostReliability: () -> Unit,
 	modifier: Modifier = Modifier,
@@ -270,7 +270,7 @@ internal fun V2FirstMorningReadyStep(
 
 @Composable
 private fun V2ReadyCountdownCard(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	Surface(

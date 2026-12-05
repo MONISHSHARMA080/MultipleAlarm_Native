@@ -21,12 +21,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveWeekdayChips
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ScallopedSunBadge
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.SoundShifterPreview
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formattedWindow
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ringCount
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingWeekdayChips
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ScallopedSunBadge
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.SoundShifterPreview
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formattedWindow
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ringCount
 import java.time.DayOfWeek
 
 private const val CLUTTER_COUNT_LIGHT = 2
@@ -37,7 +37,7 @@ private const val NEW_COLUMN_WEIGHT = 1.2f
 
 @Composable
 internal fun V1MirrorStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	Column(
@@ -66,7 +66,7 @@ internal fun V1MirrorStep(
 
 @Composable
 private fun V1ComparisonCard(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val clutteredCount = clutteredCountForBucket(state.alarmCountBucket)
@@ -108,7 +108,7 @@ private fun V1ComparisonCard(
 
 @Composable
 private fun V1AwakeWaveColumn(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	Surface(
@@ -175,7 +175,7 @@ internal fun V1SoundTasteStep(
 
 @Composable
 internal fun V1ArmAlarmStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onToggleDay: (DayOfWeek) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -200,7 +200,7 @@ internal fun V1ArmAlarmStep(
 			text = stringResource(R.string.onb_b1_s6_days_label),
 			style = MaterialTheme.typography.titleSmall,
 		)
-		ExpressiveWeekdayChips(
+		OnboardingWeekdayChips(
 			selectedDays = state.selectedDays,
 			onToggleDay = onToggleDay,
 		)
@@ -209,7 +209,7 @@ internal fun V1ArmAlarmStep(
 
 @Composable
 private fun V1ArmSummaryCard(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val featuresRes = when {

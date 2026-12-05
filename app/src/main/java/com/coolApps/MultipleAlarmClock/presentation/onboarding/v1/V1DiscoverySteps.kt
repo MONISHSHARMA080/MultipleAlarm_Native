@@ -31,10 +31,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveChoiceCard
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formattedWindow
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ringCount
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingChoiceCard
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formattedWindow
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ringCount
 import kotlin.math.roundToInt
 
 private const val SLIDER_MIN_MINUTES = 240
@@ -103,7 +103,7 @@ internal fun V1ConfessionStep(
 			color = MaterialTheme.colorScheme.onSurfaceVariant,
 		)
 		CONFESSION_OPTIONS.forEach { option ->
-			ExpressiveChoiceCard(
+			OnboardingChoiceCard(
 				title = stringResource(option.titleRes),
 				subtitle = stringResource(option.subtitleRes),
 				isSelected = selectedBucket == option.bucket,
@@ -122,7 +122,7 @@ internal fun V1ConfessionStep(
 
 @Composable
 internal fun V1WakeWindowStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onWindowChange: (startMin: Int, endMin: Int) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -229,7 +229,7 @@ private fun V1PresetChipsRow(
 
 @Composable
 internal fun V1PersistenceStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onIntervalChange: (Long) -> Unit,
 	onRandomSoundChange: (Boolean) -> Unit,
 	onVolumeOverrideChange: (Boolean) -> Unit,
