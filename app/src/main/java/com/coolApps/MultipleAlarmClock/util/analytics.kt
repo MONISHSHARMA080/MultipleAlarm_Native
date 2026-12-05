@@ -133,7 +133,7 @@ class Analytics(
 					cooldownDays = 0
 				),
 				isHardPaywallEnabled = false,
-				isBannerAdsEnabled = BuildConfig.DEBUG,
+				isBannerAdsEnabled = false,
 				isInterstitialAdsEnabled = BuildConfig.DEBUG,
 			)
 		}
