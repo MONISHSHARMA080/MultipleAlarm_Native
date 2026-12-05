@@ -37,7 +37,7 @@ sealed interface Onboarding4Route : NavKey {
 
 	@Serializable
 	data object Problem3 : Onboarding4Route {
-		override val stepName = "Problem"
+		override val stepName = "Problem3"
 		override val baseStep = STEP_INTRO
 	}
 
@@ -155,6 +155,8 @@ data class OnboardingUiState4(
 	val defaultWindowMinutes: Int = 30,
 	val savedAlarmId: Int? = null,
 	val alarmData: AlarmData? = null,
+	val previewAlarmTimes: List<Long> = emptyList(),
+	val shouldRestoreAlarmOnFinish: Boolean = false,
 	val onboardingFlow: OnboardingFlow = OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED,
 ) {
 	override fun toString(): String {

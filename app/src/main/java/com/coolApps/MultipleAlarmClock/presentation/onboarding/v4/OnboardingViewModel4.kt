@@ -1,7 +1,6 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.v4
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
@@ -15,6 +14,7 @@ import com.coolApps.MultipleAlarmClock.domain.repository.BillingRepository
 import com.coolApps.MultipleAlarmClock.domain.repository.UserPreferencesRepository
 import com.coolApps.MultipleAlarmClock.domain.usecase.CancelAlarmUseCase
 import com.coolApps.MultipleAlarmClock.domain.usecase.RescheduleAlarmUseCase
+import com.coolApps.MultipleAlarmClock.presentation.logD
 import com.coolApps.MultipleAlarmClock.presentation.picker.AlarmEditorMode
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.TrialReminderScheduler
@@ -59,7 +59,10 @@ class OnboardingViewModel4(
 		val alarm = uiState.savedAlarmId?.let { id ->
 			alarmList.firstOrNull { it.id == id } ?: uiState.alarmData
 		}
-		uiState.copy(alarmData = alarm)
+		val previewTimes = alarm?.let { data ->
+			data.alarmTimeSequence().toList().ifEmpty { listOf(data.startTime) }
+		}.orEmpty()
+		uiState.copy(alarmData = alarm, previewAlarmTimes = previewTimes)
 	}.stateIn(
 		scope = viewModelScope,
 		started = SharingStarted.WhileSubscribed(5_000),
@@ -86,7 +89,7 @@ class OnboardingViewModel4(
 		) {
 			return
 		}
-		logD("onboarding flow: assigned $stored")
+		logD("[OnboardingViewModel4] onboarding flow: assigned $stored")
 		_displayState.update { it.copy(onboardingFlow = stored) }
 	}
 
@@ -106,7 +109,14 @@ class OnboardingViewModel4(
 	}
 
 	fun onAlarmSaved(alarm: AlarmData) {
-		_displayState.update { it.copy(savedAlarmId = alarm.id, alarmData = alarm) }
+		val previewTimes = alarm.alarmTimeSequence().toList().ifEmpty { listOf(alarm.startTime) }
+		_displayState.update {
+			it.copy(savedAlarmId = alarm.id, alarmData = alarm, previewAlarmTimes = previewTimes)
+		}
+	}
+
+	fun markRestoreAlarmOnFinish() {
+		_displayState.update { it.copy(shouldRestoreAlarmOnFinish = true) }
 	}
 
 	fun resolveEditorMode(): AlarmEditorMode {
@@ -229,17 +239,18 @@ class OnboardingViewModel4(
 
 	fun finishedOnboarding(restoreAlarm: AlarmData? = null) {
 		analytics.captureEvent("onboarding_finished", emptyMap())
+		val alarmToRestore = restoreAlarm ?: if (_displayState.value.shouldRestoreAlarmOnFinish) {
+			displayState.value.alarmData ?: _displayState.value.alarmData
+		} else {
+			null
+		}
 		viewModelScope.launch {
-			if (restoreAlarm != null) {
+			if (alarmToRestore != null) {
 				withContext(NonCancellable) {
-					rescheduleAlarm(restoreAlarm)
+					rescheduleAlarm(alarmToRestore)
 				}
 			}
 			userPreferencesRepository.markOnboardingFinished(System.currentTimeMillis())
 		}
-	}
-
-	private fun logD(msg: String) {
-		Log.d("AAAAA", "[OnboardingViewModel4] $msg")
 	}
 }
