@@ -6,12 +6,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.coolApps.MultipleAlarmClock.ErrorHandling.ErrorHandler
 import com.coolApps.MultipleAlarmClock.data.ads.AdManager
 import com.coolApps.MultipleAlarmClock.data.billing.EntitlementManager
+import com.coolApps.MultipleAlarmClock.data.model.AlarmSound
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
 import com.coolApps.MultipleAlarmClock.data.repository.AlarmSoundRepository
 import com.coolApps.MultipleAlarmClock.di.TestAlarmApp
-import com.coolApps.MultipleAlarmClock.data.model.AlarmSound
 import com.coolApps.MultipleAlarmClock.domain.usecase.DeleteAlarmUseCase
 import com.coolApps.MultipleAlarmClock.domain.usecase.StartAlarmSeriesUseCase
+import com.coolApps.MultipleAlarmClock.receiver.PlayAlarm
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.FeatureFlagsData
 import com.google.common.truth.Truth.assertThat
@@ -82,6 +83,7 @@ class AlarmPickerViewModelFlagsTest {
 		val alarmSoundRepository: AlarmSoundRepository = mockk {
 			every { getAlarmSoundsStream() } returns flowOf(emptyList())
 		}
+		val playAlarm: PlayAlarm = mockk(relaxed = true)
 		val viewModel = AlarmPickerViewModel(
 			analytics = analytics,
 			startAlarmSeries = startAlarmSeries,
@@ -90,6 +92,7 @@ class AlarmPickerViewModelFlagsTest {
 			adManager = adManager,
 			errorHandler = mockk(),
 			alarmSoundRepository = alarmSoundRepository,
+			playAlarm = playAlarm,
 			context = context,
 			mode = AlarmEditorMode.Create(),
 		)
@@ -152,6 +155,7 @@ class AlarmPickerViewModelFlagsTest {
 
 		val state = harness.viewModel.uiState.value
 		assertThat(state.paywallTriggerType).isNull()
+		assertThat(state.pendingRingDuration).isNull()
 		assertThat(state.alarmData.ringDurationInMin).isEqualTo(5)
 	}
 

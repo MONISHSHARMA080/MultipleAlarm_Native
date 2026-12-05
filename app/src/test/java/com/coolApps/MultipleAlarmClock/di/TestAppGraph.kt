@@ -64,12 +64,18 @@ interface TestAppGraph : MetroAppComponentProviders, ViewModelGraph {
 		DataStoreFactory.create(
 			serializer = SettingsSerializer,
 			produceFile = { context.dataStoreFile("test_user_settings.pb") },
-			corruptionHandler = ReplaceFileCorruptionHandler { Settings.getDefaultInstance() },
+			corruptionHandler = ReplaceFileCorruptionHandler { SettingsSerializer.defaultValue },
 		)
 
 	@Provides
 	@DefaultDispatcher
 	fun provideDefaultDispatcher(
+		@IoDispatcher testDispatcher: CoroutineDispatcher,
+	): CoroutineDispatcher = testDispatcher
+
+	@Provides
+	@MainDispatcher
+	fun provideMainDispatcher(
 		@IoDispatcher testDispatcher: CoroutineDispatcher,
 	): CoroutineDispatcher = testDispatcher
 

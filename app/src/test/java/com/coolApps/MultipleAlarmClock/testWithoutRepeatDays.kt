@@ -443,4 +443,14 @@ class FakeAlarmRepository : AlarmRepository {
 		if (removed) updateStream()
 		return if (removed) 1 else 0
 	}
+
+	override suspend fun getNextUpcomingAlarm(now: Long): AlarmData? =
+		store.values
+			.filter { it.isReadyToUse && it.endTime > now }
+			.minByOrNull { it.endTime }
+
+	override suspend fun getLastCompletedAlarmTime(now: Long): Long? =
+		store.values
+			.filter { !it.isReadyToUse && it.endTime <= now }
+			.maxOfOrNull { it.endTime }
 }

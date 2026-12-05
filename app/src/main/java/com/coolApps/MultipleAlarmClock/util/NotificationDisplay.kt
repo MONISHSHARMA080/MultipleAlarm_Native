@@ -1,5 +1,4 @@
 package com.coolApps.MultipleAlarmClock.util
-import com.coolApps.MultipleAlarmClock.presentation.MainActivity
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -13,52 +12,58 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.navigation.Screen
 import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import com.coolApps.MultipleAlarmClock.presentation.MainActivity
+import com.coolApps.MultipleAlarmClock.presentation.navigation.Screen
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.random.Random
 
 enum class NotificationChannelType(
-		val channelId: String,
-		val channelName: String,
-		val importance: Int,
-		val description: String
+	val channelId: String,
+	val channelName: String,
+	val importance: Int,
+	val description: String,
 ) {
 	AlarmNotification(
-		channelId = "alarm_channel",
+		channelId = "alarm_channel_v2",
 		channelName = "Alarms",
 		importance = NotificationManager.IMPORTANCE_HIGH,
-		description = "Alarm notification channel"
+		description = "Alarm notification channel",
 	),
 	ErrorChannel(
 		channelId = "reminder_channel",
 		channelName = "Reminders",
 		importance = NotificationManager.IMPORTANCE_HIGH,
-		description = "Alarm error channel"
+		description = "Alarm error channel",
 	),
 	GeneralNotification(
 		channelId = "general_channel",
 		channelName = "General",
 		importance = NotificationManager.IMPORTANCE_DEFAULT,
-		description = "General app notification channel"
+		description = "General app notification channel",
 	),
 	PushNotification(
 		channelId = "push_notification",
 		channelName = "General",
 		importance = NotificationManager.IMPORTANCE_DEFAULT,
-		description = "Updates related to the app"
+		description = "Updates related to the app",
 	),
 	Engagement(
 		channelId = "engagement_channel",
 		channelName = "Reminders",
 		importance = NotificationManager.IMPORTANCE_DEFAULT,
-		description = "Re-engagement reminders when you haven't used alarms recently"
-	);
+		description = "Re-engagement reminders when you haven't used alarms recently",
+	),
 }
-@Inject
-class NotificationHandler(@ApplicationContext val context: Context) {
 
-	 private var notificationManager: NotificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+@SingleIn(AppScope::class)
+@Inject
+class NotificationHandler(@ApplicationContext private val context: Context) {
+
+	private val notificationManager: NotificationManager =
+		context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
 	fun build(
 		notificationChannel: NotificationChannelType,
@@ -68,7 +73,6 @@ class NotificationHandler(@ApplicationContext val context: Context) {
 	): Notification {
 		val deepLinkUri = getDeepLinkUriForScreen(targetScreen)
 		val contentIntent = createPendingIntent(deepLinkUri)
-
 		val largeIconBitmap = BitmapFactory.decodeResource(context.resources, R.mipmap.app_icon)
 
 		return NotificationCompat.Builder(context, notificationChannel.channelId)
@@ -103,27 +107,38 @@ class NotificationHandler(@ApplicationContext val context: Context) {
 			context,
 			uri.hashCode(),
 			intent,
-			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
 		)
 	}
 
-	private fun createNotificationChannel(notificationChannelDetail: NotificationChannelType){
+	private fun createNotificationChannel(notificationChannelDetail: NotificationChannelType) {
 		val channel = NotificationChannel(
-			 notificationChannelDetail.channelId, notificationChannelDetail.channelName,  notificationChannelDetail.importance
+			notificationChannelDetail.channelId,
+			notificationChannelDetail.channelName,
+			notificationChannelDetail.importance,
 		).apply {
 			description = notificationChannelDetail.description
+			if (notificationChannelDetail == NotificationChannelType.AlarmNotification) {
+				setSound(null, null)
+				setBypassDnd(true)
+				enableVibration(true)
+				lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+			}
 		}
 		notificationManager.createNotificationChannel(channel)
 	}
-	/** call this function when you start your app on the coroutine to create all the notification channel*/
-	 fun createNotificationChannels(){
+
+	fun createNotificationChannels() {
 		NotificationChannelType.entries.forEach {
 			createNotificationChannel(it)
 		}
 	}
 
-	fun show(notification: Notification){
-		notificationManager.notify(Random.nextInt(1, 100_000_000), notification)
+	fun show(notification: Notification) {
+		notificationManager.notify(Random.nextInt(1, MAX_NOTIFICATION_ID), notification)
 	}
 
+	private companion object {
+		const val MAX_NOTIFICATION_ID = 100_000_000
+	}
 }
