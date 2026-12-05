@@ -91,3 +91,24 @@ jobs:
 
       - name: Run Unit Tests
         run: ./gradlew test --stacktrace
+
+  build:
+    name: Build (PR)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'jetbrains'
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Assemble Debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace
