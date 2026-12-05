@@ -90,6 +90,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.coolApps.MultipleAlarmClock.R
+import com.coolApps.MultipleAlarmClock.domain.mission.MissionType
 import com.coolApps.MultipleAlarmClock.presentation.ExpressiveAlarmTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -97,11 +98,14 @@ import com.coolApps.MultipleAlarmClock.presentation.ExpressiveAlarmTheme
 fun AlarmMissionListScreen(
 	onBack: () -> Unit,
 	onTrackEvent: (String, Map<String, Any>) -> Unit,
+	initialMission: MissionType? = null,
+	onConfirmMission: (MissionType?) -> Unit = {},
 	showTopBar: Boolean = true,
 ) {
 	val view = LocalView.current
+	val initialAlarmMission = remember(initialMission) { initialMission?.let(AlarmMission::fromType) }
 
-	var selectedMission by rememberSaveable { mutableStateOf<AlarmMission?>(null) }
+	var selectedMission by rememberSaveable(initialAlarmMission) { mutableStateOf(initialAlarmMission) }
 	var comingSoonMission by rememberSaveable { mutableStateOf<AlarmMission?>(null) }
 
 	val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -171,8 +175,13 @@ fun AlarmMissionListScreen(
 			) {
 				Button(
 					onClick = {
-						val mission = selectedMission ?: return@Button
 						view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+						val mission = selectedMission
+						if (mission == null) {
+							onConfirmMission(null)
+							onBack()
+							return@Button
+						}
 						onTrackEvent(
 							"mission_select_clicked",
 							mapOf(
@@ -180,9 +189,15 @@ fun AlarmMissionListScreen(
 								"mission_name" to mission.analyticsName
 							)
 						)
-						comingSoonMission = mission
+						val missionType = mission.missionType
+						if (missionType != null) {
+							onConfirmMission(missionType)
+							onBack()
+						} else {
+							comingSoonMission = mission
+						}
 					},
-					enabled = selectedMission != null,
+					enabled = selectedMission != null || initialMission != null,
 					shapes = ButtonDefaults.shapesFor(buttonHeight),
 					contentPadding = ButtonDefaults.contentPaddingFor(buttonHeight),
 					colors = ButtonDefaults.buttonColors(
@@ -209,6 +224,8 @@ fun AlarmMissionListScreen(
 									R.string.alarm_missions_select_mission,
 									stringResource(mission.titleRes)
 								)
+							} else if (initialMission != null) {
+								stringResource(R.string.alarm_missions_clear_button)
 							} else {
 								stringResource(R.string.alarm_missions_select_button)
 							},

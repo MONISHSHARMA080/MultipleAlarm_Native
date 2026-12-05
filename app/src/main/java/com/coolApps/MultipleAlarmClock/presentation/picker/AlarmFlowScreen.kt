@@ -108,9 +108,12 @@ fun EditAlarmFlowScreen(
 			}
 
 			entry<AlarmFlowRoute.AlarmMissionListScreen> {
+				val pickerState by viewModel.uiState.collectAsStateWithLifecycle()
 				AlarmMissionListScreen(
 					onBack = { flowBackStack.removeLastOrNull() },
-					onTrackEvent = { event, props -> viewModel.captureEvent(event, props) }
+					onTrackEvent = { event, props -> viewModel.captureEvent(event, props) },
+					initialMission = pickerState.alarmData.mission,
+					onConfirmMission = viewModel::onMissionSelected,
 				)
 			}
 		}
@@ -199,9 +202,12 @@ fun NewAlarmFlowScreen(
 			}
 
 			entry<AlarmFlowRoute.AlarmMissionListScreen> {
+				val pickerState by viewModel.uiState.collectAsStateWithLifecycle()
 				AlarmMissionListScreen(
 					onBack = { flowBackStack.removeLastOrNull() },
-					onTrackEvent = { event, props -> viewModel.captureEvent(event, props) }
+					onTrackEvent = { event, props -> viewModel.captureEvent(event, props) },
+					initialMission = pickerState.alarmData.mission,
+					onConfirmMission = viewModel::onMissionSelected,
 				)
 			}
 		}
