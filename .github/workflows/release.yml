@@ -62,7 +62,7 @@ jobs:
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           if [ -d "$SDK_DIR/system-images/android-37.0/google_apis/x86_64" ] && [ ! -f "$SDK_DIR/emulator/package.xml" ]; then
-         yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "emulator" || [ "${PIPESTATUS[1]}" -eq 0 ]
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "emulator" || [ "${PIPESTATUS[1]}" -eq 0 ]
           fi
 
 
