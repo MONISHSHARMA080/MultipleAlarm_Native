@@ -46,10 +46,38 @@ class NavigationViewModel(
 	private val _onboardingFlow = MutableStateFlow(OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED)
 	val onboardingFlow: StateFlow<OnboardingFlow> = _onboardingFlow.asStateFlow()
 
+	private val _pendingDeepLink = MutableStateFlow<Screen?>(null)
+	val pendingDeepLink: StateFlow<Screen?> = _pendingDeepLink.asStateFlow()
+
+	private val _paywallTriggerType = MutableStateFlow<PaywallTriggerType?>(null)
+	val paywallTriggerType: StateFlow<PaywallTriggerType?> = _paywallTriggerType.asStateFlow()
+
+	val isStartDestinationReady: Boolean
+		get() {
+			val isFirstLaunch = firstLaunchState.value ?: return false
+			return !isFirstLaunch || onboardingFlow.value != OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED
+		}
+
 	init {
 		viewModelScope.launch {
 			if (userPreferencesRepository.getSettings().isFirstLaunch) selectOnboardingFlow()
 		}
+	}
+
+	fun onDeepLink(screen: Screen) {
+		_pendingDeepLink.value = screen
+	}
+
+	fun consumeDeepLink() {
+		_pendingDeepLink.value = null
+	}
+
+	fun showPaywall(trigger: PaywallTriggerType) {
+		_paywallTriggerType.value = trigger
+	}
+
+	fun dismissPaywall() {
+		_paywallTriggerType.value = null
 	}
 
 	suspend fun selectOnboardingFlow(): OnboardingFlow {
