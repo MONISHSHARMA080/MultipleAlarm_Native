@@ -132,9 +132,9 @@ class ExpressiveOnboardingViewModel(
 				TrialReminderScheduler.scheduleIfOnTrial(context, event.customerInfo)
 			is PaywallEvent.PurchaseStarted,
 			PaywallEvent.PurchaseCancelled,
-			PaywallEvent.PurchaseError,
+			is PaywallEvent.PurchaseError,
 			PaywallEvent.RestoreStarted,
-			PaywallEvent.RestoreError,
+			is PaywallEvent.RestoreError,
 			-> Unit
 		}
 	}
