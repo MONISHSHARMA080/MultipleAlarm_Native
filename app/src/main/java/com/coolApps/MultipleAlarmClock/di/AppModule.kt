@@ -43,6 +43,10 @@ annotation class DefaultDispatcher
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
+annotation class MainDispatcher
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
 annotation class ApplicationScope
 
 @BindingContainer
@@ -67,7 +71,7 @@ object StorageModule {
 		return DataStoreFactory.create(
 			serializer = SettingsSerializer,
 			produceFile = { context.dataStoreFile("user_settings.pb") },
-			corruptionHandler = ReplaceFileCorruptionHandler { Settings.getDefaultInstance() },
+			corruptionHandler = ReplaceFileCorruptionHandler { SettingsSerializer.defaultValue },
 		)
 	}
 }
@@ -89,8 +93,10 @@ object AppModule {
 	fun provideAnalytics(
 		@ApplicationContext context: Context,
 		settingsDataStore: DataStore<Settings>,
+		@ApplicationScope applicationScope: CoroutineScope,
+		@IoDispatcher ioDispatcher: CoroutineDispatcher,
 	): Analytics {
-		return Analytics(context, settingsDataStore)
+		return Analytics(context, settingsDataStore, applicationScope, ioDispatcher)
 	}
 }
 
@@ -108,6 +114,12 @@ object DispatcherModule {
 	@Suppress("InjectDispatcher")
 	fun provideDefaultDispatcher(): CoroutineDispatcher =
 		Dispatchers.Default
+
+	@Provides
+	@MainDispatcher
+	@Suppress("InjectDispatcher")
+	fun provideMainDispatcher(): CoroutineDispatcher =
+		Dispatchers.Main
 
 	@Provides
 	@SingleIn(AppScope::class)

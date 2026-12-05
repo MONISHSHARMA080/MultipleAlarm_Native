@@ -56,25 +56,36 @@ class ResetAlarmAfterBoot(
 				"isPackageReplaced" to inputData.getBoolean("isPackageReplaced", false),
 				"isBootCompleted" to inputData.getBoolean("isBootCompleted", false),
 				"class" to "ResetAlarmAfterBoot",
-			)
+			),
 		)
 
 		val results = coroutineScope {
 			enabledAlarms.map { alarmData ->
-				async { rescheduleAlarm(alarmData) }
+				async {
+					rescheduleAlarm(
+						alarm = alarmData,
+						disableOnFailure = runAttemptCount >= MAX_RETRY_ATTEMPTS,
+					)
+				}
 			}.awaitAll()
 		}
 		val hasError = results.any { it.isErr() }
 
-		results.forEach { result ->
-			result.fold(
-				onSuccess = {},
-				onError = { error ->
-					errorHandler.handleError(ResultsCustom.Failure(error))
-				}
-			)
+		if (hasError) {
+			if (runAttemptCount < MAX_RETRY_ATTEMPTS) {
+				return Result.retry()
+			}
+			results.forEach { result ->
+				result.fold(
+					onSuccess = {},
+					onError = { error ->
+						errorHandler.handleError(ResultsCustom.Failure(error))
+					},
+				)
+			}
+			return Result.failure()
 		}
-		return if (hasError) Result.failure() else Result.success()
+		return Result.success()
 	}
 
 	private suspend fun rescheduleTrialReminderIfNeeded() {
@@ -86,5 +97,9 @@ class ResetAlarmAfterBoot(
 		} catch (e: UninitializedPropertyAccessException) {
 			Log.w("ResetAlarmAfterBoot", "Skipping trial reminder reschedule", e)
 		}
+	}
+
+	private companion object {
+		const val MAX_RETRY_ATTEMPTS = 3
 	}
 }

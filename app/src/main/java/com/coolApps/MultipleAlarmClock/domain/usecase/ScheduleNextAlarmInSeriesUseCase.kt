@@ -2,6 +2,7 @@ package com.coolApps.MultipleAlarmClock.domain.usecase
 
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDataValidationResult
+import com.coolApps.MultipleAlarmClock.data.local.validate
 import com.coolApps.MultipleAlarmClock.domain.model.AlarmControllerError
 import com.coolApps.MultipleAlarmClock.domain.model.AlarmControllerErrorSet
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
@@ -17,21 +18,22 @@ class ScheduleNextAlarmInSeriesUseCase(
 	suspend operator fun invoke(
 		alarmId: Int,
 		alarmTriggerTime: Long,
-	): Result<Unit, AlarmControllerError> {
-		return Result.runCatching(
-			{ exception -> AlarmControllerErrorSet.Unknown(internalErrorMessage = exception.toString()) }
-		) {
-			val alarmData = alarmRepository.getAlarmById(alarmId)
-				?: return Result.Failure(
-					AlarmControllerErrorSet.DatabaseOperationFailed(
-						internalErrorMessage = "AlarmData not found for ID: $alarmId"
-					)
+		nowEpochMillis: Long = System.currentTimeMillis(),
+	): Result<Unit, AlarmControllerError> = Result.runCatching(
+		{ exception -> AlarmControllerErrorSet.Unknown(internalErrorMessage = exception.toString()) }
+	) {
+		val alarmData = alarmRepository.getAlarmById(alarmId)
+			?: return Result.Failure(
+				AlarmControllerErrorSet.DatabaseOperationFailed(
+					internalErrorMessage = "AlarmData not found for ID: $alarmId"
 				)
-
-			val nextAlarmTime = alarmTriggerTime + alarmData.getFreqInMillisecond()
+			)
+		if (alarmData.isReadyToUse) {
+			val referenceTime = maxOf(a = nowEpochMillis, b = alarmTriggerTime)
+			val nextAlarmTime = alarmData.getNextAlarmTriggerTime(referenceTime)
 			val error = when {
-				nextAlarmTime <= alarmData.endTime -> scheduleWithinWindow(alarmData, nextAlarmTime)
-				alarmData.repeatDays != null -> rollOverToNextRepeatDay(alarmData)
+				nextAlarmTime != null -> scheduleWithinWindow(alarmData, nextAlarmTime)
+				alarmData.repeatDays != null -> rollOverToNextRepeatDay(alarmData, referenceTime, nowEpochMillis)
 				else -> markSeriesFinished(alarmData)
 			}
 			if (error != null) return Result.Failure(error)
@@ -53,9 +55,14 @@ class ScheduleNextAlarmInSeriesUseCase(
 		)
 	}
 
-	private suspend fun rollOverToNextRepeatDay(alarmData: AlarmData): AlarmControllerError? {
-		val newAlarm = alarmData.rollOverIfTimeIntervalPassed(alarmData.endTime + 1).copy(isReadyToUse = true)
-		val validationResult = newAlarm.validate()
+	private suspend fun rollOverToNextRepeatDay(
+		alarmData: AlarmData,
+		referenceTime: Long,
+		nowEpochMillis: Long,
+	): AlarmControllerError? {
+		val rolloverAnchor = maxOf(a = referenceTime, b = alarmData.endTime + 1)
+		val newAlarm = alarmData.rollOverIfTimeIntervalPassed(rolloverAnchor).copy(isReadyToUse = true)
+		val validationResult = newAlarm.validate(nowEpochMillis)
 		if (validationResult != AlarmDataValidationResult.Success) {
 			alarmRepository.updateAlarm(alarmData.copy(isReadyToUse = false))
 			return AlarmControllerErrorSet.ValidationFailed(
