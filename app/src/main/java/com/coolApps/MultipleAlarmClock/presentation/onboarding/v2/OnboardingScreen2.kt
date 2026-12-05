@@ -1,177 +1,369 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.v2
 
-import androidx.activity.compose.BackHandler
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.shapes
+import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.shared.DEFAULT_WEEKDAYS
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.AlarmArmRequest
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.ExpressiveOnboardingViewModel
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.ExpressivePrimaryCta
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.SetBOnboardingScaffold
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.SetBScaffoldState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.TransparentOnboardingPaywall
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.formatMinutes
-import dev.zacsweers.metrox.viewmodel.metroViewModel
-import PermissionStep
-import java.time.DayOfWeek
+import com.coolApps.MultipleAlarmClock.data.paywall.OfferingState
+import com.coolApps.MultipleAlarmClock.presentation.logD
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.ButtonState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.HardPaywallScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingPaywallScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.PermissionScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ProblemScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.UserProfileScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.UserStrugglesScreen
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
 
-internal const val V2_VARIANT = "v2"
-internal const val V2_STEP_HOOK = 0
-internal const val V2_STEP_DEPTH = 1
-internal const val V2_STEP_SABOTEUR = 2
-internal const val V2_STEP_VOLUME = 3
-internal const val V2_STEP_ARCHETYPE = 4
-internal const val V2_STEP_SOUND = 5
-internal const val V2_STEP_TIME = 6
-internal const val V2_STEP_CHAIN = 7
-internal const val V2_STEP_BLUEPRINT = 8
-internal const val V2_STEP_COMMIT = 9
-internal const val V2_STEP_PAYWALL = 10
-internal const val V2_STEP_READY = 11
-private const val DEFAULT_START_MIN = 6 * 60 + 30
-private const val DEFAULT_END_MIN = 7 * 60
-private const val DEFAULT_INTERVAL = 5
-private const val DEFAULT_SCORE = 0.6f
-private const val OVERRIDE_VOLUME = 0.85f
-private val V2_STEP_NAMES = listOf(
-	"morning_hook", "deep_sleep_spectrum", "morning_saboteur", "volume_trap",
-	"sleeper_archetype", "sound_shifter_preview", "pick_wake_time", "shape_interval_chain",
-	"personalized_blueprint", "alarm_commit", "paywall", "first_morning_ready",
-)
 
-internal class V2FlowState {
-	var currentStep by mutableIntStateOf(V2_STEP_HOOK)
-	var depthScore by mutableFloatStateOf(DEFAULT_SCORE)
-	var volumeScore by mutableFloatStateOf(DEFAULT_SCORE)
-	var saboteurIndex by mutableIntStateOf(0)
-	var startMin by mutableIntStateOf(DEFAULT_START_MIN)
-	var endMin by mutableIntStateOf(DEFAULT_END_MIN)
-	var intervalMin by mutableIntStateOf(DEFAULT_INTERVAL)
-	var repeatDays by mutableStateOf<Set<DayOfWeek>>(DEFAULT_WEEKDAYS)
-	var isArmed by mutableStateOf(false)
-	var isPermissionSheetOpen by mutableStateOf(false)
-	var paywallOutcome by mutableStateOf("free")
-}
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class)
+@Composable fun OnboardingScreen2() {
+	val viewModel : OnboardingViewModel2 = metroViewModel()
 
-@Composable
-fun OnboardingScreen2(
-	modifier: Modifier = Modifier,
-	viewModel: ExpressiveOnboardingViewModel = metroViewModel(),
-	onFinish: () -> Unit = {},
-) {
-	val state = remember { V2FlowState() }
-	val offeringState by viewModel.offeringState.collectAsStateWithLifecycle()
-	val previewUris by viewModel.previewSoundUris.collectAsStateWithLifecycle()
-	val missingPermissions by viewModel.missingPermissions.collectAsStateWithLifecycle()
-	val armedAlarm by viewModel.armedAlarm.collectAsStateWithLifecycle()
+	val uiState by viewModel.displayState.collectAsStateWithLifecycle()
+	val featureFlags by viewModel.analytics.featureFlagsData.collectAsStateWithLifecycle()
+	val isHardPaywall = featureFlags?.isHardPaywallEnabled ?: false
 
-	if (state.currentStep == V2_STEP_PAYWALL) {
-		TransparentOnboardingPaywall(
-			armedAlarmSummary = if (state.isArmed) formatMinutes(state.startMin) else null,
-			offeringState = offeringState,
-			onPaywallEvent = viewModel::onPaywallEvent,
-			onContinueFree = { state.paywallOutcome = "free"; state.currentStep = V2_STEP_READY },
-			onPurchase = { state.paywallOutcome = "purchased"; state.currentStep = V2_STEP_READY },
-			modifier = modifier,
-		)
-		return
+	val onboardingOffering by viewModel.onboardingOffering.collectAsStateWithLifecycle()
+
+	LaunchedEffect(uiState.displaySate) {
+		viewModel.analytics.screen("Onboarding_${uiState.displaySate.name.lowercase()}")
 	}
-	val finishNow = {
-		viewModel.finishOnboarding(variant = V2_VARIANT, paywallOutcome = state.paywallOutcome)
-		onFinish()
-	}
-	BackHandler(enabled = state.currentStep == V2_STEP_READY, onBack = finishNow)
-	val scaffoldState = buildV2ScaffoldState(state, missingPermissions, viewModel)
-	SetBOnboardingScaffold(
-		state = scaffoldState,
-		footer = {
-			V2Footer(
-				state = state,
-				hasMissingPerms = missingPermissions.isNotEmpty(),
-				onAdvance = {
-					viewModel.trackStepAdvance(variant = V2_VARIANT, step = V2_STEP_NAMES[state.currentStep])
-					state.currentStep = (state.currentStep + 1).coerceAtMost(maximumValue = V2_STEP_READY)
-				},
-				onArm = { armV2Alarm(state, viewModel) },
-				onFinish = finishNow,
-			)
-		},
-		modifier = modifier,
-	) { step -> V2StepContent(step = step, state = state, previewUris = previewUris, armedAlarm = armedAlarm) }
-}
-
-private fun buildV2ScaffoldState(
-	state: V2FlowState,
-	missingPermissions: List<PermissionStep>,
-	viewModel: ExpressiveOnboardingViewModel,
-): SetBScaffoldState = SetBScaffoldState(
-	step = state.currentStep,
-	progress = (state.currentStep + 1).toFloat() / V2_STEP_READY,
-	isBackEnabled = state.currentStep in V2_STEP_DEPTH..V2_STEP_COMMIT,
-	isProgressVisible = state.currentStep != V2_STEP_HOOK,
-	variant = V2_VARIANT,
-	armedLabel = formatMinutes(state.startMin),
-	isPermissionSheetOpen = state.isPermissionSheetOpen,
-	missingPermissions = missingPermissions,
-	onStepEntered = { step -> viewModel.trackScreen(variant = V2_VARIANT, step = V2_STEP_NAMES[step]) },
-	onBack = {
-		viewModel.trackStepBack(variant = V2_VARIANT, step = V2_STEP_NAMES[state.currentStep])
-		state.currentStep = (state.currentStep - 1).coerceAtLeast(minimumValue = V2_STEP_HOOK)
-	},
-	onRefreshPermissions = viewModel::refreshPermissions,
-	onPermissionResult = { id, granted -> viewModel.trackPermissionResult(variant = V2_VARIANT, permissionId = id, isGranted = granted) },
-	onDismissPermissions = {
-		state.isPermissionSheetOpen = false
-		if (state.currentStep == V2_STEP_COMMIT) state.currentStep = V2_STEP_PAYWALL
-	},
-)
-
-@Composable
-private fun V2Footer(
-	state: V2FlowState,
-	hasMissingPerms: Boolean,
-	onAdvance: () -> Unit,
-	onArm: () -> Unit,
-	onFinish: () -> Unit,
-) {
-	when (state.currentStep) {
-		V2_STEP_HOOK -> ExpressivePrimaryCta(text = stringResource(R.string.onb_b2_hook_cta), onClick = onAdvance)
-		V2_STEP_COMMIT -> ExpressivePrimaryCta(text = stringResource(R.string.onb_b2_commit_cta, formatMinutes(state.startMin)), onClick = onArm)
-		V2_STEP_READY -> {
-			if (hasMissingPerms) {
-				TextButton(onClick = { state.isPermissionSheetOpen = true }) { Text(stringResource(R.string.onb_b2_ready_boost)) }
-			}
-			ExpressivePrimaryCta(text = stringResource(R.string.onb_b2_ready_done), onClick = onFinish)
+	// Pre-compute the initial button state from the display state so it's set
+	// *before* AnimatedContent composes the new screen – prevents layout jitter
+	// from child screens changing it during their first composition frame.
+	var buttonState by remember { mutableStateOf(ButtonState.Enabled) }
+	LaunchedEffect(uiState.displaySate) {
+		buttonState = when (uiState.displaySate) {
+			DisplaySate2.PrePaywall,
+			DisplaySate2.OnboardingPaywall -> ButtonState.Hidden
+			else -> buttonState  // keep current; child screens will refine via callback
 		}
-		else -> ExpressivePrimaryCta(text = stringResource(R.string.onb_continue), onClick = onAdvance)
+	}
+	val view = LocalView.current
+	val motionScheme = MaterialTheme.motionScheme
+
+	val progress = when (uiState.displaySate) {
+		DisplaySate2.Problem -> 1f / 5f
+		DisplaySate2.UserStruggles -> 2f / 5f
+		DisplaySate2.UserProfile -> 3f / 5f
+		DisplaySate2.Permission -> 4f / 5f
+		DisplaySate2.PrePaywall -> 4f / 5f
+		DisplaySate2.OnboardingPaywall -> 5f / 5f
+	}
+
+	val animatedProgress by animateFloatAsState(
+		targetValue = progress,
+		animationSpec = tween(durationMillis = 400),
+		label = "progress"
+	)
+
+	Scaffold(
+		topBar = {
+			if (uiState.displaySate != DisplaySate2.OnboardingPaywall
+			) {
+				Row(
+					modifier = Modifier
+						.fillMaxWidth()
+						.statusBarsPadding()
+						.padding(horizontal = 8.dp, vertical = 8.dp),
+					verticalAlignment = Alignment.CenterVertically
+				) {
+					IconButton(onClick = {
+						view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+						viewModel.onPreviousClicked()
+						buttonState = ButtonState.Enabled
+					}) {
+						Icon(
+							imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+							contentDescription = "Back"
+						)
+					}
+					Spacer(modifier = Modifier.width(8.dp))
+					LinearProgressIndicator(
+						progress = { animatedProgress },
+						modifier = Modifier.fillMaxWidth().padding(end = 12.dp)
+					)
+				}
+			}
+		}
+	) { innerPadding ->
+		// Box overlay: content always gets the same innerPadding (no bottomBar),
+		// button floats on top without affecting layout measurements.
+		Box(
+			modifier = Modifier
+				.fillMaxSize()
+				.padding(innerPadding)
+		) {
+			AnimatedContent(
+				targetState = uiState.displaySate,
+				modifier = Modifier.fillMaxSize(),
+				transitionSpec = {
+					// Use natural enum ordering to determine navigation direction
+					val isForward = targetState > initialState
+					slideIntoContainer(
+						towards = if (isForward) AnimatedContentTransitionScope.SlideDirection.Left else AnimatedContentTransitionScope.SlideDirection.Right,
+						animationSpec = tween(370, easing = FastOutSlowInEasing)
+					) togetherWith slideOutOfContainer(
+						towards = if (isForward) AnimatedContentTransitionScope.SlideDirection.Left else AnimatedContentTransitionScope.SlideDirection.Right,
+						animationSpec = tween(370, easing = FastOutSlowInEasing)
+					)
+				},
+			) { state ->
+				when (state) {
+					// here make this into one uniform animation and no click etc. and then loop
+					DisplaySate2.Problem -> ProblemScreen(
+						onButtonStateChange = { buttonState = it }
+					)
+					DisplaySate2.UserStruggles -> UserStrugglesScreen(
+						onButtonStateChange = { buttonState = it },
+						onStrugglesSelected = { viewModel.onStrugglesSelected(it) }
+					)
+					DisplaySate2.UserProfile -> UserProfileScreen(
+						onButtonStateChange = { buttonState = it },
+						onProfileSelected = { viewModel.onProfileSelected(it) }
+					)
+					DisplaySate2.Permission -> {
+						PermissionScreen(
+							missingSteps = uiState.missingSteps,
+							allCriticalGranted = uiState.allCriticalGranted,
+							refreshPermissionUiState = { viewModel.refreshPermissions() },
+							onButtonStateChange = { buttonState = it }
+						)
+					}
+					DisplaySate2.PrePaywall -> {
+						logD("in the pre paywall step")
+						when (val billingOffering = onboardingOffering) {
+							OfferingState.Loading -> OfferingsPlaceholderScreen(
+								onButtonStateChange = { buttonState = it }
+							)
+							is OfferingState.Loaded -> {
+								val currentOffering = billingOffering.offering
+								if (currentOffering != null) {
+									HardPaywallScreen(
+										offering = currentOffering,
+										onContinue = {
+											view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+											viewModel.onNextClicked()
+										},
+										onButtonStateChange = { buttonState = it },
+									)
+								} else {
+									// RevenueCat serves no offering for the placement — skip
+									// ahead to the paywall step, which has its own fallback UI.
+									LaunchedEffect(Unit) { viewModel.onNextClicked() }
+								}
+							}
+							OfferingState.Failed -> {
+								// offerings failed to load (e.g. offline) — skip this step
+								LaunchedEffect(Unit) { viewModel.onNextClicked() }
+							}
+						}
+					}
+					DisplaySate2.OnboardingPaywall -> {
+						when (val billingOffering = onboardingOffering) {
+							is OfferingState.Loaded -> OnboardingPaywallScreen(
+								isHardPaywall = isHardPaywall,
+								onBackPress = {
+									viewModel.onPreviousClicked()
+								},
+								onFinished = { viewModel.finishedOnboarding() },
+								offering = billingOffering.offering,
+								onEvent = { viewModel.onPaywallEvent(it) },
+								onButtonStateChange = { buttonState = it }
+							)
+							OfferingState.Loading -> {
+								// offerings still loading — hold on the placeholder, the
+								// paywall step will render (or fall back) once resolved.
+								OfferingsPlaceholderScreen(
+									onButtonStateChange = { buttonState = it }
+								)
+							}
+							OfferingState.Failed -> {
+								// same fallback the paywall screen used for a null offering
+								LaunchedEffect(Unit) { viewModel.finishedOnboarding() }
+							}
+						}
+					}
+				}
+			}
+
+			AnimatedVisibility(
+				visible = buttonState != ButtonState.Hidden,
+				modifier = Modifier.align(Alignment.BottomCenter),
+				enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+					slideInVertically(motionScheme.fastSpatialSpec()) { it },
+				exit = fadeOut(motionScheme.defaultEffectsSpec<Float>()) +
+					slideOutVertically(motionScheme.fastSpatialSpec<IntOffset>()) { it },
+			) {
+				Box(
+					modifier = Modifier
+						.fillMaxWidth()
+						.background(
+						brush = Brush.verticalGradient(
+							0f to colorScheme.background,
+							0.35f to colorScheme.background,
+							1f to colorScheme.background.copy(alpha = 0f),
+						)
+					)
+						.navigationBarsPadding()
+						.padding(26.dp)
+						.padding(bottom = 20.dp),
+					contentAlignment = Alignment.Center,
+				) {
+					Column(
+						modifier = Modifier
+							.widthIn(max = 560.dp)
+							.fillMaxWidth(),
+						horizontalAlignment = Alignment.CenterHorizontally,
+						verticalArrangement = Arrangement.spacedBy(8.dp),
+					) {
+						AnimatedVisibility(
+							visible = uiState.displaySate == DisplaySate2.UserProfile,
+							enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+								expandVertically(motionScheme.defaultSpatialSpec()),
+							exit = fadeOut(motionScheme.defaultEffectsSpec()) +
+								shrinkVertically(motionScheme.defaultSpatialSpec()),
+						) {
+							Row(
+								modifier = Modifier.fillMaxWidth(),
+								horizontalArrangement = Arrangement.Center,
+								verticalAlignment = Alignment.CenterVertically,
+							) {
+								LockBadge()
+								Spacer(modifier = Modifier.width(6.dp))
+								Text(
+									text = stringResource(R.string.onboarding_profile_private_hint),
+									style = typography.bodySmall,
+									color = colorScheme.onBackground.copy(alpha = 0.45f),
+								)
+							}
+						}
+
+						Button(
+							onClick = {
+								view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+								viewModel.onNextClicked()
+							},
+							enabled = buttonState == ButtonState.Enabled,
+							modifier = Modifier
+								.fillMaxWidth()
+								.height(56.dp),
+							shape = shapes.extraLarge,
+							colors = ButtonDefaults.buttonColors(
+								containerColor = colorScheme.primaryContainer,
+								contentColor = colorScheme.onPrimaryContainer
+							)
+						) {
+							Text(
+								text = stringResource(R.string.permission_continue),
+								style = typography.titleMedium
+							)
+						}
+					}
+				}
+			}
+		}
 	}
 }
 
-private fun armV2Alarm(state: V2FlowState, viewModel: ExpressiveOnboardingViewModel) {
-	viewModel.armIntervalAlarm(
-		request = AlarmArmRequest(
-			variant = V2_VARIANT,
-			startTotalMin = state.startMin,
-			endTotalMin = state.endMin,
-			intervalMin = state.intervalMin,
-			repeatDays = state.repeatDays,
-			message = "",
-			isRandomSound = true,
-			volumeOverride = OVERRIDE_VOLUME,
+/**
+ * Privacy-cue lock shown inside the CTA on the user-profile step. Springs in,
+ * then breathes gently while the step is visible.
+ */
+@Composable
+private fun LockBadge() {
+	val pulse = rememberInfiniteTransition(label = "lockPulse")
+	val lockScale by pulse.animateFloat(
+		initialValue = 1f,
+		targetValue = 1.12f,
+		animationSpec = infiniteRepeatable(
+			animation = tween(900, easing = FastOutSlowInEasing),
+			repeatMode = RepeatMode.Reverse
 		),
-	) { saved, hasMissing ->
-		if (saved != null) state.isArmed = true
-		if (hasMissing) state.isPermissionSheetOpen = true else state.currentStep = V2_STEP_PAYWALL
+		label = "lockPulseScale"
+	)
+	Icon(
+		imageVector = Icons.Rounded.Lock,
+		contentDescription = null,
+		tint = colorScheme.onBackground.copy(alpha = 0.5f),
+		modifier = Modifier.graphicsLayer {
+			scaleX = lockScale
+			scaleY = lockScale
+		}.size(18.dp)
+	)
+}
+@Composable
+private fun OfferingsPlaceholderScreen(onButtonStateChange: (ButtonState) -> Unit) {
+	LaunchedEffect(Unit) {
+		onButtonStateChange(ButtonState.Hidden)
+	}
+	Box(
+		modifier = Modifier.fillMaxSize(),
+		contentAlignment = Alignment.Center,
+	) {
+		CircularProgressIndicator()
 	}
 }

@@ -1,242 +1,442 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.v1
 
-import android.net.Uri
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.shapes
+import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.shared.DEFAULT_WEEKDAYS
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.AlarmArmRequest
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.ExpressiveOnboardingViewModel
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.ExpressivePrimaryCta
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.HoldToArmPill
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.IntervalSegmentedSelector
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.SetBOnboardingScaffold
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.SetBScaffoldState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.SnoozeConfessionStep
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.SoundShifterPreviewCard
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.TransparentOnboardingPaywall
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.WakeWindowRangeSlider
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.WeekdayChipRow
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.archetypeResForTier
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.formatMinutes
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.sharedb.ringCount
-import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionStep
-import dev.zacsweers.metrox.viewmodel.metroViewModel
-import java.time.DayOfWeek
+import com.coolApps.MultipleAlarmClock.data.paywall.OfferingState
+import com.coolApps.MultipleAlarmClock.data.paywall.PaywallEvent
+import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
+import com.coolApps.MultipleAlarmClock.presentation.logD
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.ButtonState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.HardPaywallScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingPaywallScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.PermissionScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ProblemScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.UserProfileScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.UserStrugglesScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.v1.components.AlarmResultScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.v1.components.FirstAlarmIntroView
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.v1.components.OnboardingTimeStepperAlarmScreen
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
 
-private const val VARIANT = "v1"
-private const val STEP_SNOOZE = 0
-private const val STEP_WINDOW = 1
-private const val STEP_PERSISTENCE = 2
-private const val STEP_MIRROR = 3
-private const val STEP_SOUND = 4
-private const val STEP_ARM = 5
-private const val STEP_PAYWALL = 6
-private const val DEFAULT_START_MIN = 6 * 60 + 30
-private const val DEFAULT_END_MIN = 7 * 60
-private const val DEFAULT_INTERVAL_MIN = 5
-private const val OVERRIDE_VOLUME = 0.85f
-private val STEP_NAMES = listOf("snooze_confession", "wake_window", "persistence", "mirror", "sound_taste", "arm_plan", "paywall")
 
-private class V1FlowState {
-	var currentStep by mutableIntStateOf(STEP_SNOOZE)
-	var snoozeTier by mutableIntStateOf(1)
-	var startMin by mutableIntStateOf(DEFAULT_START_MIN)
-	var endMin by mutableIntStateOf(DEFAULT_END_MIN)
-	var intervalMin by mutableIntStateOf(DEFAULT_INTERVAL_MIN)
-	var isRandomSound by mutableStateOf(true)
-	var isVolumeOverride by mutableStateOf(true)
-	var repeatDays by mutableStateOf<Set<DayOfWeek>>(DEFAULT_WEEKDAYS)
-	var isArmed by mutableStateOf(false)
-	var isPermissionSheetOpen by mutableStateOf(false)
-}
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalPermissionsApi::class)
+@Composable fun OnboardingScreen(onShowPaywall: (PaywallTriggerType) -> Unit = {}) {
+	val viewModel : OnboardingViewModel = metroViewModel()
 
-@Composable
-fun OnboardingScreen(
-	modifier: Modifier = Modifier,
-	viewModel: ExpressiveOnboardingViewModel = metroViewModel(),
-	onFinish: () -> Unit = {},
-) {
-	val state = remember { V1FlowState() }
-	val offeringState by viewModel.offeringState.collectAsStateWithLifecycle()
-	val previewUris by viewModel.previewSoundUris.collectAsStateWithLifecycle()
-	val missingPermissions by viewModel.missingPermissions.collectAsStateWithLifecycle()
+	val uiState by viewModel.displayState.collectAsStateWithLifecycle()
+	val featureFlags by viewModel.analytics.featureFlagsData.collectAsStateWithLifecycle()
+	val isHardPaywall = featureFlags?.isHardPaywallEnabled ?: false
 
-	if (state.currentStep == STEP_PAYWALL) {
-		TransparentOnboardingPaywall(
-			armedAlarmSummary = if (state.isArmed) formatMinutes(state.startMin) else null,
-			offeringState = offeringState,
-			onPaywallEvent = viewModel::onPaywallEvent,
-			onContinueFree = { viewModel.finishOnboarding(variant = VARIANT, paywallOutcome = "free"); onFinish() },
-			onPurchase = { viewModel.finishOnboarding(variant = VARIANT, paywallOutcome = "purchased"); onFinish() },
-			modifier = modifier,
-		)
-		return
+	val onboardingOffering by viewModel.onboardingOffering.collectAsStateWithLifecycle()
+
+	LaunchedEffect(uiState.displaySate) {
+		viewModel.analytics.screen("Onboarding_${uiState.displaySate.name.lowercase()}")
 	}
-	val advance = {
-		viewModel.trackStepAdvance(variant = VARIANT, step = STEP_NAMES[state.currentStep])
-		state.currentStep = (state.currentStep + 1).coerceAtMost(maximumValue = STEP_PAYWALL)
-	}
-	SetBOnboardingScaffold(
-		state = buildV1ScaffoldState(state, missingPermissions, viewModel),
-		footer = { V1Footer(step = state.currentStep, isArmed = state.isArmed, onNext = advance, onArm = { armV1Alarm(state, viewModel) }) },
-		modifier = modifier,
-	) { step -> V1StepBody(step = step, state = state, previewUris = previewUris) }
-}
-
-private fun buildV1ScaffoldState(
-	state: V1FlowState,
-	missingPermissions: List<PermissionStep>,
-	viewModel: ExpressiveOnboardingViewModel,
-): SetBScaffoldState = SetBScaffoldState(
-	step = state.currentStep,
-	progress = (state.currentStep + 1).toFloat() / STEP_PAYWALL,
-	isBackEnabled = state.currentStep in STEP_WINDOW..STEP_ARM,
-	isProgressVisible = true,
-	variant = VARIANT,
-	armedLabel = formatMinutes(state.startMin),
-	isPermissionSheetOpen = state.isPermissionSheetOpen,
-	missingPermissions = missingPermissions,
-	onStepEntered = { step -> viewModel.trackScreen(variant = VARIANT, step = STEP_NAMES[step]) },
-	onBack = {
-		viewModel.trackStepBack(variant = VARIANT, step = STEP_NAMES[state.currentStep])
-		state.currentStep = (state.currentStep - 1).coerceAtLeast(minimumValue = STEP_SNOOZE)
-	},
-	onRefreshPermissions = viewModel::refreshPermissions,
-	onPermissionResult = { id, granted -> viewModel.trackPermissionResult(variant = VARIANT, permissionId = id, isGranted = granted) },
-	onDismissPermissions = { state.isPermissionSheetOpen = false; state.currentStep = STEP_PAYWALL },
-)
-
-private fun armV1Alarm(state: V1FlowState, viewModel: ExpressiveOnboardingViewModel) {
-	viewModel.armIntervalAlarm(
-		request = AlarmArmRequest(
-			variant = VARIANT,
-			startTotalMin = state.startMin,
-			endTotalMin = state.endMin,
-			intervalMin = state.intervalMin,
-			repeatDays = state.repeatDays,
-			message = "",
-			isRandomSound = state.isRandomSound,
-			volumeOverride = if (state.isVolumeOverride) OVERRIDE_VOLUME else null,
-		),
-	) { saved, hasMissing ->
-		if (saved != null) state.isArmed = true
-		if (hasMissing) state.isPermissionSheetOpen = true else state.currentStep = STEP_PAYWALL
-	}
-}
-
-@Composable
-private fun ColumnScope.V1StepBody(step: Int, state: V1FlowState, previewUris: List<Uri>) {
-	when (step) {
-		STEP_SNOOZE -> SnoozeConfessionStep(
-			title = stringResource(R.string.onb_b1_snooze_title),
-			subtitle = stringResource(R.string.onb_b1_snooze_sub),
-			selectedTier = state.snoozeTier,
-			onSelectTier = { state.snoozeTier = it },
-		)
-		STEP_WINDOW -> {
-			Text(text = stringResource(R.string.onb_b1_window_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-			Text(text = stringResource(R.string.onb_b1_window_sub), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-			WakeWindowRangeSlider(startMin = state.startMin, endMin = state.endMin, intervalMin = state.intervalMin, onRangeChange = { s, e -> state.startMin = s; state.endMin = e })
+	// Pre-compute the initial button state from the display state so it's set
+	// *before* AnimatedContent composes the new screen – prevents layout jitter
+	// from child screens changing it during their first composition frame.
+	var buttonState by remember { mutableStateOf(ButtonState.Enabled) }
+	var childBackOverride by remember { mutableStateOf<(() -> Unit)?>(null) }
+	LaunchedEffect(uiState.displaySate) {
+		if (uiState.displaySate != DisplaySate.CreateFirstAlarm) {
+			childBackOverride = null
 		}
-		STEP_PERSISTENCE -> V1PersistenceStep(state)
-		STEP_MIRROR -> V1MirrorStep(state)
-		STEP_SOUND -> {
-			Text(text = stringResource(R.string.onb_b1_sound_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-			Text(text = stringResource(R.string.onb_b1_sound_sub), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-			SoundShifterPreviewCard(previewUris = previewUris)
+		buttonState = when (uiState.displaySate) {
+			DisplaySate.CreateFirstAlarm,
+			DisplaySate.AlarmResult,
+			DisplaySate.PrePaywall,
+			DisplaySate.OnboardingPaywall -> ButtonState.Hidden
+			else -> buttonState
 		}
-		else -> V1ArmSummaryStep(state)
 	}
-}
+	val view = LocalView.current
+	val motionScheme = MaterialTheme.motionScheme
 
-@Composable
-private fun ColumnScope.V1Footer(step: Int, isArmed: Boolean, onNext: () -> Unit, onArm: () -> Unit) {
-	when (step) {
-		STEP_SOUND -> {
-			ExpressivePrimaryCta(text = stringResource(R.string.onb_continue), onClick = onNext)
-			TextButton(onClick = onNext) { Text(stringResource(R.string.onb_sb_skip_audio)) }
+	val progress = when (uiState.displaySate) {
+		DisplaySate.Problem -> 1f / 8f
+		DisplaySate.UserStruggles -> 2f / 8f
+		DisplaySate.UserProfile -> 3f / 8f
+		DisplaySate.Permission -> 4f / 8f
+		DisplaySate.FirstAlarmIntro -> 5f / 8f
+		DisplaySate.CreateFirstAlarm -> {
+			6f / 8f
 		}
-		STEP_ARM -> HoldToArmPill(
-			idleText = stringResource(R.string.onb_sb_hold_arm_idle),
-			armedText = stringResource(R.string.onb_sb_hold_arm_done),
-			isArmed = isArmed,
-			onArm = onArm,
-		)
-		else -> ExpressivePrimaryCta(text = stringResource(R.string.onb_continue), onClick = onNext)
+		DisplaySate.AlarmResult -> 7f / 8f
+		DisplaySate.PrePaywall -> 7f / 8f
+		DisplaySate.OnboardingPaywall -> 8f / 8f
 	}
-}
 
-@Composable
-private fun ColumnScope.V1PersistenceStep(state: V1FlowState) {
-	Text(text = stringResource(R.string.onb_b1_persist_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-	IntervalSegmentedSelector(intervalMin = state.intervalMin, onSelect = { state.intervalMin = it })
-	V1ToggleRow(title = stringResource(R.string.onb_b1_random_title), subtitle = stringResource(R.string.onb_b1_random_sub), isChecked = state.isRandomSound) { state.isRandomSound = it }
-	V1ToggleRow(title = stringResource(R.string.onb_b1_vol_title), subtitle = stringResource(R.string.onb_b1_vol_sub), isChecked = state.isVolumeOverride) { state.isVolumeOverride = it }
-}
+	val animatedProgress by animateFloatAsState(
+		targetValue = progress,
+		animationSpec = tween(durationMillis = 400),
+		label = "progress"
+	)
 
-@Composable
-private fun V1ToggleRow(title: String, subtitle: String, isChecked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-	Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-		Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-			Column(modifier = Modifier.weight(1f)) {
-				Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-				Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+	Scaffold(
+		topBar = {
+			if (uiState.displaySate != DisplaySate.OnboardingPaywall
+			) {
+				Row(
+					modifier = Modifier
+						.fillMaxWidth()
+						.statusBarsPadding()
+						.padding(horizontal = 8.dp, vertical = 8.dp),
+					verticalAlignment = Alignment.CenterVertically
+				) {
+					IconButton(onClick = {
+						view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+						val override = childBackOverride
+						if (override != null) {
+							override()
+						} else {
+							viewModel.onPreviousClicked()
+							buttonState = ButtonState.Enabled
+						}
+					}) {
+						Icon(
+							imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+							contentDescription = "Back"
+						)
+					}
+					Spacer(modifier = Modifier.width(8.dp))
+					LinearProgressIndicator(
+						progress = { animatedProgress },
+						modifier = Modifier.fillMaxWidth().padding(end = 12.dp)
+					)
+				}
 			}
-			Switch(checked = isChecked, onCheckedChange = onCheckedChange)
+		}
+	) { innerPadding ->
+		Box(
+			modifier = Modifier
+				.fillMaxSize()
+				.padding(innerPadding)
+				.consumeWindowInsets(innerPadding)
+		) {
+			AnimatedContent(
+				targetState = uiState.displaySate,
+				modifier = Modifier.fillMaxSize(),
+				transitionSpec = {
+					// Use natural enum ordering to determine navigation direction
+					val isForward = targetState > initialState
+					slideIntoContainer(
+						towards = if (isForward) AnimatedContentTransitionScope.SlideDirection.Left else AnimatedContentTransitionScope.SlideDirection.Right,
+						animationSpec = tween(370, easing = FastOutSlowInEasing)
+					) togetherWith slideOutOfContainer(
+						towards = if (isForward) AnimatedContentTransitionScope.SlideDirection.Left else AnimatedContentTransitionScope.SlideDirection.Right,
+						animationSpec = tween(370, easing = FastOutSlowInEasing)
+					)
+				},
+			) { state ->
+				when (state) {
+					// here make this into one uniform animation and no click etc. and then loop
+					DisplaySate.Problem -> ProblemScreen(
+						onButtonStateChange = { buttonState = it }
+					)
+					DisplaySate.UserStruggles -> UserStrugglesScreen(
+						onButtonStateChange = { buttonState = it },
+						onStrugglesSelected = { viewModel.onStrugglesSelected(it) }
+					)
+					DisplaySate.UserProfile -> UserProfileScreen(
+						onButtonStateChange = { buttonState = it },
+						onProfileSelected = { viewModel.onProfileSelected(it) }
+					)
+					DisplaySate.Permission -> {
+						PermissionScreen(
+							missingSteps = uiState.missingSteps,
+							allCriticalGranted = uiState.allCriticalGranted,
+							refreshPermissionUiState = { viewModel.refreshPermissions() },
+							onButtonStateChange = { buttonState = it }
+						)
+					}
+					DisplaySate.FirstAlarmIntro -> {
+						FirstAlarmIntroView(
+							onButtonStateChange = { buttonState = it }
+						)
+					}
+					DisplaySate.CreateFirstAlarm -> {
+						OnboardingTimeStepperAlarmScreen(
+							onAlarmSetProceed = { viewModel.onNextClicked() },
+							onShowPaywall = onShowPaywall,
+							onBackOverrideChanged = { childBackOverride = it },
+							onCancelled = { viewModel.onPreviousClicked() }
+						)
+					}
+					DisplaySate.AlarmResult -> AlarmResultScreen(
+						alarmData = uiState.alarmData,
+						onButtonStateChange = { buttonState = it }
+					)
+					DisplaySate.PrePaywall -> {
+						logD("in the pre paywall step")
+						when (val billingOffering = onboardingOffering) {
+							OfferingState.Loading -> OfferingsPlaceholderScreen(
+								onButtonStateChange = { buttonState = it }
+							)
+							is OfferingState.Loaded -> {
+								val currentOffering = billingOffering.offering
+								if (currentOffering != null) {
+									HardPaywallScreen(
+										offering = currentOffering,
+										onContinue = {
+											view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+											viewModel.onNextClicked()
+										},
+										onButtonStateChange = { buttonState = it },
+									)
+								} else {
+									// RevenueCat serves no offering for the placement — skip
+									// ahead to the paywall step, which has its own fallback UI.
+									LaunchedEffect(Unit) { viewModel.onNextClicked() }
+								}
+							}
+							OfferingState.Failed -> {
+								// offerings failed to load (e.g. offline) — skip this step
+								LaunchedEffect(Unit) { viewModel.onNextClicked() }
+							}
+						}
+					}
+					DisplaySate.OnboardingPaywall -> {
+						LaunchedEffect(isHardPaywall) {
+							if (isHardPaywall) {
+								uiState.alarmData?.let { viewModel.stopAlarm(it) }
+							}
+						}
+						when (val billingOffering = onboardingOffering) {
+							is OfferingState.Loaded -> OnboardingPaywallScreen(
+								isHardPaywall = isHardPaywall,
+								onBackPress = {
+									viewModel.onPreviousClicked()
+									uiState.alarmData?.let { viewModel.stopAlarm(it) }
+								},
+								onFinished = { viewModel.finishedOnboarding() },
+								offering = billingOffering.offering,
+								onEvent = { event ->
+									if (isHardPaywall && (event is PaywallEvent.PurchaseCompleted || event is PaywallEvent.RestoreCompleted)) {
+										uiState.alarmData?.let { alarm -> viewModel.resetAlarm(alarm) }
+									}
+									viewModel.onPaywallEvent(event)
+								},
+								onButtonStateChange = { buttonState = it }
+							)
+							OfferingState.Loading -> {
+								// offerings still loading — hold on the placeholder, the
+								// paywall step will render (or fall back) once resolved.
+								OfferingsPlaceholderScreen(
+									onButtonStateChange = { buttonState = it }
+								)
+							}
+							OfferingState.Failed -> {
+								// same fallback the paywall screen used for a null offering
+								LaunchedEffect(Unit) { viewModel.finishedOnboarding() }
+							}
+						}
+					}
+				}
+			}
+
+			AnimatedVisibility(
+				visible = buttonState != ButtonState.Hidden,
+				modifier = Modifier.align(Alignment.BottomCenter),
+				enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+					slideInVertically(motionScheme.fastSpatialSpec()) { it },
+				exit = fadeOut(motionScheme.defaultEffectsSpec<Float>()) +
+					slideOutVertically(motionScheme.fastSpatialSpec<IntOffset>()) { it },
+			) {
+				Box(
+					modifier = Modifier
+						.fillMaxWidth()
+						.background(
+						brush = Brush.verticalGradient(
+							0f to colorScheme.background.copy(alpha = 0f),
+							0.35f to colorScheme.background,
+							1f to colorScheme.background,
+						)
+					)
+						.padding(26.dp)
+						.padding(bottom = 20.dp),
+					contentAlignment = Alignment.Center,
+				) {
+					Column(
+						modifier = Modifier
+							.widthIn(max = 560.dp)
+							.fillMaxWidth(),
+						horizontalAlignment = Alignment.CenterHorizontally,
+						verticalArrangement = Arrangement.spacedBy(8.dp),
+					) {
+						AnimatedVisibility(
+							visible = uiState.displaySate == DisplaySate.UserProfile,
+							enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+								expandVertically(motionScheme.defaultSpatialSpec()),
+							exit = fadeOut(motionScheme.defaultEffectsSpec()) +
+								shrinkVertically(motionScheme.defaultSpatialSpec()),
+						) {
+							Row(
+								modifier = Modifier.fillMaxWidth(),
+								horizontalArrangement = Arrangement.Center,
+								verticalAlignment = Alignment.CenterVertically,
+							) {
+								LockBadge()
+								Spacer(modifier = Modifier.width(6.dp))
+								Text(
+									text = stringResource(R.string.onboarding_profile_private_hint),
+									style = typography.bodySmall,
+									color = colorScheme.onBackground.copy(alpha = 0.45f),
+								)
+							}
+						}
+
+						Button(
+							onClick = {
+								view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+								viewModel.onNextClicked()
+							},
+							enabled = buttonState == ButtonState.Enabled,
+							modifier = Modifier
+								.fillMaxWidth()
+								.height(56.dp),
+							shape = shapes.extraLarge,
+							colors = ButtonDefaults.buttonColors(
+								containerColor = colorScheme.primaryContainer,
+								contentColor = colorScheme.onPrimaryContainer
+							)
+						) {
+							Text(
+								text = stringResource(R.string.permission_continue),
+								style = typography.titleMedium
+							)
+						}
+
+						AnimatedVisibility(
+							visible = uiState.displaySate == DisplaySate.FirstAlarmIntro,
+							enter = fadeIn(motionScheme.defaultEffectsSpec<Float>()) +
+								expandVertically(motionScheme.defaultSpatialSpec<IntSize>()),
+							exit = fadeOut(motionScheme.defaultEffectsSpec<Float>()) +
+								shrinkVertically(motionScheme.defaultSpatialSpec<IntSize>()),
+						) {
+							TextButton(
+								onClick = {
+									view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+									viewModel.onSkipAlarmCreation()
+								},
+								enabled = buttonState == ButtonState.Enabled,
+								modifier = Modifier
+									.fillMaxWidth()
+									.height(48.dp),
+							) {
+								Text(
+									text = stringResource(R.string.onboarding_skip_alarm_creation),
+									style = typography.bodyLarge.copy(color = colorScheme.onBackground.copy(alpha = 0.5f)),
+								)
+							}
+						}
+					}
+				}
+			}
 		}
 	}
 }
 
+/**
+ * Privacy-cue lock shown inside the CTA on the user-profile step. Springs in,
+ * then breathes gently while the step is visible.
+ */
 @Composable
-private fun ColumnScope.V1MirrorStep(state: V1FlowState) {
-	val count = ringCount(startMin = state.startMin, endMin = state.endMin, intervalMin = state.intervalMin)
-	Text(text = stringResource(R.string.onb_b1_mirror_badge, count), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
-	Text(text = stringResource(R.string.onb_b1_mirror_title, stringResource(archetypeResForTier(state.snoozeTier))), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-	Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
-		Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-			Text(text = stringResource(R.string.onb_b1_mirror_old), style = MaterialTheme.typography.bodyMedium)
-			Text(text = stringResource(R.string.onb_b1_mirror_new), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-			Text(text = stringResource(R.string.onb_time_range_arrow, formatMinutes(state.startMin), formatMinutes(state.endMin)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-		}
-	}
+private fun LockBadge() {
+	val pulse = rememberInfiniteTransition(label = "lockPulse")
+	val lockScale by pulse.animateFloat(
+		initialValue = 1f,
+		targetValue = 1.12f,
+		animationSpec = infiniteRepeatable(
+			animation = tween(900, easing = FastOutSlowInEasing),
+			repeatMode = RepeatMode.Reverse
+		),
+		label = "lockPulseScale"
+	)
+	Icon(
+		imageVector = Icons.Rounded.Lock,
+		contentDescription = null,
+		tint = colorScheme.onBackground.copy(alpha = 0.5f),
+		modifier = Modifier.graphicsLayer {
+			scaleX = lockScale
+			scaleY = lockScale
+		}.size(18.dp)
+	)
 }
-
 @Composable
-private fun ColumnScope.V1ArmSummaryStep(state: V1FlowState) {
-	Text(text = stringResource(R.string.onb_b1_arm_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-	Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-		Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-			Text(text = stringResource(R.string.onb_time_range_arrow, formatMinutes(state.startMin), formatMinutes(state.endMin)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-			Text(
-				text = stringResource(R.string.onb_b1_arm_meta, state.intervalMin, stringResource(if (state.isRandomSound) R.string.onb_b1_random_on else R.string.onb_b1_single_tone)),
-				style = MaterialTheme.typography.bodyMedium,
-				color = MaterialTheme.colorScheme.onSurfaceVariant,
-			)
-		}
+private fun OfferingsPlaceholderScreen(onButtonStateChange: (ButtonState) -> Unit) {
+	LaunchedEffect(Unit) {
+		onButtonStateChange(ButtonState.Hidden)
 	}
-	Text(text = stringResource(R.string.onb_sb_repeat_days), style = MaterialTheme.typography.labelLarge)
-	WeekdayChipRow(selectedDays = state.repeatDays, onToggle = { day -> state.repeatDays = if (day in state.repeatDays) state.repeatDays - day else state.repeatDays + day })
+	Box(
+		modifier = Modifier.fillMaxSize(),
+		contentAlignment = Alignment.Center,
+	) {
+		CircularProgressIndicator()
+	}
 }

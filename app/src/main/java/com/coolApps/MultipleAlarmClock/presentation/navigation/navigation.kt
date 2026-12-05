@@ -40,16 +40,10 @@ import com.coolApps.MultipleAlarmClock.data.preferences.OnboardingFlow
 import com.coolApps.MultipleAlarmClock.presentation.AlarmScreenEnterTransition
 import com.coolApps.MultipleAlarmClock.presentation.AlarmScreenExitTransition
 import com.coolApps.MultipleAlarmClock.presentation.home.AlarmContainer
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.flow1.WaveHookOnboardingScreen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.flow2.CascadeOnboardingScreen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.flow3.StretchMorningOnboardingScreen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.flow4.DawnArchitectOnboardingScreen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.flow5.QuickSetV5OnboardingScreen
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.v1.OnboardingScreen
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.v2.OnboardingScreen2
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.v3.OnboardingScreen3
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.OnboardingScreen4
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v5.OnboardingScreen5
 import com.coolApps.MultipleAlarmClock.presentation.picker.EditAlarmFlowScreen
 import com.coolApps.MultipleAlarmClock.presentation.picker.NewAlarmFlowScreen
 import com.coolApps.MultipleAlarmClock.presentation.settings.PremiumPaywallDialog
@@ -59,12 +53,13 @@ import com.revenuecat.purchases.ui.revenuecatui.PaywallOptions
 import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 
 @OptIn(ExperimentalSharedTransitionApi::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable fun NavigationStack(navViewModel: NavigationViewModel, deepLinkScreen: Screen?, deepLinkVersion: Int = 0) {
+@Composable fun NavigationStack(navViewModel: NavigationViewModel, deepLinkScreen: Screen?) {
 	val isFirstLaunch by navViewModel.firstLaunchState.collectAsStateWithLifecycle()
 	val onboardingFlow by navViewModel.onboardingFlow.collectAsStateWithLifecycle()
 	if (isFirstLaunch == null) return
 	if (isFirstLaunch == true && onboardingFlow == OnboardingFlow.ONBOARDING_FLOW_UNSPECIFIED) return
 
+	// Synthetic back stack (Home below deep-linked screen) so Back/Up always has a destination.
 	val startKeys = remember(deepLinkScreen, isFirstLaunch, onboardingFlow) {
 		when {
 			deepLinkScreen != null && deepLinkScreen != Screen.AlarmContainer ->
@@ -75,7 +70,6 @@ import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 					OnboardingFlow.ONBOARDING_FLOW_VARIANT_SHORT -> Screen.OnboardingScreen2
 					OnboardingFlow.ONBOARDING_FLOW_VARIANT_V3 -> Screen.OnboardingScreen3
 					OnboardingFlow.ONBOARDING_FLOW_VARIANT_V4 -> Screen.OnboardingScreen4
-					OnboardingFlow.ONBOARDING_FLOW_VARIANT_V5 -> Screen.OnboardingScreen5
 					else -> Screen.OnboardingScreen
 				}
 			)
@@ -87,10 +81,6 @@ import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 	val popBackStack: () -> Unit = {
 		if (backStack.size > 1) backStack.removeLastOrNull()
 	}
-	val navigateToHome: () -> Unit = {
-		backStack.clear()
-		backStack.add(Screen.AlarmContainer)
-	}
 
 	var paywallTriggerType by remember { mutableStateOf<PaywallTriggerType?>(null) }
 	val offeringsByPlacement by navViewModel.offeringsByPlacement.collectAsStateWithLifecycle()
@@ -101,16 +91,8 @@ import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 
 	LaunchedEffect(isFirstLaunch) {
 		if (isFirstLaunch == false && deepLinkScreen == null) {
-			navigateToHome()
-		}
-	}
-	LaunchedEffect(deepLinkVersion) {
-		if (deepLinkVersion > 0 && deepLinkScreen != null) {
 			backStack.clear()
-			if (deepLinkScreen != Screen.AlarmContainer) {
-				backStack.add(Screen.AlarmContainer)
-			}
-			backStack.add(deepLinkScreen)
+			backStack.add(Screen.AlarmContainer)
 		}
 	}
 	val currentScreen = backStack.lastOrNull() as? Screen
@@ -154,58 +136,19 @@ import com.revenuecat.purchases.ui.revenuecatui.customercenter.CustomerCenter
 				entryProvider = entryProvider {
 
 					entry<Screen.OnboardingScreen> {
-						WaveHookOnboardingScreen(
-							onNavigateHome = navigateToHome,
-							onShowPaywall = { paywallTriggerType = it },
-						)
+						OnboardingScreen(onShowPaywall = { paywallTriggerType = it })
 					}
 
 					entry<Screen.OnboardingScreen2> {
-						CascadeOnboardingScreen(
-							onNavigateHome = navigateToHome,
-							onShowPaywall = { paywallTriggerType = it },
-						)
+						OnboardingScreen2()
 					}
 
 					entry<Screen.OnboardingScreen3> {
-						StretchMorningOnboardingScreen(
-							onNavigateHome = navigateToHome,
-							onShowPaywall = { paywallTriggerType = it },
-						)
+						OnboardingScreen3()
 					}
 
 					entry<Screen.OnboardingScreen4> {
-						DawnArchitectOnboardingScreen(
-							onNavigateHome = navigateToHome,
-							onShowPaywall = { paywallTriggerType = it },
-						)
-					}
-
-					entry<Screen.OnboardingScreen5> {
-						QuickSetV5OnboardingScreen(
-							onNavigateHome = navigateToHome,
-							onShowPaywall = { paywallTriggerType = it },
-						)
-					}
-
-					entry<Screen.OnboardingScreenB1> {
-						OnboardingScreen(onFinish = navigateToHome)
-					}
-
-					entry<Screen.OnboardingScreenB2> {
-						OnboardingScreen2(onFinish = navigateToHome)
-					}
-
-					entry<Screen.OnboardingScreenB3> {
-						OnboardingScreen3(onFinish = navigateToHome)
-					}
-
-					entry<Screen.OnboardingScreenB4> {
-						OnboardingScreen4(onFinish = navigateToHome)
-					}
-
-					entry<Screen.OnboardingScreenB5> {
-						OnboardingScreen5(onFinish = navigateToHome)
+						OnboardingScreen4(onShowPaywall = { paywallTriggerType = it })
 					}
 
 					entry<Screen.SettingsScreen> {
