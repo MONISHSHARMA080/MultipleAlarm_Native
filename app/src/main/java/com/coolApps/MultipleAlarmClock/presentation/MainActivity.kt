@@ -12,6 +12,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import com.coolApps.MultipleAlarmClock.BuildConfig
 import com.coolApps.MultipleAlarmClock.data.background.EngagementScheduler
 import com.coolApps.MultipleAlarmClock.presentation.navigation.NavigationStack
 import com.coolApps.MultipleAlarmClock.presentation.navigation.NavigationViewModel
@@ -41,37 +42,30 @@ class MainActivity(
 	override fun onCreate(savedInstanceState: Bundle?) {
 		val splashScreen = installSplashScreen()
 		super.onCreate(savedInstanceState)
-		val deepLinkScreen: Screen? = parseDeepLinkIntent(intent)
+		splashScreen.setKeepOnScreenCondition { !navViewModel.isStartDestinationReady }
+		if (savedInstanceState == null) {
+			parseDeepLinkIntent(intent)?.let(navViewModel::onDeepLink)
+		}
 
 		lifecycleScope.launch {
 			notificationHandler.createNotificationChannels()
 			EngagementScheduler.ensureScheduled(this@MainActivity, analytics.getEngagementConfig())
 		}
 
-		try {
-			enableEdgeToEdge()
-
-			setContent {
-				CompositionLocalProvider(LocalMetroViewModelFactory provides metroViewModelFactory) {
-					ExpressiveAlarmTheme {
-						NavigationStack(
-							navViewModel = navViewModel,
-							deepLinkScreen = deepLinkScreen
-						)
-					}
+		enableEdgeToEdge()
+		setContent {
+			CompositionLocalProvider(LocalMetroViewModelFactory provides metroViewModelFactory) {
+				ExpressiveAlarmTheme {
+					NavigationStack(navViewModel = navViewModel)
 				}
 			}
-		} catch (e: Exception) {
-			logD(" \n\n\n\n\n\n [FATAL] --> error occurred in the onCreate, and it is ${e}\n}")
-			analytics.captureEvent("main activity class got error", mapOf(
-				"error Exception" to e.toString()
-			))
 		}
 	}
 
 	override fun onNewIntent(intent: Intent) {
 		super.onNewIntent(intent)
 		setIntent(intent)
+		parseDeepLinkIntent(intent)?.let(navViewModel::onDeepLink)
 	}
 
 	fun parseDeepLinkIntent(intent: Intent?): Screen? {
@@ -90,6 +84,8 @@ class MainActivity(
 	}
 }
 
-fun logD(message: String): Unit {
-	Log.d("AAAAA", message)
+fun logD(message: String) {
+	if (BuildConfig.DEBUG) {
+		Log.d("AAAAA", message)
+	}
 }

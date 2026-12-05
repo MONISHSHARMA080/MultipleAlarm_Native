@@ -1,5 +1,6 @@
 package com.coolApps.MultipleAlarmClock.receiver
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -16,9 +17,9 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.android.BroadcastReceiverKey
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 @Inject
@@ -34,37 +35,32 @@ class AlarmReceiver(
 
 	override fun onReceive(context: Context, intent: Intent) {
 		logD("onReceive: intent action = ${intent.action}")
+		startAlarmService(context, intent)
 		val pendingResult = goAsync()
 		applicationScope.launch(ioDispatcher) {
 			try {
-				coroutineScope {
-					launch {
-						startAlarmService(context, intent)
-					}
-
-					launch {
-						val intentData = IntentCompat.getParcelableExtra(
-							intent,
-							"intentData",
-							AlarmActivityIntentData::class.java,
-						) ?: return@launch
-						val result = scheduleNextAlarmInSeries(
-							alarmId = intentData.alarmIdInDb,
-							alarmTriggerTime = intentData.alarmTriggerTime,
-						)
-						if (result is Result.Failure) {
-							errorHandler.handleError(result)
-						}
-					}
+				val intentData = IntentCompat.getParcelableExtra(
+					intent,
+					"intentData",
+					AlarmActivityIntentData::class.java,
+				) ?: return@launch
+				val result = scheduleNextAlarmInSeries(
+					alarmId = intentData.alarmIdInDb,
+					alarmTriggerTime = intentData.alarmTriggerTime,
+				)
+				if (result is Result.Failure) {
+					errorHandler.handleError(result)
 				}
+			} catch (e: CancellationException) {
+				throw e
 			} catch (e: Exception) {
 				logD("Error in onReceive: ${e.message}")
 				analytics.captureEvent(
 					"Error in AlarmReceiver",
 					mapOf(
 						"exception" to e.toString(),
-						"stackTrace" to e.stackTraceToString()
-					)
+						"stackTrace" to e.stackTraceToString(),
+					),
 				)
 			} finally {
 				pendingResult.finish()
@@ -80,7 +76,11 @@ class AlarmReceiver(
 				action = AlarmService.ACTION_START_ALARM
 			}
 			context.startForegroundService(serviceIntent)
-		} catch (e: Exception) {
+		} catch (e: ForegroundServiceStartNotAllowedException) {
+			logD("Failed to start AlarmService: $e")
+		} catch (e: SecurityException) {
+			logD("Failed to start AlarmService: $e")
+		} catch (e: IllegalStateException) {
 			logD("Failed to start AlarmService: $e")
 		}
 	}

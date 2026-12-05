@@ -1,6 +1,8 @@
 package com.coolApps.MultipleAlarmClock.presentation.util.Permissions
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -48,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,6 +66,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.coolApps.MultipleAlarmClock.R
+import com.coolApps.MultipleAlarmClock.presentation.logD
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -74,29 +78,37 @@ fun AlarmPermissionDialog(
 	missingSteps: List<PermissionStep>,
 	onAllCriticalGranted: () -> Unit,
 	onDismiss: () -> Unit,
-	onTrackEvent: (String, Map<String, Any>) -> Unit
+	onTrackEvent: (String, Map<String, Any>) -> Unit,
+	modifier: Modifier = Modifier,
 ) {
 	val context = LocalContext.current
 	val lifecycleOwner = LocalLifecycleOwner.current
+	val currentOnAllCriticalGranted by rememberUpdatedState(onAllCriticalGranted)
+	val currentOnTrackEvent by rememberUpdatedState(onTrackEvent)
 
-	// Dynamically track remaining missing steps when coming back from settings
+	val displayedSteps = remember(missingSteps) {
+		missingSteps.ifEmpty { PermissionUtils.getRequiredPermissionSteps(context) }
+	}
 	var currentMissingSteps by remember(missingSteps) {
 		mutableStateOf(PermissionUtils.getRequiredPermissionSteps(context))
 	}
 
 	val notificationPermState = rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
-
 	var notificationRequested by rememberSaveable { mutableStateOf(false) }
 
 	val notificationPermanentlyDenied = notificationRequested &&
-			!notificationPermState.status.isGranted &&
-			!notificationPermState.status.shouldShowRationale
+		!notificationPermState.status.isGranted &&
+		!notificationPermState.status.shouldShowRationale
 
 	var allCriticalNowGranted by remember {
 		mutableStateOf(PermissionUtils.allCriticalPermissionsGranted(context))
 	}
 
-	// Refresh permission statuses on resume (e.g. after returning from Settings)
+	LaunchedEffect(notificationPermState.status.isGranted) {
+		currentMissingSteps = PermissionUtils.getRequiredPermissionSteps(context)
+		allCriticalNowGranted = PermissionUtils.allCriticalPermissionsGranted(context)
+	}
+
 	DisposableEffect(lifecycleOwner) {
 		val observer = LifecycleEventObserver { _, event ->
 			if (event == Lifecycle.Event.ON_RESUME) {
@@ -108,16 +120,16 @@ fun AlarmPermissionDialog(
 		onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
 	}
 
-	// Auto-dismiss or call callback if all critical permissions were granted while in Settings
 	LaunchedEffect(allCriticalNowGranted) {
 		if (allCriticalNowGranted) {
-			onAllCriticalGranted()
+			currentOnAllCriticalGranted()
 		}
 	}
 
 	LaunchedEffect(Unit) {
-		onTrackEvent(
-			"permission_dialog_shown", mapOf(
+		currentOnTrackEvent(
+			"permission_dialog_shown",
+			mapOf(
 				"permission name" to currentMissingSteps.map { it.id },
 				"permission count" to currentMissingSteps.size,
 			)
@@ -157,7 +169,7 @@ fun AlarmPermissionDialog(
 
 	AlertDialog(
 		onDismissRequest = onDismiss,
-		modifier = Modifier.widthIn(max = 480.dp),
+		modifier = modifier.widthIn(max = 480.dp),
 		shape = RoundedCornerShape(32.dp),
 		containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
 		tonalElevation = 6.dp,
@@ -195,13 +207,14 @@ fun AlarmPermissionDialog(
 			Column(
 				verticalArrangement = Arrangement.spacedBy(4.dp)
 			) {
-				currentMissingSteps.forEachIndexed { index, step ->
+				displayedSteps.forEachIndexed { index, step ->
 					val isGranted = when (step) {
-						PermissionStep.PostNotification -> notificationPermState.status.isGranted
-						else -> !currentMissingSteps.contains(step)
+						PermissionStep.PostNotification -> notificationPermState.status.isGranted || !currentMissingSteps.contains(step)
+						PermissionStep.ExactAlarm,
+						PermissionStep.FullScreenIntent -> !currentMissingSteps.contains(step)
 					}
 					val isFirst = index == 0
-					val isLast = index == currentMissingSteps.lastIndex
+					val isLast = index == displayedSteps.lastIndex
 					val topCorner = if (isFirst) 20.dp else 8.dp
 					val bottomCorner = if (isLast) 20.dp else 8.dp
 
@@ -215,33 +228,20 @@ fun AlarmPermissionDialog(
 							when (step) {
 								PermissionStep.PostNotification -> {
 									if (notificationPermState.status.isGranted) {
-										// Update state immediately if already granted
 										currentMissingSteps = PermissionUtils.getRequiredPermissionSteps(context)
 									} else if (notificationPermanentlyDenied) {
-										context.startActivity(
-											Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-												data = Uri.fromParts("package", context.packageName, null)
-											}
-										)
+										context.openAppDetailsSettings()
 									} else {
 										notificationPermState.launchPermissionRequest()
 										notificationRequested = true
 									}
 								}
 								PermissionStep.ExactAlarm -> {
-									context.startActivity(
-										Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-											data = Uri.fromParts("package", context.packageName, null)
-										}
-									)
+									context.openSettingsWithFallback(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
 								}
 								PermissionStep.FullScreenIntent -> {
 									if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-										context.startActivity(
-											Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
-												data = Uri.fromParts("package", context.packageName, null)
-											}
-										)
+										context.openSettingsWithFallback(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
 									}
 								}
 							}
@@ -265,11 +265,35 @@ fun AlarmPermissionDialog(
 				}
 			) {
 				Text(
-					text = if (allCriticalNowGranted) stringResource(R.string.permission_dialog_btn_done) else stringResource(R.string.permission_dialog_btn_cancel),
+					text = if (allCriticalNowGranted) {
+						stringResource(R.string.permission_dialog_btn_done)
+					} else {
+						stringResource(R.string.permission_dialog_btn_cancel)
+					},
 					fontWeight = FontWeight.Bold
 				)
 			}
 		},
+	)
+}
+
+private fun Context.openSettingsWithFallback(action: String) {
+	val primaryIntent = Intent(action).apply {
+		data = Uri.fromParts("package", packageName, null)
+	}
+	try {
+		startActivity(primaryIntent)
+	} catch (e: ActivityNotFoundException) {
+		logD("Failed to launch $action, falling back to app details: ${e.message.orEmpty()}")
+		openAppDetailsSettings()
+	}
+}
+
+private fun Context.openAppDetailsSettings() {
+	startActivity(
+		Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+			data = Uri.fromParts("package", packageName, null)
+		}
 	)
 }
 

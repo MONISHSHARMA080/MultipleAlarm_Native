@@ -1,61 +1,74 @@
 package com.coolApps.MultipleAlarmClock.ErrorHandling
-import com.coolApps.MultipleAlarmClock.domain.model.toDebugString
-import com.coolApps.MultipleAlarmClock.presentation.util.getDetailedDebugString
 
+import android.content.Context
 import android.util.Log
+import com.coolApps.MultipleAlarmClock.di.ApplicationContext
 import com.coolApps.MultipleAlarmClock.domain.model.AlarmControllerError
+import com.coolApps.MultipleAlarmClock.presentation.util.getDetailedDebugString
 import com.coolApps.MultipleAlarmClock.util.Analytics
 import com.coolApps.MultipleAlarmClock.util.NotificationChannelType
 import com.coolApps.MultipleAlarmClock.util.NotificationHandler
 import com.coolApps.MultipleAlarmClock.util.Result
 import dev.zacsweers.metro.Inject
 
-
-// class will init, and take in the error message to display user and the exception, make the notification and log it and report it to the server
-// also follow single responsibility principle
 @Inject
-class ErrorHandler(val notificationHandler: NotificationHandler, val analytics: Analytics) {
+class ErrorHandler(
+	@ApplicationContext private val context: Context,
+	private val notificationHandler: NotificationHandler,
+	private val analytics: Analytics,
+) {
 
-	fun  handleError(error: Result.Failure<AlarmControllerError>): Unit {
+	fun handleError(error: Result.Failure<AlarmControllerError>) {
 		logD("got an error messageToDisplay to user:${error.errorClass} and internalErrorMessage:${error.errorClass.internalErrorMessage}")
-		val resolvedMessage = error.errorClass.messageToDisplayUser.asString(notificationHandler.context)
-		val resolvedTitle = error.errorClass.titleToDisplayUser.asString(notificationHandler.context)
+		val resolvedMessage = error.errorClass.messageToDisplayUser.asString(context)
+		val resolvedTitle = error.errorClass.titleToDisplayUser.asString(context)
 		val internalErrorMessage = error.errorClass.internalErrorMessage
 		notifyUserAboutError(
 			displayMessage = resolvedMessage,
 			displayTitle = resolvedTitle,
 			internalErrorMessage = internalErrorMessage,
-			errorClassName = error.errorClass.getDetailedDebugString(notificationHandler.context)
+			errorClassName = error.errorClass.getDetailedDebugString(context),
 		)
 	}
-	fun  handleError(displayMessage:String, displayTitle:String, internalErrorMessage: String, errorClassName:String ): Unit {
+
+	fun handleError(
+		displayMessage: String,
+		displayTitle: String,
+		internalErrorMessage: String,
+		errorClassName: String,
+	) {
 		notifyUserAboutError(
 			displayMessage = displayMessage,
 			displayTitle = displayTitle,
 			internalErrorMessage = internalErrorMessage,
-			errorClassName = errorClassName
+			errorClassName = errorClassName,
 		)
 	}
 
-	private fun  notifyUserAboutError(displayMessage:String, displayTitle:String, internalErrorMessage: String, errorClassName:String ): Unit {
+	private fun notifyUserAboutError(
+		displayMessage: String,
+		displayTitle: String,
+		internalErrorMessage: String,
+		errorClassName: String,
+	) {
 		val notification = notificationHandler.build(
 			notificationChannel = NotificationChannelType.ErrorChannel,
 			notificationTitle = displayTitle,
-			notificationText = displayMessage
+			notificationText = displayMessage,
 		)
 		notificationHandler.show(notification)
 
 		analytics.captureEvent(
-			"Error occurred", mapOf(
+			"Error occurred",
+			mapOf(
 				"error message displayed to user" to displayMessage,
 				"internal error message" to internalErrorMessage,
-				"error class name" to errorClassName ,
-			)
+				"error class name" to errorClassName,
+			),
 		)
 	}
 
-	private fun logD(msg: String): Unit {
+	private fun logD(msg: String) {
 		Log.d("AAAAAA", "[ErrorHandling] $msg")
 	}
 }
-

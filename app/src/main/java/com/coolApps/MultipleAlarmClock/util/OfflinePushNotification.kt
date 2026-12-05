@@ -2,15 +2,10 @@ package com.coolApps.MultipleAlarmClock.util
 
 import androidx.annotation.StringRes
 import com.coolApps.MultipleAlarmClock.R
-import java.util.Calendar
+import java.time.Instant
+import java.time.LocalTime
+import java.time.ZoneId
 
-/**
- * Data class representing a localized offline notification message.
- *
- * @property id Unique identifier within the slot.
- * @property titleRes String resource ID for the notification title.
- * @property messageRes String resource ID for the notification content.
- */
 data class OfflineNotificationContent(
 	val id: Int,
 	@StringRes val titleRes: Int,
@@ -21,10 +16,6 @@ data class OfflineNotificationContent(
 	}
 }
 
-/**
- * Sealed class defining the offline push notification time-of-day slots (Morning, Evening, Night).
- * Each slot defines default trigger hours/minutes and a list of localized notification contents.
- */
 sealed class OfflineNotificationTimeSlot(
 	val slotName: String,
 	val defaultHour: Int,
@@ -36,11 +27,11 @@ sealed class OfflineNotificationTimeSlot(
 		defaultHour = DEFAULT_MORNING_HOUR,
 		defaultMinute = DEFAULT_MORNING_MINUTE,
 		notifications = listOf(
-			OfflineNotificationContent(1, R.string.offline_notification_morning_title_1, R.string.offline_notification_morning_msg_1),
-			OfflineNotificationContent(2, R.string.offline_notification_morning_title_2, R.string.offline_notification_morning_msg_2),
-			OfflineNotificationContent(3, R.string.offline_notification_morning_title_3, R.string.offline_notification_morning_msg_3),
-			OfflineNotificationContent(4, R.string.offline_notification_morning_title_4, R.string.offline_notification_morning_msg_4),
-		)
+			OfflineNotificationContent(NOTIFICATION_ID_FIRST, R.string.offline_notification_morning_title_1, R.string.offline_notification_morning_msg_1),
+			OfflineNotificationContent(NOTIFICATION_ID_SECOND, R.string.offline_notification_morning_title_2, R.string.offline_notification_morning_msg_2),
+			OfflineNotificationContent(NOTIFICATION_ID_THIRD, R.string.offline_notification_morning_title_3, R.string.offline_notification_morning_msg_3),
+			OfflineNotificationContent(NOTIFICATION_ID_FOURTH, R.string.offline_notification_morning_title_4, R.string.offline_notification_morning_msg_4),
+		),
 	)
 
 	data object Evening : OfflineNotificationTimeSlot(
@@ -48,10 +39,10 @@ sealed class OfflineNotificationTimeSlot(
 		defaultHour = DEFAULT_EVENING_HOUR,
 		defaultMinute = DEFAULT_EVENING_MINUTE,
 		notifications = listOf(
-			OfflineNotificationContent(1, R.string.offline_notification_evening_title_1, R.string.offline_notification_evening_msg_1),
-			OfflineNotificationContent(2, R.string.offline_notification_evening_title_2, R.string.offline_notification_evening_msg_2),
-			OfflineNotificationContent(5, R.string.offline_notification_evening_title_5, R.string.offline_notification_evening_msg_5),
-		)
+			OfflineNotificationContent(NOTIFICATION_ID_FIRST, R.string.offline_notification_evening_title_1, R.string.offline_notification_evening_msg_1),
+			OfflineNotificationContent(NOTIFICATION_ID_SECOND, R.string.offline_notification_evening_title_2, R.string.offline_notification_evening_msg_2),
+			OfflineNotificationContent(NOTIFICATION_ID_THIRD, R.string.offline_notification_evening_title_5, R.string.offline_notification_evening_msg_5),
+		),
 	)
 
 	data object Night : OfflineNotificationTimeSlot(
@@ -59,64 +50,55 @@ sealed class OfflineNotificationTimeSlot(
 		defaultHour = DEFAULT_NIGHT_HOUR,
 		defaultMinute = DEFAULT_NIGHT_MINUTE,
 		notifications = listOf(
-			OfflineNotificationContent(1, R.string.offline_notification_night_title_1, R.string.offline_notification_night_msg_1),
-			OfflineNotificationContent(2, R.string.offline_notification_night_title_2, R.string.offline_notification_night_msg_2),
-		)
+			OfflineNotificationContent(NOTIFICATION_ID_FIRST, R.string.offline_notification_night_title_1, R.string.offline_notification_night_msg_1),
+			OfflineNotificationContent(NOTIFICATION_ID_SECOND, R.string.offline_notification_night_title_2, R.string.offline_notification_night_msg_2),
+		),
 	)
 
 	override fun toString(): String {
 		return "OfflineNotificationTimeSlot(slotName='$slotName', defaultHour=$defaultHour, defaultMinute=$defaultMinute, notifications=$notifications)"
 	}
 
-	/**
-	 * Returns a random notification content from this slot.
-	 */
 	fun getRandomNotification(): OfflineNotificationContent {
 		return notifications.random()
 	}
 
-	/**
-	 * Returns the notification with the given id, or a random one if not found.
-	 */
 	fun getNotificationById(id: Int): OfflineNotificationContent {
 		return notifications.firstOrNull { it.id == id } ?: notifications.random()
 	}
 
-	/**
-	 * Calculates the next epoch timestamp (in millis) for this slot.
-	 * If the slot time for today has already passed, it calculates for tomorrow.
-	 */
 	fun calculateNextTriggerTime(fromMillis: Long = System.currentTimeMillis()): Long {
-		val calendar = Calendar.getInstance().apply {
-			timeInMillis = fromMillis
-			set(Calendar.HOUR_OF_DAY, defaultHour)
-			set(Calendar.MINUTE, defaultMinute)
-			set(Calendar.SECOND, 0)
-			set(Calendar.MILLISECOND, 0)
+		val zone = ZoneId.systemDefault()
+		val fromInstant = Instant.ofEpochMilli(fromMillis)
+		var target = fromInstant.atZone(zone).with(LocalTime.of(defaultHour, defaultMinute))
+		if (!target.toInstant().isAfter(fromInstant)) {
+			target = target.plusDays(1)
 		}
-		if (calendar.timeInMillis <= fromMillis) {
-			calendar.add(Calendar.DAY_OF_YEAR, 1)
-		}
-		return calendar.timeInMillis
+		return target.toInstant().toEpochMilli()
 	}
 
 	companion object {
-		// Predefined constants for sendAt times
-		const val DEFAULT_MORNING_HOUR = 8 // 9:00 AM
+		const val DEFAULT_MORNING_HOUR = 8
 		const val DEFAULT_MORNING_MINUTE = 0
 
-		const val DEFAULT_EVENING_HOUR = 21 // 6:00 PM
-		const val DEFAULT_EVENING_MINUTE = 30
+		const val DEFAULT_EVENING_HOUR = 18
+		const val DEFAULT_EVENING_MINUTE = 0
 
-		const val DEFAULT_NIGHT_HOUR = 21 // 9:00 PM
+		const val DEFAULT_NIGHT_HOUR = 21
 		const val DEFAULT_NIGHT_MINUTE = 0
 
-		val allSlots: List<OfflineNotificationTimeSlot> = listOf(Morning, Evening, Night)
+		private const val NOTIFICATION_ID_FIRST = 1
+		private const val NOTIFICATION_ID_SECOND = 2
+		private const val NOTIFICATION_ID_THIRD = 3
+		private const val NOTIFICATION_ID_FOURTH = 4
 
-		/**
-		 * Resolves a slot from its name ("morning", "evening", "night").
-		 * Falls back to the current time's appropriate slot if not recognized.
-		 */
+		private const val SLOT_LOOKAHEAD_HOURS = 4
+		private const val HOURS_IN_DAY = 24
+		private const val MORNING_START_HOUR = 5
+		private const val MORNING_END_HOUR = 11
+		private const val EVENING_START_HOUR = 12
+		private const val EVENING_END_HOUR = 19
+
 		fun fromSlotName(name: String?): OfflineNotificationTimeSlot {
 			return when (name?.lowercase()) {
 				"morning" -> Morning
@@ -126,29 +108,14 @@ sealed class OfflineNotificationTimeSlot(
 			}
 		}
 
-		/**
-		 * Determines the most logical slot based on current device hour:
-		 * - 05:00 - 11:59 -> Morning
-		 * - 12:00 - 19:59 -> Evening
-		 * - 20:00 - 04:59 -> Night
-		 */
 		fun getAppropriateSlotForCurrentTime(nowMillis: Long = System.currentTimeMillis()): OfflineNotificationTimeSlot {
-			val calendar = Calendar.getInstance().apply { timeInMillis = nowMillis }
-			val currentHour = calendar.get(Calendar.HOUR_OF_DAY) + 4 // idk set it 4 hours from now
-			return when (currentHour) {
-				in 5..11 -> Morning
-				in 12..19 -> Evening
+			val currentHour = Instant.ofEpochMilli(nowMillis).atZone(ZoneId.systemDefault()).hour
+			val targetHour = (currentHour + SLOT_LOOKAHEAD_HOURS) % HOURS_IN_DAY
+			return when (targetHour) {
+				in MORNING_START_HOUR..MORNING_END_HOUR -> Morning
+				in EVENING_START_HOUR..EVENING_END_HOUR -> Evening
 				else -> Night
 			}
-		}
-
-		/**
-		 * Gets the chronologically next upcoming slot and its trigger timestamp in millis.
-		 */
-		fun getNextUpcomingSlot(nowMillis: Long = System.currentTimeMillis()): Pair<OfflineNotificationTimeSlot, Long> {
-			return allSlots
-				.map { slot -> slot to slot.calculateNextTriggerTime(nowMillis) }
-				.minByOrNull { it.second } ?: (Morning to Morning.calculateNextTriggerTime(nowMillis))
 		}
 	}
 }

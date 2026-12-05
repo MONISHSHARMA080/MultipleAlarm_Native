@@ -54,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +64,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import dev.zacsweers.metrox.viewmodel.metroViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -86,10 +86,12 @@ import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.UserPr
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.UserStrugglesScreen
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.components.PixelLockScreenPreviewScreen
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.components.WakeUpTimeScreen
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OnboardingScreen4(
+	modifier: Modifier = Modifier,
 	startVariant: OnboardingStartVariant = OnboardingStartVariant.Direct,
 	onShowPaywall: (PaywallTriggerType) -> Unit = {},
 ) {
@@ -163,6 +165,7 @@ fun OnboardingScreen4(
 	)
 
 	Scaffold(
+		modifier = modifier,
 		topBar = {
 			if (currentRoute != Onboarding4Route.OnboardingPaywall) {
 				Row(
@@ -280,6 +283,7 @@ fun OnboardingScreen4(
 					entry<Onboarding4Route.AlarmPreview> {
 						PixelLockScreenPreviewScreen(
 							alarmData = uiState.alarmData,
+							alarmTimes = uiState.previewAlarmTimes,
 							personalization = personalization,
 							onButtonStateChange = { buttonState = it },
 						)
@@ -313,7 +317,6 @@ fun OnboardingScreen4(
 					}
 
 					entry<Onboarding4Route.OnboardingPaywall> {
-						var shouldRestoreAlarmOnFinish by remember { mutableStateOf(false) }
 						val hasPaywallOffering = (onboardingOffering as? OfferingState.Loaded)?.offering != null
 						val onBackPress = dropUnlessResumed {
 							navigateBack()
@@ -330,11 +333,7 @@ fun OnboardingScreen4(
 							is OfferingState.Loaded -> OnboardingPaywallScreen(
 								isHardPaywall = isHardPaywall,
 								onBackPress = onBackPress,
-								onFinished = {
-									viewModel.finishedOnboarding(
-										restoreAlarm = if (shouldRestoreAlarmOnFinish) uiState.alarmData else null,
-									)
-								},
+								onFinished = { viewModel.finishedOnboarding() },
 								offering = billingOffering.offering,
 								onEvent = { event ->
 									val unlockedPremium = when (event) {
@@ -344,7 +343,7 @@ fun OnboardingScreen4(
 										else -> false
 									}
 									if (isHardPaywall && unlockedPremium) {
-										shouldRestoreAlarmOnFinish = true
+										viewModel.markRestoreAlarmOnFinish()
 									}
 									viewModel.onPaywallEvent(event)
 								},
@@ -467,8 +466,9 @@ private fun LockBadge4() {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun OfferingsPlaceholderScreen4(onButtonStateChange: (ButtonState) -> Unit) {
+	val currentOnButtonStateChange by rememberUpdatedState(onButtonStateChange)
 	LaunchedEffect(Unit) {
-		onButtonStateChange(ButtonState.Hidden)
+		currentOnButtonStateChange(ButtonState.Hidden)
 	}
 	Box(
 		modifier = Modifier.fillMaxSize(),

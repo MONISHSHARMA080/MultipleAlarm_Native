@@ -2,8 +2,6 @@ package com.coolApps.MultipleAlarmClock.receiver
 
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -20,7 +18,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.data.local.AlarmDao
+import com.coolApps.MultipleAlarmClock.di.IoDispatcher
+import com.coolApps.MultipleAlarmClock.di.MainDispatcher
+import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
 import com.coolApps.MultipleAlarmClock.presentation.trigger.AlarmActivity
 import com.coolApps.MultipleAlarmClock.presentation.trigger.AlarmActivityIntentData
 import com.coolApps.MultipleAlarmClock.util.Analytics
@@ -29,9 +29,11 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.android.ServiceKey
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.random.Random
@@ -42,104 +44,107 @@ import kotlin.random.Random
 class AlarmService(
 	private val analytics: Analytics,
 	private val playAlarm: PlayAlarm,
-	private val alarmDao: AlarmDao,
+	private val alarmRepository: AlarmRepository,
+	@IoDispatcher ioDispatcher: CoroutineDispatcher,
+	@MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) : Service() {
-    companion object {
-        const val ACTION_START_ALARM = "ACTION_START_ALARM"
-        const val ACTION_DISMISS_ALARM = "ACTION_DISMISS_ALARM"
-    }
-    // if we receive more intents than we will use this; if the intent is from same alarm(see id) then we will replace it /not put it in / dismiss it as
-    // it is same and no need to display same message again; if it is diff then we will put it in and when dismissed then we might need to display it
-    val intentHashMap: LinkedHashMap<Int,Intent> = LinkedHashMap(20)
-	val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-	var context: Context = this
+	companion object {
+		const val ACTION_START_ALARM = "ACTION_START_ALARM"
+		const val ACTION_DISMISS_ALARM = "ACTION_DISMISS_ALARM"
+		private const val TAG = "AlarmService"
+		private const val FALLBACK_NOTIFICATION_ID = 1001
+		private const val INITIAL_INTENT_MAP_CAPACITY = 20
+	}
 
-    override fun onBind(intent: Intent?) = null
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // play the audio here
-        super.onStartCommand(intent, flags, startId)
-        logD("in the AlarmService --: and the intent is $intent")
-        if (intent == null) {
-            // The service was killed and restarted by the system without the original intent.
-            // Since we don't have the alarm data, we should just stop.
-            analytics.captureEvent("error occurred", mapOf(
-                "error" to "intent was null in AlarmService"
-            ))
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        logD("the alarm action in the service is ${intent.action} and he hashMap size is ${intentHashMap.size}")
+	val intentHashMap: LinkedHashMap<Int, Intent> = LinkedHashMap(INITIAL_INTENT_MAP_CAPACITY)
+	private val coroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher)
+	private var playbackJob: Job? = null
 
-        when (intent.action) {
-            ACTION_START_ALARM -> {
-                return handleStartAlarm(intent)
-            }
-            ACTION_DISMISS_ALARM -> {
-                return handleDismissAlarm(intent)
-            }
-            else -> {
-                logD("\n\n [ERROR] Unknown action: ${intent.action}")
-                stopSelf()
-                return START_NOT_STICKY
-            }
-        }
-    }
+	override fun onBind(intent: Intent?) = null
 
+	override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+		super.onStartCommand(intent, flags, startId)
+		Log.d(TAG, "onStartCommand: intent=$intent")
+		if (intent == null) {
+			analytics.captureEvent(
+				"error occurred",
+				mapOf("error" to "intent was null in AlarmService"),
+			)
+			stopSelf()
+			return START_NOT_STICKY
+		}
+		Log.d(TAG, "action=${intent.action}, hashMapSize=${intentHashMap.size}")
 
-    /** launches the notification with full screen intent, plays the alarm sound , and puts intent in the hashMap if required*/
-    private fun startPlayingAlarm(intent: Intent):Int{
-        val res = buildNotification(this, intent).getOrElse { exception ->
-            logD(" Error building notification: ${exception.message} ")
-            return problemSoStopTheService(" Error building notification: ${exception.message} ", mapOf("function" to "startPlayingAlarm"))
-        }
-        val notification: Notification = res.first
-        val alarmIntentData: AlarmActivityIntentData = res.second
-        val foregroundServiceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
-        } else {
-            0
-        }
-        val startForegroundError = try {
-            ServiceCompat.startForeground(this, alarmIntentData.alarmIdInDb, notification, foregroundServiceType)
-            null
-        } catch (e: ForegroundServiceStartNotAllowedException) {
-            e
-        } catch (e: SecurityException) {
-            e
-        }
-        if (startForegroundError != null) {
-            intentHashMap.remove(alarmIntentData.alarmIdInDb)
-            val errorDetail = startForegroundError.message ?: startForegroundError.javaClass.simpleName
-            logD("Failed to start foreground service: $errorDetail")
-            return problemSoStopTheService(
-                errorMessage = "Failed to start foreground service: $errorDetail",
-                properties = mapOf(
-                    "function" to "startPlayingAlarm",
-                    "exception" to startForegroundError.toString(),
-                )
-            )
-        }
-        intentHashMap.putIfAbsent(alarmIntentData.alarmIdInDb, intent)
-        logD("c,  and hashMapSize:${intentHashMap.size}")
+		return when (intent.action) {
+			ACTION_START_ALARM -> handleStartAlarm(intent)
+			ACTION_DISMISS_ALARM -> handleDismissAlarm(intent)
+			else -> {
+				Log.d(TAG, "Unknown action: ${intent.action}")
+				stopSelf()
+				START_NOT_STICKY
+			}
+		}
+	}
 
-        coroutineScope.launch {
-            val alarmData = alarmDao.getAlarmById(alarmIntentData.alarmIdInDb)
-            val soundUri = alarmData?.sound?.toUri() ?: getRandomAlarm()
-            val alarmVolume = alarmData?.alarmVolume
-            withContext(Dispatchers.Main){
-                playAlarm.play(soundUri, alarmVolume)
-            }
-        }
-        return START_REDELIVER_INTENT
-    }
+	private fun startPlayingAlarm(intent: Intent): Int {
+		val alarmIntentData = startForegroundForIntent(intent) ?: return START_NOT_STICKY
+		intentHashMap.putIfAbsent(alarmIntentData.alarmIdInDb, intent)
+
+		playbackJob?.cancel()
+		playbackJob = coroutineScope.launch {
+			val alarmData = alarmRepository.getAlarmById(alarmIntentData.alarmIdInDb)
+			val soundUri = alarmData?.sound?.toUri() ?: getRandomAlarm()
+			val alarmVolume = alarmData?.alarmVolume
+			withContext(mainDispatcher) {
+				playAlarm.play(soundUri, alarmVolume)
+			}
+		}
+		return START_REDELIVER_INTENT
+	}
+
+	private fun startForegroundForIntent(intent: Intent): AlarmActivityIntentData? {
+		val (notification, alarmIntentData) = buildNotification(this, intent) ?: run {
+			problemSoStopTheService(
+				"Error building notification: intentData is null",
+				mapOf("function" to "startForegroundForIntent"),
+			)
+			return null
+		}
+		val notificationId = alarmIntentData.alarmIdInDb.takeIf { it > 0 } ?: FALLBACK_NOTIFICATION_ID
+		val foregroundServiceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+			ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+		} else {
+			0
+		}
+		val startForegroundError = try {
+			ServiceCompat.startForeground(this, notificationId, notification, foregroundServiceType)
+			null
+		} catch (e: ForegroundServiceStartNotAllowedException) {
+			e
+		} catch (e: SecurityException) {
+			e
+		}
+		if (startForegroundError != null) {
+			intentHashMap.remove(alarmIntentData.alarmIdInDb)
+			val errorDetail = startForegroundError.message ?: startForegroundError.javaClass.simpleName
+			Log.d(TAG, "Failed to start foreground service: $errorDetail")
+			problemSoStopTheService(
+				errorMessage = "Failed to start foreground service: $errorDetail",
+				properties = mapOf(
+					"function" to "startForegroundForIntent",
+					"exception" to startForegroundError.toString(),
+				),
+			)
+			return null
+		}
+		return alarmIntentData
+	}
 
 	private fun getRandomAlarm(): Uri {
-		val ringtoneManager = RingtoneManager(context).apply {
+		val ringtoneManager = RingtoneManager(this).apply {
 			setType(RingtoneManager.TYPE_ALARM)
 		}
-		val cursor = ringtoneManager.cursor
-		val count = cursor.count
-
+		val count = ringtoneManager.cursor.use { it.count }
 		return if (count > 0) {
 			ringtoneManager.getRingtoneUri(Random.nextInt(count))
 		} else {
@@ -147,147 +152,133 @@ class AlarmService(
 		}
 	}
 
+	private fun handleStartAlarm(intent: Intent): Int {
+		val intentData = IntentCompat.getParcelableExtra(intent, "intentData", AlarmActivityIntentData::class.java)
+			?: return problemSoStopTheService("intentData parsed is null", mapOf("fun" to "handleStartAlarm()"))
+		val isFirstAlarm = intentHashMap.isEmpty()
 
-    private  fun handleStartAlarm(intent:Intent):Int{
-        val intentData = IntentCompat.getParcelableExtra(intent, "intentData", AlarmActivityIntentData::class.java) ?: return problemSoStopTheService("intentData parsed is null", mapOf("fun" to "handleStartAlarm() "))
-        val isFirstAlarm = intentHashMap.isEmpty()
-		logD("the alarm action in the service is ${intent.action} and he hashMap size is ${intentHashMap.size}")
+		intentHashMap.putIfAbsent(intentData.alarmIdInDb, intent)
 
-        intentHashMap.putIfAbsent(intentData.alarmIdInDb, intent)
-
-        coroutineScope.launch {
-            analytics.captureEvent("alarm notification sent", mapOf(
-                "intentData" to intentData.toString(),
-                "isFirstAlarm" to isFirstAlarm,
-                "areWePuttingTheAlarmIntoHashMapAndLetOtherPlay" to !isFirstAlarm,
-                "class" to "AlarmService"
-                )
-            )
-        }
-
-		logD("isFirstAlarm:$isFirstAlarm")
-
-        return if (isFirstAlarm) {
-            startPlayingAlarm(intent)
-        } else {
-            logD("one alarm is already there so not-playing/ waiting on another one ")
-            START_REDELIVER_INTENT
-        }
-    }
-
-    private fun handleDismissAlarm(intent:Intent):Int{
-        // remove this intent from the hashmap, and then if we have other in the hashMap then start playing those
-        // assert that this intent is in the hashMap if not then we have a problem
-        // 1. Remove the dismissed alarm from the queue
-        val intentData = IntentCompat.getParcelableExtra(intent,"intentData", AlarmActivityIntentData::class.java) ?: return problemSoStopTheService("intentData parsed is null, in handleStartAlarm  ",mapOf("fun" to "handleDismissAlarm() ") )
-        intentHashMap.remove(intentData.alarmIdInDb)
-        coroutineScope.launch {
-            analytics.captureEvent("handling dismiss of alarm", mapOf(
-                "intentData" to intentData.toString(),
-                "isLastAlarm" to intentHashMap.isEmpty(),
-                "areWePullingOtherAlarmFromHashMapAndPlayingThose" to intentHashMap.isNotEmpty(),
-                "class" to "AlarmService"
-                )
-            )
-        }
-
-        when(intentHashMap.isEmpty()){
-            true ->{
-                // nothing in the hashMap so we can stop this activity
-                playAlarm.stop()
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
-                return START_REDELIVER_INTENT
-            }
-            false ->{
-             return   startPlayingAlarm(intentHashMap.entries.first().value)
-            }
-        }
-    }
-
-    private  fun problemSoStopTheService(errorMessage: String, properties: Map<String, Any> ):Int{
-            analytics.captureEvent("error occurred, so we are stopping the alarm(s)", mapOf(
-                "error" to errorMessage,
-            ) + properties
+		coroutineScope.launch {
+			analytics.captureEvent(
+				"alarm notification sent",
+				mapOf(
+					"intentData" to intentData.toString(),
+					"isFirstAlarm" to isFirstAlarm,
+					"areWePuttingTheAlarmIntoHashMapAndLetOtherPlay" to !isFirstAlarm,
+					"class" to "AlarmService",
+				),
 			)
-        stopSelf()
-        return  START_NOT_STICKY
-    }
+		}
 
-    override fun onDestroy() {
-        runCatching {
-            playAlarm.destroy()
-            super.onDestroy()
-        }
-    }
+		return if (isFirstAlarm) {
+			startPlayingAlarm(intent)
+		} else {
+			val activeIntent = intentHashMap.entries.first().value
+			if (startForegroundForIntent(activeIntent) == null) {
+				START_NOT_STICKY
+			} else {
+				START_REDELIVER_INTENT
+			}
+		}
+	}
 
-    private fun logD(message:String){
-        Log.d("AAAAA", "[AlarmService] $message")
-    }
+	private fun handleDismissAlarm(intent: Intent): Int {
+		val intentData = IntentCompat.getParcelableExtra(intent, "intentData", AlarmActivityIntentData::class.java)
+			?: return problemSoStopTheService("intentData parsed is null", mapOf("fun" to "handleDismissAlarm()"))
+		intentHashMap.remove(intentData.alarmIdInDb)
+		val isLastAlarm = intentHashMap.isEmpty()
 
-    private fun buildNotification(context:Context, originalIntent: Intent):Result<Pair<Notification, AlarmActivityIntentData>>{
-        return runCatching {
-            val notificationManager = context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            val channelId = NotificationChannelType.AlarmNotification.channelId
+		coroutineScope.launch {
+			analytics.captureEvent(
+				"handling dismiss of alarm",
+				mapOf(
+					"intentData" to intentData.toString(),
+					"isLastAlarm" to isLastAlarm,
+					"areWePullingOtherAlarmFromHashMapAndPlayingThose" to !isLastAlarm,
+					"class" to "AlarmService",
+				),
+			)
+		}
 
-            val intentData = IntentCompat.getParcelableExtra( originalIntent,"intentData", AlarmActivityIntentData::class.java)
-                ?: return Result.failure(Exception("Expected to intent data to be in the intent but got it as null"))
+		playbackJob?.cancel()
+		playbackJob = null
 
-            val channel = NotificationChannel(
-                channelId,
-                "Alarm Notification",
-                NotificationManager.IMPORTANCE_HIGH // Necessary for heads-up
+		return if (isLastAlarm) {
+			playAlarm.stop()
+			stopForeground(STOP_FOREGROUND_REMOVE)
+			stopSelf()
+			START_NOT_STICKY
+		} else {
+			startPlayingAlarm(intentHashMap.entries.first().value)
+		}
+	}
 
-            ).apply {
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                enableVibration(true)
-                setSound(null,null)
-               setBypassDnd(true)
-            }
-            notificationManager.createNotificationChannel(channel)
+	private fun problemSoStopTheService(errorMessage: String, properties: Map<String, Any>): Int {
+		analytics.captureEvent(
+			"error occurred, so we are stopping the alarm(s)",
+			mapOf("error" to errorMessage) + properties,
+		)
+		stopSelf()
+		return START_NOT_STICKY
+	}
 
-            // 2. Create the Intent for your AlarmActivity
-            val fullScreenIntent = Intent(context, AlarmActivity::class.java).apply {
-                putExtras(originalIntent) // Carry over your alarm data
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION
-            }
-            val fullScreenPendingIntent = PendingIntent.getActivity(
+	override fun onDestroy() {
+		try {
+			playbackJob?.cancel()
+			coroutineScope.cancel()
+			playAlarm.destroy()
+		} finally {
+			super.onDestroy()
+		}
+	}
 
-                context,
-                intentData.alarmIdInDb,
-                fullScreenIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            val dismissIntent = Intent(this, AlarmService::class.java).apply {
-                action = ACTION_DISMISS_ALARM
-                putExtras(originalIntent) // Carry over your alarm data
-            }
-            val dismissPendingIntent = PendingIntent.getService(
-                this,
-                intentData.alarmIdInDb, dismissIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+	private fun buildNotification(
+		context: Context,
+		originalIntent: Intent,
+	): Pair<Notification, AlarmActivityIntentData>? {
+		val intentData = IntentCompat.getParcelableExtra(originalIntent, "intentData", AlarmActivityIntentData::class.java)
+			?: return null
+		val channelId = NotificationChannelType.AlarmNotification.channelId
 
+		val fullScreenIntent = Intent(context, AlarmActivity::class.java).apply {
+			putExtras(originalIntent)
+			flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION
+		}
+		val fullScreenPendingIntent = PendingIntent.getActivity(
+			context,
+			intentData.alarmIdInDb,
+			fullScreenIntent,
+			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+		)
+		val dismissIntent = Intent(this, AlarmService::class.java).apply {
+			action = ACTION_DISMISS_ALARM
+			putExtras(originalIntent)
+		}
+		val dismissPendingIntent = PendingIntent.getService(
+			this,
+			intentData.alarmIdInDb,
+			dismissIntent,
+			PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+		)
 
-            // 3. Build the Notification
-            val largeIconBitmap = BitmapFactory.decodeResource(context.resources, R.mipmap.app_icon)
-
-            val builder = NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.drawable.ic_notification)
-                .setLargeIcon(largeIconBitmap)
-                .setColor(ContextCompat.getColor(context, R.color.notification_accent))
-                .setContentTitle("Alarm")
-                .setContentText(if(intentData.message != "") intentData.message else "Alarm is ringing")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setFullScreenIntent(fullScreenPendingIntent, true) // THE KEY STEP
-                .addAction(android.R.drawable.ic_delete, "Dismiss", dismissPendingIntent)
-                .setDeleteIntent(dismissPendingIntent)
-                .setAutoCancel(false)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setDefaults(0)
-                .setSound(null)
-            return@runCatching Pair(builder.build(), intentData)
-        }
-    }
+		val largeIconBitmap = BitmapFactory.decodeResource(context.resources, R.mipmap.app_icon)
+		val notification = NotificationCompat.Builder(context, channelId)
+			.setSmallIcon(R.drawable.ic_notification)
+			.setLargeIcon(largeIconBitmap)
+			.setColor(ContextCompat.getColor(context, R.color.notification_accent))
+			.setContentTitle("Alarm")
+			.setContentText(intentData.message.ifEmpty { "Alarm is ringing" })
+			.setPriority(NotificationCompat.PRIORITY_HIGH)
+			.setCategory(NotificationCompat.CATEGORY_ALARM)
+			.setFullScreenIntent(fullScreenPendingIntent, true)
+			.addAction(android.R.drawable.ic_delete, "Dismiss", dismissPendingIntent)
+			.setDeleteIntent(dismissPendingIntent)
+			.setAutoCancel(false)
+			.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+			.setDefaults(0)
+			.setSound(null)
+			.build()
+		return Pair(notification, intentData)
+	}
 }

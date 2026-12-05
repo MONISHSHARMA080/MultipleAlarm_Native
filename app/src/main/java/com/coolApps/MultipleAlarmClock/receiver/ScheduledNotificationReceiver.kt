@@ -45,7 +45,7 @@ class ScheduledNotificationReceiver(
 
 		analytics.captureEvent(
 			"trial_reminder_notification_shown",
-			mapOf("source" to "ScheduledNotificationReceiver")
+			mapOf("source" to "ScheduledNotificationReceiver"),
 		)
 	}
 
@@ -54,7 +54,7 @@ class ScheduledNotificationReceiver(
 		val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
 
 		val slot = OfflineNotificationTimeSlot.fromSlotName(slotName)
-		val content = if (notificationId in 1..slot.notifications.size) {
+		val content = if (slot.notifications.any { it.id == notificationId }) {
 			slot.getNotificationById(notificationId)
 		} else {
 			slot.getRandomNotification()
@@ -77,15 +77,15 @@ class ScheduledNotificationReceiver(
 				"slot" to slot.slotName,
 				"title" to title,
 				"message" to message,
-				"source" to "ScheduledNotificationReceiver"
-			)
+				"source" to "ScheduledNotificationReceiver",
+			),
 		)
 	}
 
 	companion object {
 		const val ACTION_TRIAL_REMINDER = "com.coolApps.MultipleAlarmClock.ACTION_TRIAL_REMINDER"
 		const val ACTION_SHOW_OFFLINE_NOTIFICATION = "com.coolApps.MultipleAlarmClock.ACTION_SHOW_OFFLINE_NOTIFICATION"
-		
+
 		const val EXTRA_SLOT_NAME = "extra_slot_name"
 		const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
 

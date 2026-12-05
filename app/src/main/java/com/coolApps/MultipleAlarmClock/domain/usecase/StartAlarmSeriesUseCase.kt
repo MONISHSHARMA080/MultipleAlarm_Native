@@ -2,6 +2,7 @@ package com.coolApps.MultipleAlarmClock.domain.usecase
 
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDataValidationResult
+import com.coolApps.MultipleAlarmClock.data.local.validate
 import com.coolApps.MultipleAlarmClock.domain.model.AlarmControllerErrorSet
 import com.coolApps.MultipleAlarmClock.domain.model.StartAlarmSeriesHandlerError
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
@@ -22,7 +23,7 @@ class StartAlarmSeriesUseCase(
 		{ exception -> AlarmControllerErrorSet.Unknown(internalErrorMessage = exception.toString()) }
 	) {
 		val readyAlarm = alarm.copy(isReadyToUse = true)
-		val validation = readyAlarm.validate()
+		val validation = readyAlarm.validate(nowEpochMillis)
 		if (validation != AlarmDataValidationResult.Success) {
 			return Result.Failure(
 				AlarmControllerErrorSet.ValidationFailed(
@@ -31,6 +32,13 @@ class StartAlarmSeriesUseCase(
 			)
 		}
 
+		val triggerTime = readyAlarm.getNextAlarmTriggerTime(nowEpochMillis)
+			?: return Result.Failure(
+				AlarmControllerErrorSet.ValidationFailed(
+					internalErrorMessage = "Can't get first alarm to start the series: $readyAlarm"
+				)
+			)
+
 		val upsertResult = alarmRepository.upsertAlarm(readyAlarm)
 		val insertedAlarm = if (upsertResult == -1L) {
 			readyAlarm
@@ -38,20 +46,14 @@ class StartAlarmSeriesUseCase(
 			readyAlarm.copy(id = upsertResult.toInt())
 		}
 
-		val triggerTime = insertedAlarm.getNextAlarmTriggerTime(nowEpochMillis)
-			?: return Result.Failure(
-				AlarmControllerErrorSet.ValidationFailed(
-					internalErrorMessage = "Can't get first alarm to start the series: $insertedAlarm"
-				)
-			)
-
 		alarmScheduler.schedule(insertedAlarm, triggerTime).fold(
 			onSuccess = { insertedAlarm },
 			onError = { failure ->
 				if (failure is AlarmControllerErrorSet.ValidationFailed) {
 					alarmRepository.deleteAlarm(insertedAlarm)
+				} else {
+					cancelAlarmUseCase(insertedAlarm)
 				}
-				cancelAlarmUseCase(insertedAlarm)
 				return Result.Failure(failure)
 			}
 		)

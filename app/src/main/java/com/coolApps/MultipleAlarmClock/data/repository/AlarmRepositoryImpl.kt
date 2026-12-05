@@ -1,6 +1,6 @@
 package com.coolApps.MultipleAlarmClock.data.repository
 
-import com.coolApps.MultipleAlarmClock.data.repository.AlarmLocalDataSource
+import com.coolApps.MultipleAlarmClock.data.local.AlarmDao
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.domain.repository.AlarmRepository
 import dev.zacsweers.metro.AppScope
@@ -13,34 +13,23 @@ import kotlinx.coroutines.flow.Flow
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class AlarmRepositoryImpl(
-	private val localDataSource: AlarmLocalDataSource
+	private val alarmDao: AlarmDao,
 ) : AlarmRepository {
-	override fun getAlarmsStream(): Flow<List<AlarmData>> {
-		return localDataSource.getAlarmsStream()
-	}
+	override fun getAlarmsStream(): Flow<List<AlarmData>> = alarmDao.getAllAlarmsFlow()
 
-	override suspend fun getAllAlarms(): List<AlarmData> {
-		return localDataSource.getAllAlarms()
-	}
+	override suspend fun getAllAlarms(): List<AlarmData> = alarmDao.getAllAlarms()
 
-	override suspend fun getAlarmById(id: Int): AlarmData? {
-		return localDataSource.getAlarmById(id)
-	}
+	override suspend fun getAlarmById(id: Int): AlarmData? = alarmDao.getAlarmById(id)
 
-	override suspend fun saveAlarm(alarm: AlarmData): Long {
-		return localDataSource.insertAlarm(alarm)
-	}
+	override suspend fun saveAlarm(alarm: AlarmData): Long = alarmDao.insert(alarm)
 
-	override suspend fun upsertAlarm(alarm: AlarmData): Long {
-		return localDataSource.upsertAlarm(alarm)
-	}
+	override suspend fun upsertAlarm(alarm: AlarmData): Long = alarmDao.updateOrInsert(alarm)
 
-	override suspend fun deleteAlarm(alarm: AlarmData): Int {
-		return  localDataSource.deleteAlarm(alarm)
-	}
+	override suspend fun deleteAlarm(alarm: AlarmData): Int = alarmDao.deleteAlarm(alarm)
 
-	override suspend fun updateAlarm(alarm: AlarmData): Int {
-		return localDataSource.updateAlarm(alarm)
-	}
+	override suspend fun updateAlarm(alarm: AlarmData): Int = alarmDao.updateAlarm(alarm)
 
+	override suspend fun getNextUpcomingAlarm(now: Long): AlarmData? = alarmDao.getNextUpcomingAlarm(now)
+
+	override suspend fun getLastCompletedAlarmTime(now: Long): Long? = alarmDao.getLastCompletedAlarmTime(now)
 }

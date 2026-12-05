@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
-import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,12 +13,14 @@ import com.coolApps.MultipleAlarmClock.data.billing.EntitlementManager
 import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.local.AlarmDataValidationResult
 import com.coolApps.MultipleAlarmClock.data.local.RepeatDays
+import com.coolApps.MultipleAlarmClock.data.local.validate
 import com.coolApps.MultipleAlarmClock.data.model.AlarmSound
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
 import com.coolApps.MultipleAlarmClock.data.repository.AlarmSoundRepository
 import com.coolApps.MultipleAlarmClock.di.ApplicationContext
 import com.coolApps.MultipleAlarmClock.domain.usecase.DeleteAlarmUseCase
 import com.coolApps.MultipleAlarmClock.domain.usecase.StartAlarmSeriesUseCase
+import com.coolApps.MultipleAlarmClock.presentation.logD
 import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionUtils
 import com.coolApps.MultipleAlarmClock.receiver.PlayAlarm
 import com.coolApps.MultipleAlarmClock.util.Analytics
@@ -41,8 +42,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
-import java.util.Calendar
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 @AssistedInject
 class AlarmPickerViewModel(
@@ -53,6 +57,7 @@ class AlarmPickerViewModel(
 	private val adManager: AdManager,
 	private val errorHandler: ErrorHandler,
 	private val alarmSoundRepository: AlarmSoundRepository,
+	private val playAlarm: PlayAlarm,
 	@ApplicationContext val context: Context,
 	@Assisted private val mode: AlarmEditorMode,
 ) : ViewModel() {
@@ -80,7 +85,7 @@ class AlarmPickerViewModel(
 		.getAlarmSoundsStream()
 		.stateIn(
 			scope = viewModelScope,
-			started = SharingStarted.Eagerly,
+			started = SharingStarted.WhileSubscribed(5_000),
 			initialValue = emptyList()
 		)
 
@@ -96,8 +101,6 @@ class AlarmPickerViewModel(
 	val isPremium: StateFlow<Boolean> = entitlementManager.isPremium
 	val shouldShowInterstitialAds: StateFlow<Boolean> = adManager.shouldShowInterstitialAds
 
-	private val playAlarm = PlayAlarm(context, analytics)
-
 	init {
 		_uiState.value.alarmData.sound?.let { initialSoundUri ->
 			viewModelScope.launch {
@@ -105,6 +108,41 @@ class AlarmPickerViewModel(
 			}
 		}
 		observePremiumAccess()
+	}
+
+	fun onEvent(event: AlarmPickerEvent) {
+		when (event) {
+			is AlarmPickerEvent.Field -> onFieldEvent(event)
+			is AlarmPickerEvent.Action -> onActionEvent(event)
+		}
+	}
+
+	private fun onFieldEvent(event: AlarmPickerEvent.Field) {
+		when (event) {
+			is AlarmPickerEvent.StartTimeChanged -> updateStartTime(event.millis)
+			is AlarmPickerEvent.EndTimeChanged -> updateEndTime(event.millis)
+			is AlarmPickerEvent.FrequencyChanged -> updateFrequency(event.minutes)
+			is AlarmPickerEvent.RingDurationChanged -> updateRingDuration(event.minutes)
+			is AlarmPickerEvent.MessageChanged -> updateMessage(event.message)
+			is AlarmPickerEvent.AlarmVolumeChanged -> updateAlarmVolume(event.volume)
+			is AlarmPickerEvent.RepeatDayToggled -> onRepeatDayClicked(event.day)
+			is AlarmPickerEvent.DateSelected -> updateDate(event.date)
+		}
+	}
+
+	private fun onActionEvent(event: AlarmPickerEvent.Action) {
+		when (event) {
+			AlarmPickerEvent.SetAlarmClicked -> onSetAlarmClicked()
+			AlarmPickerEvent.DeleteClicked -> onDeleteClicked()
+			AlarmPickerEvent.PermissionsChecked -> checkPermissions(context)
+			AlarmPickerEvent.PermissionDialogDismissed -> dismissPermissionDialog()
+			AlarmPickerEvent.OperationConsumed -> consumeAlarmOperationCompleted()
+			AlarmPickerEvent.PaywallTriggerConsumed -> consumePaywallTrigger()
+			is AlarmPickerEvent.MissionRowClicked -> {
+				captureEvent("mission_row_clicked", mapOf("is_edit" to event.isEdit))
+			}
+			is AlarmPickerEvent.EventTracked -> captureEvent(event.name, event.properties)
+		}
 	}
 
 	fun consumePaywallTrigger() {
@@ -120,7 +158,7 @@ class AlarmPickerViewModel(
 		val validationResult = alarmToUse.validate()
 
 		_uiState.update { it.copy(alarmData = alarmToUse, validationResult = validationResult) }
-		logD("validation result after setAlarmClicked is $validationResult, areAllPermissionsGranted:${current.areAllPermissionsGranted}")
+		logD("[AlarmPickerViewModel] validation result after setAlarmClicked is $validationResult, areAllPermissionsGranted:${current.areAllPermissionsGranted}")
 
 		if (validationResult !is AlarmDataValidationResult.Success) {
 			captureUiStateAndSendAnalytics(_uiState.value)
@@ -213,12 +251,8 @@ class AlarmPickerViewModel(
 			val transformed = transform(state.alarmData)
 			val corrected = transformed.rollOverIfTimeIntervalPassed()
 
-			val newStartTime = Calendar.getInstance().apply {
-				timeInMillis = corrected.startTime
-			}.truncatedToMinute().timeInMillis
-			val newEndTime = Calendar.getInstance().apply {
-				timeInMillis = corrected.endTime
-			}.truncatedToMinute().timeInMillis
+			val newStartTime = corrected.startTime.truncatedToMinuteMillis()
+			val newEndTime = corrected.endTime.truncatedToMinuteMillis()
 
 			val finalAlarm = corrected.copy(startTime = newStartTime, endTime = newEndTime)
 			state.copy(
@@ -228,16 +262,16 @@ class AlarmPickerViewModel(
 		}
 	}
 
-	fun updateStartTime(newStartTime: Calendar) {
+	fun updateStartTime(newStartTimeMillis: Long) {
 		updateAlarmData {
-			it.copy(startTime = newStartTime.truncatedToMinute().timeInMillis)
+			it.copy(startTime = newStartTimeMillis.truncatedToMinuteMillis())
 		}
 		captureUiStateAndSendAnalytics(_uiState.value)
 	}
 
-	fun updateEndTime(newEndTime: Calendar) {
+	fun updateEndTime(newEndTimeMillis: Long) {
 		updateAlarmData {
-			it.copy(endTime = newEndTime.truncatedToMinute().timeInMillis)
+			it.copy(endTime = newEndTimeMillis.truncatedToMinuteMillis())
 		}
 		captureUiStateAndSendAnalytics(_uiState.value)
 	}
@@ -268,38 +302,20 @@ class AlarmPickerViewModel(
 	private fun createDefaultAlarm(alarm: AlarmData?): AlarmData {
 		if (alarm != null) return alarm
 
-		val now = Calendar.getInstance()
-		val startTime = (now.clone() as Calendar).apply {
-			add(Calendar.MINUTE, 1)
-		}.truncatedToMinute()
+		val zoneId = ZoneId.systemDefault()
+		val now = ZonedDateTime.now(zoneId)
+		val startTime = now.plusMinutes(1).truncatedTo(ChronoUnit.MINUTES)
+		val endOfDay = now.withHour(23).withMinute(59).truncatedTo(ChronoUnit.MINUTES)
 
-		val endOfDay = (now.clone() as Calendar).apply {
-			set(Calendar.HOUR_OF_DAY, 23)
-			set(Calendar.MINUTE, 59)
-		}.truncatedToMinute()
-
-		val durationMin = 45
-		val (selectedStartTime, selectedEndTime) = if (startTime.after(endOfDay)) {
-			val start = (now.clone() as Calendar).apply {
-				add(Calendar.DAY_OF_YEAR, 1)
-				set(Calendar.HOUR_OF_DAY, 0)
-				set(Calendar.MINUTE, 0)
-				set(Calendar.SECOND, 0)
-				set(Calendar.MILLISECOND, 0)
-			}
-			val end = (start.clone() as Calendar).apply {
-				add(Calendar.MINUTE, durationMin)
-				set(Calendar.SECOND, 0)
-				set(Calendar.MILLISECOND, 0)
-			}
-			start.timeInMillis to end.timeInMillis
+		val durationMin = 45L
+		val (selectedStartTime, selectedEndTime) = if (startTime.isAfter(endOfDay)) {
+			val start = now.toLocalDate().plusDays(1).atStartOfDay(zoneId)
+			val end = start.plusMinutes(durationMin)
+			start.toInstant().toEpochMilli() to end.toInstant().toEpochMilli()
 		} else {
-			val requestedEnd = (startTime.clone() as Calendar).apply {
-				add(Calendar.MINUTE, durationMin)
-				set(Calendar.SECOND, 0)
-				set(Calendar.MILLISECOND, 0)
-			}
-			startTime.timeInMillis to if (requestedEnd.after(endOfDay)) endOfDay.timeInMillis else requestedEnd.timeInMillis
+			val requestedEnd = startTime.plusMinutes(durationMin)
+			val clampedEnd = if (requestedEnd.isAfter(endOfDay)) endOfDay else requestedEnd
+			startTime.toInstant().toEpochMilli() to clampedEnd.toInstant().toEpochMilli()
 		}
 
 		return AlarmData(
@@ -337,7 +353,7 @@ class AlarmPickerViewModel(
 						captureUiStateAndSendAnalytics(_uiState.value)
 					},
 					onError = { error ->
-						logD("error while deleting alarm: ${error.internalErrorMessage}")
+						logD("[AlarmPickerViewModel] error while deleting alarm: ${error.internalErrorMessage}")
 						errorHandler.handleError(Result.Failure(error))
 					}
 				)
@@ -345,18 +361,15 @@ class AlarmPickerViewModel(
 		}
 	}
 
-	fun updateDate(calVersion: Calendar) {
+	fun updateDate(selectedDate: LocalDate) {
+		val zoneId = ZoneId.systemDefault()
 		val currentAlarm = _uiState.value.alarmData
-		val newStartDate = Calendar.getInstance().apply {
-			timeInMillis = currentAlarm.startTime
-		}.withDate(calVersion)
-		val newEndDate = Calendar.getInstance().apply {
-			timeInMillis = currentAlarm.endTime
-		}.withDate(calVersion)
+		val newStartMillis = currentAlarm.startTime.withLocalDate(selectedDate, zoneId)
+		val newEndMillis = currentAlarm.endTime.withLocalDate(selectedDate, zoneId)
 
 		val updated = currentAlarm.copy(
-			startTime = newStartDate.timeInMillis,
-			endTime = newEndDate.timeInMillis,
+			startTime = newStartMillis,
+			endTime = newEndMillis,
 			repeatDays = null
 		).rollOverIfTimeIntervalPassed()
 
@@ -448,7 +461,7 @@ class AlarmPickerViewModel(
 			},
 			onError = { error ->
 				errorHandler.handleError(Result.Failure(error))
-				logD("there is a error in editing new alarm-->${error.internalErrorMessage}")
+				logD("[AlarmPickerViewModel] error editing alarm: ${error.internalErrorMessage}")
 				null
 			}
 		)
@@ -471,28 +484,24 @@ class AlarmPickerViewModel(
 	}
 
 	fun toggleRepeatDay(day: DayOfWeek) {
+		val zoneId = ZoneId.systemDefault()
 		_uiState.update { state ->
 			val current = state.alarmData
 			val currentSet = current.repeatDays?.toSet() ?: emptySet()
 			val newSet = if (day in currentSet) currentSet - day else currentSet + day
 			val newRepeatDays = RepeatDays.of(newSet)
-			val durationMillis = current.endTime - current.startTime
 
 			val targetDate = if (newRepeatDays == null) {
-				LocalDate.now()
+				LocalDate.now(zoneId)
 			} else {
-				newRepeatDays.nextRepeatDate(LocalDate.now()) ?: LocalDate.now()
+				newRepeatDays.nextRepeatDate(LocalDate.now(zoneId)) ?: LocalDate.now(zoneId)
 			}
-			val newStart = Calendar.getInstance().apply {
-				timeInMillis = current.startTime
-				set(Calendar.YEAR, targetDate.year)
-				set(Calendar.MONTH, targetDate.monthValue - 1)
-				set(Calendar.DAY_OF_MONTH, targetDate.dayOfMonth)
-			}.truncatedToMinute()
+			val newStartMillis = current.startTime.withLocalDate(targetDate, zoneId)
+			val newEndMillis = current.endTime.withLocalDate(targetDate, zoneId)
 
 			val rebasedAlarm = current.copy(
-				startTime = newStart.timeInMillis,
-				endTime = newStart.timeInMillis + durationMillis,
+				startTime = newStartMillis,
+				endTime = newEndMillis,
 				repeatDays = newRepeatDays
 			)
 			val corrected = rebasedAlarm.rollOverIfTimeIntervalPassed()
@@ -542,19 +551,18 @@ class AlarmPickerViewModel(
 		playAlarm.destroy()
 	}
 
-	private fun Calendar.truncatedToMinute(): Calendar = apply {
-		set(Calendar.SECOND, 0)
-		set(Calendar.MILLISECOND, 0)
-	}
+	private fun Long.truncatedToMinuteMillis(): Long =
+		Instant.ofEpochMilli(this)
+			.truncatedTo(ChronoUnit.MINUTES)
+			.toEpochMilli()
 
-	private fun Calendar.withDate(other: Calendar): Calendar = apply {
-		set(Calendar.YEAR, other.get(Calendar.YEAR))
-		set(Calendar.MONTH, other.get(Calendar.MONTH))
-		set(Calendar.DAY_OF_MONTH, other.get(Calendar.DAY_OF_MONTH))
-		truncatedToMinute()
-	}
-
-	private fun logD(message: String) {
-		Log.d("AAAAA", "[AlarmPickerViewModel] $message")
-	}
+	private fun Long.withLocalDate(date: LocalDate, zoneId: ZoneId): Long =
+		Instant.ofEpochMilli(this)
+			.atZone(zoneId)
+			.withYear(date.year)
+			.withMonth(date.monthValue)
+			.withDayOfMonth(date.dayOfMonth)
+			.truncatedTo(ChronoUnit.MINUTES)
+			.toInstant()
+			.toEpochMilli()
 }
