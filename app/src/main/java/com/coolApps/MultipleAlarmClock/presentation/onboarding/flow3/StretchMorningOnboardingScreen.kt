@@ -1,155 +1,128 @@
 package com.coolApps.MultipleAlarmClock.presentation.onboarding.flow3
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coolApps.MultipleAlarmClock.R
+import com.coolApps.MultipleAlarmClock.data.local.AlarmData
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.AlarmTimelineResultScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.CreateFirstAlarmScreen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.common.buildPresetAlarmData
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.shared.OnboardingAction
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.shared.OnboardingSharedState
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.shared.OnboardingSharedViewModel
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.shared.OnboardingShell
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.shared.allCriticalPermissionsGranted
+import com.coolApps.MultipleAlarmClock.presentation.picker.AlarmEditorMode
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import java.util.Locale
 
-private const val FLOW_ID = "set_a_flow_3"
+private const val FLOW_ID = "a3_stretch_morning"
+private const val MINUTES_PER_HOUR = 60
 
-internal enum class StretchStep(
-	@StringRes val primaryLabelRes: Int,
-	@StringRes val secondaryLabelRes: Int? = null,
-) {
-	STRETCH_HOOK(
-		primaryLabelRes = R.string.onb_a3_hook_cta,
-		secondaryLabelRes = R.string.onb_a3_hook_skip,
-	),
-	MEET_PIP(primaryLabelRes = R.string.onb_a3_pip_cta),
-	HONEST_SLIDER(primaryLabelRes = R.string.onb_a3_next_cta),
-	SEVEN_AM_DEFEATS(primaryLabelRes = R.string.onb_a3_next_cta),
-	CADENCE_PICKER(primaryLabelRes = R.string.onb_a3_cadence_cta),
-	ARCHETYPE(primaryLabelRes = R.string.onb_a3_archetype_cta),
-	SCHEDULE(primaryLabelRes = R.string.onb_a3_schedule_cta),
-	HOLD_TO_ARM(primaryLabelRes = R.string.onb_a3_hold_cta),
-	PERMISSIONS(
-		primaryLabelRes = R.string.onb_a3_perm_cta,
-		secondaryLabelRes = R.string.onb_a3_perm_skip,
-	),
-	LOCKED_IN(primaryLabelRes = R.string.onb_a3_locked_cta),
-	PAYWALL(
-		primaryLabelRes = R.string.onb_a3_paywall_cta,
-		secondaryLabelRes = R.string.onb_a3_paywall_free,
-	),
-	DONE(primaryLabelRes = R.string.onb_a3_done_cta),
+internal enum class StretchStep {
+	STRETCH_HOOK,
+	WAKE_TIME,
+	MORNING_CHALLENGE,
+	PERMISSIONS,
+	CREATE_ALARM,
+	ALARM_PREVIEW,
 }
 
 @Composable
 fun StretchMorningOnboardingScreen(
 	onShowPaywall: (PaywallTriggerType) -> Unit,
-	onNavigateHome: () -> Unit,
 	modifier: Modifier = Modifier,
 	viewModel: OnboardingSharedViewModel = metroViewModel(),
 ) {
 	val state by viewModel.uiState.collectAsStateWithLifecycle()
 	var step by rememberSaveable { mutableStateOf(StretchStep.STRETCH_HOOK) }
-	var isRitualArmed by rememberSaveable { mutableStateOf(false) }
+	var hasSkippedToSetup by rememberSaveable { mutableStateOf(false) }
+	var editorBackOverride by remember { mutableStateOf<(() -> Unit)?>(null) }
 
 	DisposableEffect(step) {
-		viewModel.onAction(
-			OnboardingAction.TrackStepViewed(
-				flowId = FLOW_ID,
-				stepName = step.name.lowercase(Locale.US),
-				stepIndex = step.ordinal,
-			),
-		)
+		viewModel.onAction(OnboardingAction.TrackStepViewed(flowId = FLOW_ID, stepName = step.name.lowercase(), stepIndex = step.ordinal))
 		onDispose {}
 	}
 
-	val progress = (step.ordinal + 1).toFloat() / StretchStep.entries.size.toFloat()
+	val goBack: () -> Unit = {
+		step = resolveStretchBack(step, state, hasSkippedToSetup, editorBackOverride)
+		if (step == StretchStep.STRETCH_HOOK) hasSkippedToSetup = false
+	}
 
 	OnboardingShell(
 		stepKey = step,
-		progress = progress,
-		primaryLabel = stringResource(step.primaryLabelRes),
+		progress = computeStretchProgress(step = step, state = state),
+		primaryLabel = stretchPrimaryLabel(step),
 		onPrimaryClick = {
-			handleStretchPrimary(
-				step = step,
-				onAction = viewModel::onAction,
-				onStepChange = { next -> step = next },
-				onShowPaywall = onShowPaywall,
-				onNavigateHome = onNavigateHome,
-			)
-		},
-		modifier = modifier,
-		canGoBack = step.ordinal > 0 && step != StretchStep.DONE,
-		onBack = {
-			val prevIndex = (step.ordinal - 1).coerceAtLeast(0)
-			step = StretchStep.entries[prevIndex]
-		},
-		isPrimaryEnabled = step != StretchStep.HOLD_TO_ARM || isRitualArmed,
-		isWarmBackground = isStretchWarmStep(step),
-		secondaryLabel = step.secondaryLabelRes?.let { stringResource(it) },
-		onSecondaryClick = step.secondaryLabelRes?.let {
-			{
-				handleStretchSecondary(
-					step = step,
-					onStepChange = { next -> step = next },
-				)
+			handleStretchPrimary(step, state, { step = it }) {
+				viewModel.onAction(OnboardingAction.FinishOnboarding(FLOW_ID))
+				onShowPaywall(PaywallTriggerType.OnboardingEnd)
 			}
 		},
-	) { targetStep ->
+		canGoBack = step != StretchStep.STRETCH_HOOK && step != StretchStep.ALARM_PREVIEW,
+		onBack = goBack,
+		isPrimaryEnabled = step != StretchStep.MORNING_CHALLENGE || state.selectedTrap != null,
+		showBottomBar = step != StretchStep.CREATE_ALARM,
+		secondaryLabel = stretchSecondaryLabel(step),
+		onSecondaryClick = stretchSecondaryClick(step, state) { target, isSkip ->
+			hasSkippedToSetup = hasSkippedToSetup || isSkip
+			step = target
+		},
+		modifier = modifier,
+	) { currentStep ->
 		StretchStepBody(
-			step = targetStep,
+			step = currentStep,
 			state = state,
-			isRitualArmed = isRitualArmed,
-			onArmRitual = { isRitualArmed = true },
 			onAction = viewModel::onAction,
+			onShowPaywall = onShowPaywall,
+			onBackOverrideChange = { editorBackOverride = it },
+			onAlarmResult = { alarm ->
+				handleStretchAlarmResult(alarm = alarm, onAction = viewModel::onAction, onProceed = { step = StretchStep.ALARM_PREVIEW }, onCancel = goBack)
+			},
 		)
 	}
 }
 
-private fun isStretchWarmStep(step: StretchStep): Boolean =
-	step == StretchStep.MEET_PIP ||
-		step == StretchStep.LOCKED_IN ||
-		step == StretchStep.PAYWALL ||
-		step == StretchStep.DONE
-
-private fun handleStretchPrimary(
+private fun resolveStretchBack(
 	step: StretchStep,
-	onAction: (OnboardingAction) -> Unit,
-	onStepChange: (StretchStep) -> Unit,
-	onShowPaywall: (PaywallTriggerType) -> Unit,
-	onNavigateHome: () -> Unit,
-) {
-	if (step == StretchStep.PAYWALL) {
-		onShowPaywall(PaywallTriggerType.OnboardingEnd)
-		return
+	state: OnboardingSharedState,
+	hasSkippedToSetup: Boolean,
+	editorBackOverride: (() -> Unit)?,
+): StretchStep {
+	if (step == StretchStep.CREATE_ALARM && editorBackOverride != null) {
+		editorBackOverride()
+		return step
 	}
-	if (step == StretchStep.DONE) {
-		onNavigateHome()
-		return
+	val prePermissionStep = if (hasSkippedToSetup) StretchStep.STRETCH_HOOK else StretchStep.MORNING_CHALLENGE
+	return when (step) {
+		StretchStep.STRETCH_HOOK, StretchStep.WAKE_TIME -> StretchStep.STRETCH_HOOK
+		StretchStep.MORNING_CHALLENGE -> StretchStep.WAKE_TIME
+		StretchStep.PERMISSIONS -> prePermissionStep
+		StretchStep.CREATE_ALARM -> if (state.allCriticalPermissionsGranted()) prePermissionStep else StretchStep.PERMISSIONS
+		StretchStep.ALARM_PREVIEW -> StretchStep.CREATE_ALARM
 	}
-	if (step == StretchStep.SCHEDULE) onAction(OnboardingAction.SaveAlarm)
-	if (step == StretchStep.LOCKED_IN) onAction(OnboardingAction.FinishOnboarding)
-	val nextIndex = (step.ordinal + 1).coerceAtMost(StretchStep.entries.lastIndex)
-	onStepChange(StretchStep.entries[nextIndex])
 }
 
-private fun handleStretchSecondary(
-	step: StretchStep,
-	onStepChange: (StretchStep) -> Unit,
+private fun handleStretchAlarmResult(
+	alarm: AlarmData?,
+	onAction: (OnboardingAction) -> Unit,
+	onProceed: () -> Unit,
+	onCancel: () -> Unit,
 ) {
-	if (step == StretchStep.STRETCH_HOOK) {
-		onStepChange(StretchStep.SCHEDULE)
-	} else if (step == StretchStep.PERMISSIONS) {
-		onStepChange(StretchStep.LOCKED_IN)
-	} else if (step == StretchStep.PAYWALL) {
-		onStepChange(StretchStep.DONE)
+	if (alarm != null) {
+		onAction(OnboardingAction.SetSavedAlarm(alarm, FLOW_ID))
+		onProceed()
+	} else {
+		onCancel()
 	}
 }
 
@@ -157,23 +130,145 @@ private fun handleStretchSecondary(
 private fun StretchStepBody(
 	step: StretchStep,
 	state: OnboardingSharedState,
-	isRitualArmed: Boolean,
-	onArmRitual: () -> Unit,
 	onAction: (OnboardingAction) -> Unit,
+	onShowPaywall: (PaywallTriggerType) -> Unit,
+	onBackOverrideChange: ((() -> Unit)?) -> Unit,
+	onAlarmResult: (AlarmData?) -> Unit,
 ) {
-	if (step.ordinal <= StretchStep.ARCHETYPE.ordinal) {
-		StretchEarlyStepBody(
-			step = step,
+	when (step) {
+		StretchStep.STRETCH_HOOK -> StretchHookStep(
 			state = state,
-			onAction = onAction,
+			onWindowChange = { onAction(OnboardingAction.SetWindowMinutes(it)) },
+			onIntervalChange = { onAction(OnboardingAction.SetIntervalMinutes(it)) },
 		)
+		StretchStep.WAKE_TIME -> StretchWakeTimeStep(
+			hour = state.startHour,
+			minute = state.startMinute,
+			onTimeChange = { hour, minute -> onAction(OnboardingAction.SetStartTime(hour, minute)) },
+		)
+		StretchStep.MORNING_CHALLENGE -> StretchChallengeStep(
+			selectedTrap = state.selectedTrap,
+			onSelectTrap = { trap -> onAction(OnboardingAction.SelectTrap(trap)) },
+		)
+		StretchStep.PERMISSIONS -> StretchPermissionsStep(
+			state = state,
+			onRefreshPermissions = { onAction(OnboardingAction.RefreshPermissions) },
+		)
+		StretchStep.CREATE_ALARM -> StretchAlarmEditorStep(
+			state = state,
+			onShowPaywall = onShowPaywall,
+			onBackOverrideChange = onBackOverrideChange,
+			onAlarmCreate = { alarm -> onAlarmResult(alarm) },
+			onCancel = { onAlarmResult(null) },
+		)
+		StretchStep.ALARM_PREVIEW -> AlarmTimelineResultScreen(alarmData = state.savedAlarm)
+	}
+}
+
+@Composable
+private fun StretchAlarmEditorStep(
+	state: OnboardingSharedState,
+	onShowPaywall: (PaywallTriggerType) -> Unit,
+	onBackOverrideChange: ((() -> Unit)?) -> Unit,
+	onAlarmCreate: (AlarmData) -> Unit,
+	onCancel: () -> Unit,
+) {
+	val defaultMessage = state.selectedTrap?.let { stringResource(it.defaultMessageRes) }.orEmpty()
+	val preset = remember(
+		key1 = state.startHour * MINUTES_PER_HOUR + state.startMinute,
+		key2 = state.windowMinutes to state.intervalMinutes,
+		key3 = defaultMessage,
+	) {
+		buildPresetAlarmData(
+			startHour = state.startHour,
+			startMinute = state.startMinute,
+			windowMinutes = state.windowMinutes,
+			intervalMinutes = state.intervalMinutes,
+			message = defaultMessage,
+		)
+	}
+	CreateFirstAlarmScreen(
+		onAlarmSetProceed = onAlarmCreate,
+		onShowPaywall = onShowPaywall,
+		editorMode = AlarmEditorMode.Create(preset),
+		onBackOverrideChange = onBackOverrideChange,
+		onCancel = onCancel,
+	)
+}
+
+private fun computeStretchProgress(step: StretchStep, state: OnboardingSharedState): Float {
+	val visibleSteps = if (state.allCriticalPermissionsGranted()) {
+		StretchStep.entries.filter { it != StretchStep.PERMISSIONS }
 	} else {
-		StretchLateStepBody(
-			step = step,
-			state = state,
-			isRitualArmed = isRitualArmed,
-			onArmRitual = onArmRitual,
-			onAction = onAction,
+		StretchStep.entries
+	}
+	val index = visibleSteps.indexOf(step).coerceAtLeast(0)
+	return (index + 1f) / visibleSteps.size.toFloat()
+}
+
+@Composable
+@ReadOnlyComposable
+private fun stretchPrimaryLabel(step: StretchStep): String? = when (step) {
+	StretchStep.STRETCH_HOOK -> stringResource(R.string.onb_a3_hook_clean_cta)
+	StretchStep.WAKE_TIME,
+	StretchStep.MORNING_CHALLENGE,
+	-> stringResource(R.string.onb_a3_next_cta)
+	StretchStep.PERMISSIONS -> stringResource(R.string.onb_a3_perm_cta)
+	StretchStep.CREATE_ALARM -> null
+	StretchStep.ALARM_PREVIEW -> stringResource(R.string.onboarding_result_finish)
+}
+
+@Composable
+@ReadOnlyComposable
+private fun stretchSecondaryLabel(step: StretchStep): String? = when (step) {
+	StretchStep.STRETCH_HOOK -> stringResource(R.string.onb_a3_hook_skip)
+	StretchStep.PERMISSIONS -> stringResource(R.string.onb_a3_perm_skip)
+	StretchStep.WAKE_TIME,
+	StretchStep.MORNING_CHALLENGE,
+	StretchStep.CREATE_ALARM,
+	StretchStep.ALARM_PREVIEW,
+	-> null
+}
+
+private fun stretchSecondaryClick(
+	step: StretchStep,
+	state: OnboardingSharedState,
+	onNavigate: (target: StretchStep, isSkip: Boolean) -> Unit,
+): (() -> Unit)? = when (step) {
+	StretchStep.STRETCH_HOOK -> {
+		{
+			val target = if (state.allCriticalPermissionsGranted()) {
+				StretchStep.CREATE_ALARM
+			} else {
+				StretchStep.PERMISSIONS
+			}
+			onNavigate(target, true)
+		}
+	}
+	StretchStep.PERMISSIONS -> {
+		{ onNavigate(StretchStep.CREATE_ALARM, false) }
+	}
+	StretchStep.WAKE_TIME,
+	StretchStep.MORNING_CHALLENGE,
+	StretchStep.CREATE_ALARM,
+	StretchStep.ALARM_PREVIEW,
+	-> null
+}
+
+private fun handleStretchPrimary(
+	step: StretchStep,
+	state: OnboardingSharedState,
+	onAdvance: (StretchStep) -> Unit,
+	onFinish: () -> Unit,
+) {
+	when (step) {
+		StretchStep.STRETCH_HOOK -> onAdvance(StretchStep.WAKE_TIME)
+		StretchStep.WAKE_TIME -> onAdvance(StretchStep.MORNING_CHALLENGE)
+		StretchStep.MORNING_CHALLENGE -> onAdvance(
+			if (state.allCriticalPermissionsGranted()) StretchStep.CREATE_ALARM else StretchStep.PERMISSIONS,
 		)
+		StretchStep.PERMISSIONS -> onAdvance(StretchStep.CREATE_ALARM)
+		StretchStep.CREATE_ALARM -> Unit
+		StretchStep.ALARM_PREVIEW -> onFinish()
 	}
 }
