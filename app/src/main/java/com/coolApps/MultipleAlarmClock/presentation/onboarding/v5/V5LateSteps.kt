@@ -21,14 +21,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveWeekdayChips
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.HoldToArmPill
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.SoliMascot
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.SoundShifterPreview
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formattedWindow
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.nextRingCountdown
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ringCount
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingWeekdayChips
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.HoldToArmPill
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.SoliMascot
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.SoundShifterPreview
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formattedWindow
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.nextRingCountdown
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ringCount
 import java.time.DayOfWeek
 
 private const val SOLI_WAKE_IDLE = 0.48f
@@ -140,7 +140,7 @@ private fun V5DareChip(
 
 @Composable
 internal fun V5ArmDawnStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onToggleDay: (DayOfWeek) -> Unit,
 	onArmAlarm: () -> Unit,
 	modifier: Modifier = Modifier,
@@ -161,7 +161,7 @@ internal fun V5ArmDawnStep(
 			text = stringResource(R.string.onb_b5_s7_days_label),
 			style = MaterialTheme.typography.titleSmall,
 		)
-		ExpressiveWeekdayChips(
+		OnboardingWeekdayChips(
 			selectedDays = state.selectedDays,
 			onToggleDay = onToggleDay,
 		)
@@ -176,7 +176,7 @@ internal fun V5ArmDawnStep(
 
 @Composable
 private fun V5ArmSummaryCard(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	Surface(

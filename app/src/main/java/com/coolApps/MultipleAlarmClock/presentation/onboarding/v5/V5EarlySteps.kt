@@ -29,16 +29,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveChoiceCard
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MAX_WAKE_MINUTES
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MIN_WAKE_MINUTES
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MIN_WAKE_WINDOW_MINUTES
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.snapWakeFractionToMinutes
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.HorizonWakeArc
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ScallopedSunBadge
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.TenAlarmCrushCard
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.archetype
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingChoiceCard
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.MAX_WAKE_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.MIN_WAKE_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.MIN_WAKE_WINDOW_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.snapWakeFractionToMinutes
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.HorizonWakeArc
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ScallopedSunBadge
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.TenAlarmCrushCard
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.archetype
 
 private const val WAKE_SPAN_MINUTES = (MAX_WAKE_MINUTES - MIN_WAKE_MINUTES).toFloat()
 private val V5_INTERVALS = listOf(3L, 5L, 10L)
@@ -93,7 +93,7 @@ internal fun V5SnoozeConfessionStep(
 			subtitle = stringResource(R.string.onb_b5_s2_subtitle),
 		)
 		options.forEachIndexed { index, (titleRes, subRes, icon) ->
-			ExpressiveChoiceCard(
+			OnboardingChoiceCard(
 				title = stringResource(titleRes),
 				subtitle = stringResource(subRes),
 				leadingIcon = icon,
@@ -107,8 +107,8 @@ internal fun V5SnoozeConfessionStep(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun V5SculptWindowStep(
-	state: ExpressiveOnboardingState,
-	onUpdateState: ((ExpressiveOnboardingState) -> ExpressiveOnboardingState) -> Unit,
+	state: OnboardingFlowState,
+	onUpdateState: ((OnboardingFlowState) -> OnboardingFlowState) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
 	val startNorm = ((state.startMinutesOfDay - MIN_WAKE_MINUTES) / WAKE_SPAN_MINUTES)
@@ -186,7 +186,7 @@ private fun V5IntervalChipsRow(
 
 @Composable
 internal fun V5ArchetypeStatStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val archetype = state.archetype()

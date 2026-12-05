@@ -49,11 +49,11 @@ import com.coolApps.MultipleAlarmClock.presentation.onboarding.flow3.StretchMorn
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.flow4.DawnArchitectOnboardingScreen
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallEvent
 import com.coolApps.MultipleAlarmClock.presentation.onboarding.flow5.QuickSetV5OnboardingScreen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v1.ExpressiveOnboardingV1Screen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v2.ExpressiveOnboardingV2Screen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v3.ExpressiveOnboardingV3Screen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.ExpressiveOnboardingV4Screen
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.v5.ExpressiveOnboardingV5Screen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.v1.OnboardingV1Screen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.v2.OnboardingV2Screen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.v3.OnboardingV3Screen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.v4.OnboardingV4Screen
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.v5.OnboardingV5Screen
 import com.coolApps.MultipleAlarmClock.presentation.picker.EditAlarmFlowScreen
 import com.coolApps.MultipleAlarmClock.presentation.picker.NewAlarmFlowScreen
 import com.coolApps.MultipleAlarmClock.presentation.settings.PremiumPaywallDialog
@@ -307,19 +307,19 @@ private fun EntryProviderScope<NavKey>.registerOnboardingEntries(
 		)
 	}
 	entry<Screen.OnboardingScreenB1> {
-		ExpressiveOnboardingV1Screen(onFinish = onNavigateHome)
+		OnboardingV1Screen(onFinish = onNavigateHome)
 	}
 	entry<Screen.OnboardingScreenB2> {
-		ExpressiveOnboardingV2Screen(onFinish = onNavigateHome)
+		OnboardingV2Screen(onFinish = onNavigateHome)
 	}
 	entry<Screen.OnboardingScreenB3> {
-		ExpressiveOnboardingV3Screen(onFinish = onNavigateHome)
+		OnboardingV3Screen(onFinish = onNavigateHome)
 	}
 	entry<Screen.OnboardingScreenB4> {
-		ExpressiveOnboardingV4Screen(onFinish = onNavigateHome)
+		OnboardingV4Screen(onFinish = onNavigateHome)
 	}
 	entry<Screen.OnboardingScreenB5> {
-		ExpressiveOnboardingV5Screen(onFinish = onNavigateHome)
+		OnboardingV5Screen(onFinish = onNavigateHome)
 	}
 }
 
