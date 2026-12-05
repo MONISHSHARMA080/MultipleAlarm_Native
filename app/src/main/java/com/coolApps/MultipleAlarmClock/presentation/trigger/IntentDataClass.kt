@@ -13,8 +13,9 @@ data class AlarmActivityIntentData(
 		val endTime: Long,
 		val message: String,
 		val ringDurationInMin: Long = 2,
+		val hasMission: Boolean = false,
 ) : Parcelable {
-    override fun toString(): String {
-        return "AlarmActivityIntentData: alarmIdInDb=$alarmIdInDb, startTimeForDb=$startTimeForDb, alarmTriggerTime=$alarmTriggerTime, endTime=$endTime, message:$message, ringDurationInMin:$ringDurationInMin"
-    }
+	override fun toString(): String {
+		return "AlarmActivityIntentData: alarmIdInDb=$alarmIdInDb, startTimeForDb=$startTimeForDb, alarmTriggerTime=$alarmTriggerTime, endTime=$endTime, message:$message, ringDurationInMin:$ringDurationInMin, hasMission:$hasMission"
+	}
 }

@@ -133,11 +133,14 @@ fun CreateFirstAlarmScreen(
 			}
 
 			CreateFirstAlarmStep.MissionList -> {
+				val pickerState by alarmPickerViewModel.uiState.collectAsStateWithLifecycle()
 				AlarmMissionListScreen(
 					onBack = {
 						currentStep = CreateFirstAlarmStep.Picker
 					},
 					onTrackEvent = { event, props -> alarmPickerViewModel.captureEvent(event, props) },
+					initialMission = pickerState.alarmData.mission,
+					onConfirmMission = alarmPickerViewModel::onMissionSelected,
 					showTopBar = false,
 				)
 			}

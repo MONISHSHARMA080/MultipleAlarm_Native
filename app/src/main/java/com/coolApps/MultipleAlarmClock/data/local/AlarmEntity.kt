@@ -5,6 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import com.coolApps.MultipleAlarmClock.R
+import com.coolApps.MultipleAlarmClock.domain.mission.MissionType
 import com.coolApps.MultipleAlarmClock.util.UiText
 import kotlinx.serialization.Serializable
 import java.text.SimpleDateFormat
@@ -27,7 +28,8 @@ data class AlarmData(
 	@ColumnInfo(name = "is_ready_to_use") val isReadyToUse: Boolean,
 	@ColumnInfo(name = "repeat_days", defaultValue = "NULL") val repeatDays: RepeatDays? = null,
 	@ColumnInfo(name = "alarm_volume", defaultValue = "NULL") val alarmVolume: Float? = null,
-	@ColumnInfo(name = "ring_duration_in_min", defaultValue = "2") val ringDurationInMin: Long = 2
+	@ColumnInfo(name = "ring_duration_in_min", defaultValue = "2") val ringDurationInMin: Long = 2,
+	@ColumnInfo(name = "mission", defaultValue = "NULL") val mission: MissionType? = null
 ){
 	/**
 	 * SQLite on API 33 cannot drop columns, so the retired max-volume column stays mapped for
@@ -37,7 +39,7 @@ data class AlarmData(
 	var legacyForceLoudVolume: Boolean = false
 
 	override fun toString(): String {
-		return "AlarmData: startTime:${getDateTimeFormatted(startTime)}, endTime:${getDateTimeFormatted(endTime)}, message:$message freqGottenAfterCallback:$frequencyInMin ringDurationInMin:$ringDurationInMin alarmSoundUri:$sound repeatDays:$repeatDays, id:$id, isREadyToUse:$isReadyToUse, alarmVolume:$alarmVolume"
+		return "AlarmData: startTime:${getDateTimeFormatted(startTime)}, endTime:${getDateTimeFormatted(endTime)}, message:$message freqGottenAfterCallback:$frequencyInMin ringDurationInMin:$ringDurationInMin alarmSoundUri:$sound repeatDays:$repeatDays, id:$id, isREadyToUse:$isReadyToUse, alarmVolume:$alarmVolume, mission:${mission ?: "none"}"
 	}
 
 	val startTimeCalendar: Calendar get() = Calendar.getInstance().apply { timeInMillis = startTime }
@@ -71,17 +73,9 @@ data class AlarmData(
 		val candidateEnd = (startCalendar.clone() as Calendar).apply {
 			timeInMillis = startCalendar.timeInMillis + durationMillis
 		}
-		return AlarmData(
+		return copy(
 			startTime = startCalendar.timeInMillis,
 			endTime = candidateEnd.timeInMillis,
-			frequencyInMin = this.frequencyInMin,
-			sound = this.sound,
-			message = this.message,
-			isReadyToUse = this.isReadyToUse,
-			repeatDays = this.repeatDays,
-			id = id,
-			alarmVolume = this.alarmVolume,
-			ringDurationInMin = this.ringDurationInMin
 		)
 	}
 

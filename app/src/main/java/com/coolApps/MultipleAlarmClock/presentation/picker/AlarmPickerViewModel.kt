@@ -18,6 +18,7 @@ import com.coolApps.MultipleAlarmClock.data.model.AlarmSound
 import com.coolApps.MultipleAlarmClock.data.paywall.PaywallTriggerType
 import com.coolApps.MultipleAlarmClock.data.repository.AlarmSoundRepository
 import com.coolApps.MultipleAlarmClock.di.ApplicationContext
+import com.coolApps.MultipleAlarmClock.domain.mission.MissionType
 import com.coolApps.MultipleAlarmClock.domain.usecase.DeleteAlarmUseCase
 import com.coolApps.MultipleAlarmClock.domain.usecase.StartAlarmSeriesUseCase
 import com.coolApps.MultipleAlarmClock.presentation.util.Permissions.PermissionUtils
@@ -405,6 +406,10 @@ class AlarmPickerViewModel(
 
 	fun updateMessage(newMessage: String) {
 		_uiState.update { it.copy(alarmData = it.alarmData.copy(message = newMessage)) }
+	}
+
+	fun onMissionSelected(mission: MissionType?) {
+		_uiState.update { it.copy(alarmData = it.alarmData.copy(mission = mission)) }
 	}
 
 	fun updateAlarmVolume(alarmVolume: Float?) {

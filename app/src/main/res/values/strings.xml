@@ -277,6 +277,25 @@
 
     <!-- Alarm Activity -->
     <string name="stop_button">Stop</string>
+    <string name="alarm_missions_clear_button">Remove mission</string>
+    <string name="mission_progress_counter">%1$d / %2$d</string>
+    <string name="mission_shake_cue">Shake to stop</string>
+    <plurals name="mission_shake_remaining_desc">
+        <item quantity="one">%1$d shake remaining</item>
+        <item quantity="other">%1$d shakes remaining</item>
+    </plurals>
+    <string name="mission_math_answer_hint">Enter answer</string>
+    <string name="mission_math_wrong_answer">Try again</string>
+    <string name="mission_math_tap_hint">Tap to answer</string>
+    <string name="mission_math_submit_desc">Submit answer</string>
+    <string name="mission_typing_input_hint">Tap to type</string>
+    <string-array name="mission_typing_phrases">
+        <item>Rise and shine</item>
+        <item>Today is a fresh start</item>
+        <item>Make today count</item>
+        <item>Time to get up</item>
+        <item>Good morning world</item>
+    </string-array>
 
     <!-- Onboarding V4 -->
     <string name="onboarding_v4_wakeup_title_waking_up">When do you wake up?</string>
