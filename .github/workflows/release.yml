@@ -50,11 +50,21 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Cache API 37 System Image
+      - name: Cache API 37 System Image & Emulator
         uses: actions/cache@v5
         with:
-          path: /usr/local/lib/android/sdk/system-images/android-37.0/google_apis/x86_64
-          key: ${{ runner.os }}-gmd-system-image-api37-google-x86_64-v1
+          path: |
+            /usr/local/lib/android/sdk/system-images/android-37.0/google_apis/x86_64
+            /usr/local/lib/android/sdk/emulator
+          key: ${{ runner.os }}-gmd-system-image-api37-google-x86_64-emulator-v2
+
+      - name: Ensure Android Emulator is installed
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ -d "$SDK_DIR/system-images/android-37.0/google_apis/x86_64" ] && [ ! -f "$SDK_DIR/emulator/package.xml" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "emulator" || [ "${PIPESTATUS[1]}" -eq 0 ]
+          fi
+
 
       - name: Enable KVM group perms
         run: |
