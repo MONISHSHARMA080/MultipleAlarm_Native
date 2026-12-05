@@ -92,6 +92,7 @@
             android:showOnLockScreen="true"
             android:turnScreenOn="true"
             android:excludeFromRecents="true"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true" />
 
         
