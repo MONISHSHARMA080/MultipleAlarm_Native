@@ -33,17 +33,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveWeekdayChips
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.HoldToArmPill
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.SoliMascot
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formatMinutesOfDay
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MAX_WAKE_MINUTES
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MIN_WAKE_MINUTES
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.MIN_WAKE_WINDOW_MINUTES
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formattedWindow
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.snapWakeFractionToMinutes
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ringCount
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingWeekdayChips
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.HoldToArmPill
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.SoliMascot
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formatMinutesOfDay
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.MAX_WAKE_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.MIN_WAKE_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.MIN_WAKE_WINDOW_MINUTES
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formattedWindow
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.snapWakeFractionToMinutes
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ringCount
 import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import kotlin.math.roundToInt
@@ -57,8 +57,8 @@ private val INTERVAL_OPTIONS = listOf(3L, 5L, 10L)
 
 @Composable
 internal fun V4RunwayStep(
-	state: ExpressiveOnboardingState,
-	onUpdateState: ((ExpressiveOnboardingState) -> ExpressiveOnboardingState) -> Unit,
+	state: OnboardingFlowState,
+	onUpdateState: ((OnboardingFlowState) -> OnboardingFlowState) -> Unit,
 	onToggleDay: (DayOfWeek) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -91,7 +91,7 @@ internal fun V4RunwayStep(
 			text = stringResource(R.string.onb_b4_s8_days_label),
 			style = MaterialTheme.typography.titleSmall,
 		)
-		ExpressiveWeekdayChips(
+		OnboardingWeekdayChips(
 			selectedDays = state.selectedDays,
 			onToggleDay = onToggleDay,
 		)
@@ -101,7 +101,7 @@ internal fun V4RunwayStep(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RunwayRangeCard(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onWindowChange: (Int, Int) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -276,7 +276,7 @@ private fun DareChip(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun V4CommitmentStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onArmAlarm: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
@@ -329,7 +329,7 @@ internal fun V4CommitmentStep(
 
 @Composable
 private fun ProtocolBlueprintCard(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val volumePct = (state.overrideVolume * PERCENT_SCALE).roundToInt()

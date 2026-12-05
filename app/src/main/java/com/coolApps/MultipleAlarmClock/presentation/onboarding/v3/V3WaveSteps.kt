@@ -25,14 +25,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveChoiceCard
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.HorizonWakeArc
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ScallopedSunBadge
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.TenAlarmCrushCard
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.archetype
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formattedWindow
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ringCount
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingChoiceCard
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.HorizonWakeArc
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ScallopedSunBadge
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.TenAlarmCrushCard
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.archetype
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formattedWindow
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ringCount
 import kotlin.math.roundToInt
 
 private const val SLIDER_MIN_MINUTES = 240
@@ -117,7 +117,7 @@ internal fun V3SleeperIdentityStep(
 			color = MaterialTheme.colorScheme.onSurfaceVariant,
 		)
 		SLEEPER_IDENTITIES.forEach { option ->
-			ExpressiveChoiceCard(
+			OnboardingChoiceCard(
 				title = stringResource(option.titleRes),
 				subtitle = stringResource(option.subRes),
 				isSelected = selectedLevel == option.level,
@@ -129,7 +129,7 @@ internal fun V3SleeperIdentityStep(
 
 @Composable
 internal fun V3SculptWindowStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onWindowChange: (startMin: Int, endMin: Int) -> Unit,
 	onIntervalChange: (Long) -> Unit,
 	modifier: Modifier = Modifier,
@@ -208,7 +208,7 @@ private fun V3WindowRangeSlider(
 
 @Composable
 internal fun V3SleepMirrorStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val archetype = state.archetype()

@@ -41,10 +41,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ScallopedSunBadge
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.SoundShifterPreview
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.archetype
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.ScallopedSunBadge
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.SoundShifterPreview
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.archetype
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -60,7 +60,7 @@ private const val TWO_PI = (2.0 * PI).toFloat()
 
 @Composable
 internal fun V4SnoozeFogStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val targetMornings = state.archetype().annualFogMornings
@@ -129,7 +129,7 @@ private fun SnoozeFogInsightCard(modifier: Modifier = Modifier) {
 
 @Composable
 internal fun V4ArchetypeMirrorStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val archetype = state.archetype()
@@ -219,7 +219,7 @@ private fun ArchetypePill(
 
 @Composable
 internal fun V4ScienceValidationStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	val archetype = state.archetype()
@@ -320,8 +320,8 @@ private fun WaveComparisonCard(
 
 @Composable
 internal fun V4SoundCheckStep(
-	state: ExpressiveOnboardingState,
-	onUpdateState: ((ExpressiveOnboardingState) -> ExpressiveOnboardingState) -> Unit,
+	state: OnboardingFlowState,
+	onUpdateState: ((OnboardingFlowState) -> OnboardingFlowState) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
 	Column(

@@ -25,12 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveWeekdayChips
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.HoldToArmPill
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.SoundShifterPreview
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.formatMinutesOfDay
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.nextRingCountdown
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingWeekdayChips
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.HoldToArmPill
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.SoundShifterPreview
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.formatMinutesOfDay
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.nextRingCountdown
 import java.time.DayOfWeek
 
 @Composable
@@ -64,7 +64,7 @@ internal fun V3CascadeStep(
 
 @Composable
 internal fun V3SunriseHandshakeStep(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	onToggleDay: (DayOfWeek) -> Unit,
 	onArm: () -> Unit,
 	modifier: Modifier = Modifier,
@@ -90,7 +90,7 @@ internal fun V3SunriseHandshakeStep(
 			text = stringResource(R.string.onb_b3_s6_days_label),
 			style = MaterialTheme.typography.titleSmall,
 		)
-		ExpressiveWeekdayChips(
+		OnboardingWeekdayChips(
 			selectedDays = state.selectedDays,
 			onToggleDay = onToggleDay,
 		)
@@ -107,7 +107,7 @@ internal fun V3SunriseHandshakeStep(
 
 @Composable
 private fun V3PersonaToastCard(
-	state: ExpressiveOnboardingState,
+	state: OnboardingFlowState,
 	modifier: Modifier = Modifier,
 ) {
 	Surface(

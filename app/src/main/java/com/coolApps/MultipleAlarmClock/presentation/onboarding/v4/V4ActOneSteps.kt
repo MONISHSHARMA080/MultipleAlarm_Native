@@ -33,8 +33,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.coolApps.MultipleAlarmClock.R
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveChoiceCard
-import com.coolApps.MultipleAlarmClock.presentation.onboarding.expressive.ExpressiveOnboardingState
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingChoiceCard
+import com.coolApps.MultipleAlarmClock.presentation.onboarding.components.OnboardingFlowState
 import kotlin.math.roundToInt
 
 private const val SLIDER_MIN_STOP = 1
@@ -73,7 +73,7 @@ internal fun V4ConfessionStep(
 			subtitle = stringResource(R.string.onb_b4_s1_subtitle),
 		)
 		options.forEachIndexed { index, (titleRes, subRes, icon) ->
-			ExpressiveChoiceCard(
+			OnboardingChoiceCard(
 				title = stringResource(titleRes),
 				subtitle = stringResource(subRes),
 				leadingIcon = icon,
@@ -108,7 +108,7 @@ internal fun V4ReclaimGoalStep(
 			subtitle = stringResource(R.string.onb_b4_s2_subtitle),
 		)
 		options.forEachIndexed { index, (titleRes, subRes, icon) ->
-			ExpressiveChoiceCard(
+			OnboardingChoiceCard(
 				title = stringResource(titleRes),
 				subtitle = stringResource(subRes),
 				leadingIcon = icon,
@@ -121,8 +121,8 @@ internal fun V4ReclaimGoalStep(
 
 @Composable
 internal fun V4InertiaSlidersStep(
-	state: ExpressiveOnboardingState,
-	onUpdateState: ((ExpressiveOnboardingState) -> ExpressiveOnboardingState) -> Unit,
+	state: OnboardingFlowState,
+	onUpdateState: ((OnboardingFlowState) -> OnboardingFlowState) -> Unit,
 	modifier: Modifier = Modifier,
 ) {
 	Column(
